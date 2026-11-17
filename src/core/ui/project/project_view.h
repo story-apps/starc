@@ -51,6 +51,13 @@ public:
     void addEditor(QWidget* _widget);
 
     /**
+     * @brief Временно показать сравнение поверх текущего редактора, сохранив его состояние
+     */
+    void showComparisonEditor(QWidget* _widget);
+    void closeComparison();
+    QWidget* comparisonEditor() const;
+
+    /**
      * @brief Задать драфты документа для отображения
      */
     void setDocumentDrafts(const BusinessLayer::StructureModelItem* _item);
