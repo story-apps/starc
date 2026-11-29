@@ -271,7 +271,10 @@ QString TextHelper::elidedText(const QString& _text, const QFont& _font, const Q
 
 QString TextHelper::elidedText(const QString& _text, const QFont& _font, qreal _width)
 {
-    return elidedText(_text, _font, QRectF(0, 0, _width, fineLineSpacing(_font)));
+    // A single-line label is constrained by width only. lineSpacing() can be
+    // smaller than the glyph height (e.g. Roboto), so routing this through the
+    // multiline helper can append an ellipsis even when the entire title fits.
+    return QFontMetricsF(_font).elidedText(_text, Qt::ElideRight, _width);
 }
 
 QString TextHelper::toHtmlEscaped(const QString& _text)

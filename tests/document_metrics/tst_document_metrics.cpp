@@ -318,6 +318,54 @@ private slots:
         }
     }
 
+    void projectAndTeamTitlesAreElidedOnlyWhenTooWide_data()
+    {
+        QTest::addColumn<qreal>("uiScale");
+        for (qreal scale : { 1.0, 1.1, 1.25, 2.0 }) {
+            QTest::newRow(qPrintable(QString::number(scale))) << scale;
+        }
+    }
+
+    void projectAndTeamTitlesAreElidedOnlyWhenTooWide()
+    {
+        QFETCH(qreal, uiScale);
+        const auto oldScale = Ui::DesignSystem::scaleFactor();
+        const auto restoreScale
+            = qScopeGuard([oldScale] { Ui::DesignSystem::setScaleFactor(oldScale); });
+        Ui::DesignSystem::setScaleFactor(uiScale);
+        QWidget viewport;
+        QImage image(800, 200, QImage::Format_ARGB32_Premultiplied);
+        image.setDotsPerMeterX(qRound(viewport.logicalDpiX() / 0.0254));
+        image.setDotsPerMeterY(qRound(viewport.logicalDpiY() / 0.0254));
+        QPainter painter(&image);
+        // These are the actual fonts and width-only calls used by ProjectCard
+        // and ProjectTeamCard. The painter supplies the font's device context.
+        for (const auto& font :
+             { Ui::DesignSystem::font().h6(), Ui::DesignSystem::font().subtitle2() }) {
+            painter.setFont(font);
+            const QFontMetricsF metrics(painter.font());
+            for (const auto& title :
+                 { QString("Bug test"), QString("Starc Notes"), QString("Cloud test"),
+                   QString::fromUtf8("Сезон 1"), QString::fromUtf8("Колыбель"),
+                   QString::fromUtf8("Любовь в Москва Сити") }) {
+                const auto width = metrics.horizontalAdvance(title);
+                QCOMPARE(TextHelper::elidedText(title, painter.font(), width + 100), title);
+                QCOMPARE(TextHelper::elidedText(title, painter.font(), width), title);
+                QCOMPARE(TextHelper::elidedText(title, painter.font(), qCeil(width)), title);
+                // Overflow must still be shortened, with the output fitting the
+                // available width. A later wider call must return the full name.
+                const auto narrowWidth = width * 0.7;
+                const auto shortened = TextHelper::elidedText(title, painter.font(), narrowWidth);
+                QVERIFY(shortened != title);
+                QVERIFY(shortened.endsWith(QChar(0x2026)));
+                QVERIFY(metrics.horizontalAdvance(shortened) <= narrowWidth + 0.02);
+                QCOMPARE(TextHelper::elidedText(title, painter.font(), width + 100), title);
+            }
+            QCOMPARE(TextHelper::elidedText("A long project name", painter.font(), 0.0), QString());
+            QCOMPARE(TextHelper::elidedText(QString(), painter.font(), 200.0), QString());
+        }
+    }
+
     void decorationsUseDocumentSize()
     {
         QFont font("Courier Prime");
@@ -503,7 +551,8 @@ private slots:
             child.setProcessEnvironment(env);
             child.start(QCoreApplication::applicationFilePath(),
                         { "layoutSnapshot", "internationalTemplateWrapsLikeOffice",
-                          "buttonRendersWholeLabel", "cursorPageSurvivesScrolling" });
+                          "buttonRendersWholeLabel", "projectAndTeamTitlesAreElidedOnlyWhenTooWide",
+                          "cursorPageSurvivesScrolling" });
             QVERIFY(child.waitForFinished(60000));
             QVERIFY2(child.exitStatus() == QProcess::NormalExit && child.exitCode() == 0,
                      qPrintable(QString("DPI/scale %1: %2")
