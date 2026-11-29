@@ -18,6 +18,9 @@ The tests load the actual bundled fonts and templates. They cover:
 - The international A4/Courier New sample from the LibreOffice comparison: the
   first line ends in “От”, using a real PageTextEdit with template margins.
 - Whole button labels compared against an independent, unelided Qt rendering.
+- Project/team title elision with the real UI fonts: fitting titles remain whole,
+  including exact fractional width, and overflowing titles are shortened. Both
+  title fonts are checked at 100/110/125/200% UI scale and throughout the DPI matrix.
 - Fractional page height, scrollbar extent and cursor page numbers after scrolling.
 - Identical document raster output on paint devices with different logical DPI.
 - Agreement between document line breaks and the standalone measurement helpers.
