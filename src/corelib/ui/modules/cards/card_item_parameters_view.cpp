@@ -147,6 +147,7 @@ CardItemParametersView::Implementation::Implementation(CardItemParametersView* _
         startDateTime,
         stamp,
     });
+    customCharacters->setTrailingIcon(u8"\U000F0450");
     description->setEnterMakesNewLine(true);
     storyDay->setCompleterActive(true);
     storyDay->completer()->setModel(allStoryDaysModel);
@@ -273,8 +274,14 @@ CardItemParametersView::CardItemParametersView(QWidget* _parent)
     });
     connect(d->heading, &TextField::textChanged, this,
             [this] { emit headingChanged(d->heading->text()); });
-    connect(d->customCharacters, &TextField::textChanged, this,
-            [this] { emit customCharactersChanged(d->customCharacters->text()); });
+    connect(d->customCharacters, &TextField::textChanged, this, [this] {
+        const auto customCharacters = d->customCharacters->text();
+        d->customCharacters->setTrailingIcon(
+            customCharacters.simplified().isEmpty() ? u8"\U000F0450" : "");
+        emit customCharactersChanged(customCharacters);
+    });
+    connect(d->customCharacters, &TextField::trailingIconPressed, this,
+            &CardItemParametersView::requestDefaultSceneCharacters);
     connect(d->description, &TextField::textChanged, this,
             [this] { emit descriptionChanged(d->description->text()); });
     connect(d->beats.constFirst(), &TextField::textChanged, this,
@@ -822,6 +829,7 @@ void CardItemParametersView::updateTranslations()
     d->heading->setLabel(tr("Heading"));
     d->heading->setHelper(tr("Header text (visible in text)"));
     d->customCharacters->setLabel(tr("Scene characters"));
+    d->customCharacters->setTrailingIconToolTip(tr("Fill from current scene characters list"));
     d->customCharacters->setHelper(tr("Fill to use custom characters list"));
     d->description->setLabel(tr("Description"));
     d->initCardBeats();

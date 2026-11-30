@@ -56,6 +56,7 @@ public:
     void setCustomCharactersVisible(bool _visible);
     void setCustomCharacters(const QString& _characters);
     Q_SIGNAL void customCharactersChanged(const QString& _characters);
+    Q_SIGNAL void requestDefaultSceneCharacters();
 
     /**
      * @brief Описание папки

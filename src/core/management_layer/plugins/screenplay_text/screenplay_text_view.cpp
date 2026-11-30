@@ -1151,6 +1151,23 @@ ScreenplayTextView::ScreenplayTextView(QWidget* _parent)
                 sceneItem->setCustomCharacters(_characters);
                 d->model->updateItem(sceneItem);
             });
+    connect(d->itemParametersView, &CardItemParametersView::requestDefaultSceneCharacters, this,
+            [this, findCurrentModelItem] {
+                auto item = findCurrentModelItem();
+                if (item == nullptr || item->type() != BusinessLayer::TextModelItemType::Group) {
+                    return;
+                }
+
+                for (auto index = 0; index < item->childCount(); ++index) {
+                    auto textItem
+                        = static_cast<BusinessLayer::TextModelTextItem*>(item->childAt(index));
+                    if (textItem->paragraphType()
+                        == BusinessLayer::TextParagraphType::SceneCharacters) {
+                        d->itemParametersView->setCustomCharacters(textItem->text());
+                        break;
+                    }
+                }
+            });
     connect(d->itemParametersView, &CardItemParametersView::descriptionChanged, this,
             [this, findCurrentModelItem](const QString& _description) {
                 auto item = findCurrentModelItem();
@@ -1823,6 +1840,8 @@ void ScreenplayTextView::reconfigure(const QStringList& _changedSettingsKeys)
             toBool(kComponentsScreenplayEditorCorrectSceneCharactersKey),
             toBool(kComponentsScreenplayEditorContinueDialogueKey),
             toBool(kComponentsScreenplayEditorCorrectTextOnPageBreaksKey));
+        d->itemParametersView->setCustomCharactersVisible(
+            toBool(kComponentsScreenplayEditorCorrectSceneCharactersKey));
     }
     if (_changedSettingsKeys.isEmpty()
         || contains(kComponentsScreenplayEditorShowCharacterSuggestionsInEmptyBlockKey)) {
