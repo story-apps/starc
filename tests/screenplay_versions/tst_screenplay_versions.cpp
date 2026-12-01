@@ -115,6 +115,7 @@ private slots:
         view.setDocumentVersionLoaders(loaders, [&](auto _source, const auto& _content) {
             return std::unique_ptr<TextModel>(facade.createTemporaryTextModel(_source, _content));
         });
+        QVERIFY(action->isVisible());
         const auto now = QDateTime::currentDateTime();
         const QVector<Domain::DocumentVersionInfo> versions{
             { 10, now.addDays(-1), "Author" },
@@ -166,6 +167,19 @@ private slots:
         QCOMPARE(view.cursorPosition(), cursor);
         QCOMPARE(document->content(), currentContent);
         QVERIFY(facade.loadedDocuments().isEmpty());
+
+        list->setCurrentIndex(list->model()->index(0, 0));
+        QVERIFY(snapshotRequests.contains(20));
+        snapshotRequests.take(20)(QByteArray{});
+        auto emptyPreview = view.findChild<Ui::ScreenplayTextView*>();
+        QVERIFY(emptyPreview != nullptr);
+        auto emptyEditor = textEdit(*emptyPreview);
+        QVERIFY(emptyEditor != nullptr);
+        QVERIFY(emptyEditor->toPlainText().trimmed().isEmpty());
+        auto emptyToolbar = emptyPreview->findChild<Ui::ComparisonToolbar*>();
+        QVERIFY(emptyToolbar != nullptr);
+        emptyToolbar->actions().constFirst()->trigger();
+        QTRY_VERIFY(view.findChildren<Ui::ScreenplayTextView*>().isEmpty());
 
         list->setCurrentIndex(list->model()->index(0, 0));
         QVERIFY(snapshotRequests.contains(20));
