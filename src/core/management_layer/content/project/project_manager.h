@@ -19,6 +19,10 @@ struct CursorInfo;
 struct DocumentInfo;
 } // namespace Domain
 
+namespace Ui {
+struct DocumentVersionLoaders;
+}
+
 namespace ManagementLayer {
 
 enum class DocumentEditingMode;
@@ -38,6 +42,8 @@ public:
     QWidget* toolBar() const;
     QWidget* navigator() const;
     QWidget* view() const;
+
+    void setDocumentVersionLoaders(const Ui::DocumentVersionLoaders& _loaders);
 
     /**
      * @brief Показать/скрыть наличие непрочитанных комментариев

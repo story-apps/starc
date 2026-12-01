@@ -49,6 +49,13 @@ void ComparisonToolbar::setSavingEnabled(bool _enabled)
     m_save->setEnabled(_enabled);
 }
 
+void ComparisonToolbar::setHistoryMode()
+{
+    m_save->setVisible(false);
+    updateTranslations();
+    updateGeometryAndTitle();
+}
+
 bool ComparisonToolbar::eventFilter(QObject* _watched, QEvent* _event)
 {
     if (_event->type() == QEvent::Resize || _event->type() == QEvent::Move) {
@@ -64,9 +71,10 @@ void ComparisonToolbar::updateGeometryAndTitle()
     const auto& style = DesignSystem::floatingToolBar();
     const int availableWidth = qMax(0, parentWidget()->width());
     const QFontMetrics metrics(DesignSystem::font().subtitle2());
+    const int iconCount = m_save->isVisible() ? 2 : 1;
     const int padding = style.shadowMargins().left() + style.shadowMargins().right()
-        + style.margins().left() + style.margins().right() + style.iconSize().width() * 2
-        + style.spacing() * 3;
+        + style.margins().left() + style.margins().right() + style.iconSize().width() * iconCount
+        + style.spacing() * (iconCount + 1);
     const int textWidth
         = qMax(0, qMin(metrics.horizontalAdvance(m_fullTitle), availableWidth - padding));
     m_title->setText(metrics.elidedText(m_fullTitle, Qt::ElideMiddle, textWidth));
@@ -78,7 +86,7 @@ void ComparisonToolbar::updateGeometryAndTitle()
 
 void ComparisonToolbar::updateTranslations()
 {
-    m_back->setText(tr("Back to draft"));
+    m_back->setText(m_save->isVisible() ? tr("Back to draft") : tr("Close version preview"));
     m_save->setText(tr("Save comparison as a new draft"));
 }
 

@@ -20,6 +20,7 @@ public:
                                const QString& _title, const std::function<void()>& _close);
 
     void setSavingEnabled(bool _enabled);
+    void setHistoryMode();
 
 signals:
     void saveRequested();

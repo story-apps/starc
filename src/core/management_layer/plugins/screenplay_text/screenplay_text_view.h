@@ -1,5 +1,6 @@
 #pragma once
 
+#include <interfaces/ui/i_document_versions_view.h>
 #include <interfaces/ui/i_document_view.h>
 #include <ui/widgets/widget/widget.h>
 
@@ -15,7 +16,7 @@ class ComplianceCheckResultView;
 /**
  * @brief Представление редактора документа сценария
  */
-class ScreenplayTextView : public Widget, public IDocumentView
+class ScreenplayTextView : public Widget, public IDocumentView, public IDocumentVersionsView
 {
     Q_OBJECT
 
@@ -31,6 +32,8 @@ public:
     bool isComparison() const override;
     void showComparison(const QString& _title, const std::function<void()>& _close) override;
     void toggleFullScreen(bool _isFullScreen) override;
+    void setDocumentVersionLoaders(const DocumentVersionLoaders& _loaders,
+                                   const CreateVersionModel& _createModel) override;
     void setEditingMode(ManagementLayer::DocumentEditingMode _mode) override;
     void setCursors(const QVector<Domain::CursorInfo>& _cursors) override;
     void setCurrentCursor(const Domain::CursorInfo& _cursor) override;
@@ -163,6 +166,11 @@ protected:
      * @brief Обновляем виджет при изменении дизайн системы
      */
     void designSystemChangeEvent(DesignSystemChangeEvent* _event) override;
+
+private:
+    void loadDocumentVersions();
+    void previewDocumentVersion(const QModelIndex& _index);
+    void closeHistoricalVersion();
 
 private:
     class Implementation;

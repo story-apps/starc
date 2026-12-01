@@ -135,6 +135,23 @@ BusinessLayer::TextModel* ProjectModelsFacade::createComparisonModel(
         return nullptr;
     }
 
+    // У исходного редактора ещё могут быть отложенные изменения.
+    _source->saveChanges();
+    auto model = createTemporaryTextModel(_source, _source->document()->content());
+    if (model != nullptr) {
+        model->setTitlePageModel(_source->titlePageModel());
+        model->setSynopsisModel(_source->synopsisModel());
+    }
+    return model;
+}
+
+BusinessLayer::TextModel* ProjectModelsFacade::createTemporaryTextModel(
+    BusinessLayer::TextModel* _source, const QByteArray& _content)
+{
+    if (_source == nullptr || _source->document() == nullptr) {
+        return nullptr;
+    }
+
     BusinessLayer::TextModel* model = nullptr;
     switch (_source->document()->type()) {
     case Domain::DocumentObjectType::ScreenplayTitlePage: {
@@ -300,19 +317,15 @@ BusinessLayer::TextModel* ProjectModelsFacade::createComparisonModel(
 
     model->setImageWrapper(d->imageWrapper);
     model->setRawDataWrapper(d->rawDataWrapper);
-    model->setTitlePageModel(_source->titlePageModel());
-    model->setSynopsisModel(_source->synopsisModel());
     if (auto script = qobject_cast<BusinessLayer::ScriptTextModel*>(model)) {
         const auto source = qobject_cast<BusinessLayer::ScriptTextModel*>(_source);
         script->setCharactersModel(source->charactersModel());
         script->setLocationsModel(source->locationsModel());
     }
 
-    // У исходного редактора ещё могут быть отложенные изменения.
-    _source->saveChanges();
     const auto document = std::shared_ptr<Domain::DocumentObject>(
         Domain::ObjectsBuilder::createDocument({}, QUuid::createUuid(), _source->document()->type(),
-                                               _source->document()->content(), {}));
+                                               _content, {}));
     connect(model, &QObject::destroyed, [document] { });
     model->setDocument(document.get());
     return model;

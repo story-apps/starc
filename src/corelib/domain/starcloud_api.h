@@ -343,6 +343,15 @@ struct DocumentInfo {
 };
 
 /**
+ * @brief Сохранённая на сервере версия документа
+ */
+struct DocumentVersionInfo {
+    qint64 id = 0;
+    QDateTime changedAt;
+    QString author;
+};
+
+/**
  * @brief Информация о положении курсора соавтора
  */
 struct CursorInfo {
