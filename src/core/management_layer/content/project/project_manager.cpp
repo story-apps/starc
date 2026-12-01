@@ -38,6 +38,7 @@
 #include <domain/starcloud_api.h>
 #include <include/custom_events.h>
 #include <interfaces/management_layer/i_document_manager.h>
+#include <interfaces/ui/i_document_versions_view.h>
 #include <interfaces/ui/i_document_view.h>
 #include <management_layer/content/projects/projects_model_project_item.h>
 #include <management_layer/content/projects/projects_model_team_item.h>
@@ -345,6 +346,7 @@ public:
      * @brief Обновить режим редактирования представлений
      */
     void updateViewsEditingMode();
+    void configureDocumentVersions(Ui::IDocumentView* _view);
 
     //
     // Данные
@@ -440,6 +442,7 @@ public:
      * @brief Фасад доступа к моделям проекта
      */
     ProjectModelsFacade modelsFacade;
+    Ui::DocumentVersionLoaders documentVersionLoaders;
 
     /**
      * @brief Фабрика для создания плагинов-редакторов к моделям
@@ -927,6 +930,21 @@ void ProjectManager::Implementation::setCurrentItem(BusinessLayer::StructureMode
     setCurrentIndex(itemIndex);
 }
 
+void ProjectManager::Implementation::configureDocumentVersions(Ui::IDocumentView* _view)
+{
+    auto versionsView = dynamic_cast<Ui::IDocumentVersionsView*>(_view);
+    if (versionsView == nullptr) {
+        return;
+    }
+
+    versionsView->setDocumentVersionLoaders(
+        isProjectRemote ? documentVersionLoaders : Ui::DocumentVersionLoaders{},
+        [this](BusinessLayer::TextModel* _source, const QByteArray& _content) {
+            return std::unique_ptr<BusinessLayer::TextModel>(
+                modelsFacade.createTemporaryTextModel(_source, _content));
+        });
+}
+
 void ProjectManager::Implementation::openCurrentDocumentInNewWindow()
 {
     if (view.activeModel == nullptr) {
@@ -939,6 +957,7 @@ void ProjectManager::Implementation::openCurrentDocumentInNewWindow()
         return;
     }
 
+    configureDocumentVersions(windowView);
     if (auto windowWidget = windowView->asQWidget()) {
         windowWidget->resize(800, 600);
         windowWidget->show();
@@ -3658,6 +3677,11 @@ void ProjectManager::reconfigureAudioplayNavigator()
     d->pluginsBuilder.reconfigureAudioplayNavigator();
 }
 
+void ProjectManager::setDocumentVersionLoaders(const Ui::DocumentVersionLoaders& _loaders)
+{
+    d->documentVersionLoaders = _loaders;
+}
+
 void ProjectManager::reconfigureAudioplayDuration()
 {
     for (auto model : d->modelsFacade.loadedModels()) {
@@ -5646,6 +5670,7 @@ void ProjectManager::showView(const QModelIndex& _itemIndex, const QString& _vie
     d->pluginsBuilder.setProjectInfo(d->isProjectRemote, d->isProjectOwner,
                                      d->allowGrantAccessToProject, canBeSentForChecking,
                                      d->projectComplianceRules);
+    d->configureDocumentVersions(view);
     Log::trace("[ProjectManager] Set editing mode");
     view->setEditingMode(d->documentEditingMode(itemForShow));
     Log::trace("[ProjectManager] Set view cursors");

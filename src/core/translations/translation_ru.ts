@@ -4,6 +4,10 @@
 <context>
     <name>Ui::ComparisonToolbar</name>
     <message>
+        <source>Close version preview</source>
+        <translation>Закрыть просмотр версии</translation>
+    </message>
+    <message>
         <source>Back to draft</source>
         <translation>Вернуться к драфту</translation>
     </message>
@@ -19170,6 +19174,42 @@ Promo code validity period is a 1 year</source>
 </context>
 <context>
     <name>Ui::ScreenplayTextView</name>
+    <message>
+        <source>Show versions</source>
+        <translation>Показать версии</translation>
+    </message>
+    <message>
+        <source>Hide versions</source>
+        <translation>Скрыть версии</translation>
+    </message>
+    <message>
+        <source>Versions</source>
+        <translation>Версии</translation>
+    </message>
+    <message>
+        <source>Loading versions…</source>
+        <translation>Загрузка версий…</translation>
+    </message>
+    <message>
+        <source>Could not load versions</source>
+        <translation>Не удалось загрузить версии</translation>
+    </message>
+    <message>
+        <source>No saved versions</source>
+        <translation>Нет сохранённых версий</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Версия %1</translation>
+    </message>
+    <message>
+        <source>Loading version…</source>
+        <translation>Загрузка версии…</translation>
+    </message>
+    <message>
+        <source>Could not load this version</source>
+        <translation>Не удалось загрузить эту версию</translation>
+    </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="402"/>
         <source>Hide scene parameters</source>

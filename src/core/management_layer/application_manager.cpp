@@ -46,6 +46,7 @@
 #include <domain/starcloud_api.h>
 #include <include/custom_events.h>
 #include <interfaces/management_layer/i_document_manager.h>
+#include <interfaces/ui/i_document_versions_view.h>
 #include <ui/account/connection_status_tool_bar.h>
 #include <ui/application_style.h>
 #include <ui/application_view.h>
@@ -3963,6 +3964,24 @@ void ApplicationManager::initConnections()
     //
     // Документы
     //
+    d->projectManager->setDocumentVersionLoaders({
+        [this](const QUuid& _uuid, Ui::DocumentVersionLoaders::VersionsLoaded _finished) {
+            const auto project = d->projectsManager->currentProject();
+            if (project == nullptr || project->isLocal() || !project->canBeSynced()) {
+                _finished(std::nullopt);
+                return;
+            }
+            d->cloudServiceManager->askDocumentVersions(project->id(), _uuid, std::move(_finished));
+        },
+        [this](qint64 _id, const QUuid& _uuid, Ui::DocumentVersionLoaders::VersionLoaded _finished) {
+            const auto project = d->projectsManager->currentProject();
+            if (project == nullptr || project->isLocal() || !project->canBeSynced()) {
+                _finished(std::nullopt);
+                return;
+            }
+            d->cloudServiceManager->askDocumentVersion(_id, _uuid, std::move(_finished));
+        },
+    });
     connect(d->projectManager.data(), &ProjectManager::structureModelChanged, this,
             [this](BusinessLayer::AbstractModel* _model) {
                 const auto currentProject = d->projectsManager->currentProject();

@@ -18,6 +18,7 @@
 #include <business_layer/templates/templates_facade.h>
 #include <data_layer/storage/settings_storage.h>
 #include <data_layer/storage/storage_facade.h>
+#include <domain/document_object.h>
 #include <domain/starcloud_api.h>
 #include <interfaces/management_layer/i_document_manager.h>
 #include <ui/design_system/design_system.h>
@@ -41,6 +42,7 @@
 #include <ui/widgets/task_bar/task_bar.h>
 #include <ui/widgets/text_edit/completer/completer.h>
 #include <ui/widgets/text_edit/scalable_wrapper/scalable_wrapper.h>
+#include <ui/widgets/tree/tree.h>
 #include <utils/helpers/color_helper.h>
 #include <utils/helpers/measurement_helper.h>
 #include <utils/helpers/text_helper.h>
@@ -51,14 +53,19 @@
 #include <QAction>
 #include <QCoreApplication>
 #include <QElapsedTimer>
+#include <QLabel>
+#include <QLocale>
 #include <QPointer>
 #include <QRandomGenerator>
+#include <QStackedWidget>
 #include <QStandardItem>
 #include <QStandardItemModel>
 #include <QTimer>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <optional>
+#include <utility>
 
 namespace Ui {
 
@@ -73,6 +80,7 @@ enum {
     kBookmarksTabIndex,
     kDictionariesTabIndex,
     kComplianceCheckResultTabIndex,
+    kDocumentVersionsTabIndex,
 };
 
 const QString kSettingsKey = "screenplay-text";
@@ -179,6 +187,12 @@ public:
     BusinessLayer::SearchManager* searchManager = nullptr;
     FloatingToolbarAnimator* toolbarAnimation = nullptr;
     bool comparisonMode = false;
+    ManagementLayer::DocumentEditingMode editingMode = ManagementLayer::DocumentEditingMode::Edit;
+    DocumentVersionLoaders versionLoaders;
+    CreateVersionModel createVersionModel;
+    quint64 versionsGeneration = 0;
+    quint64 selectedVersionGeneration = 0;
+    ScreenplayTextView* historicalPreview = nullptr;
     BusinessLayer::TextParagraphType currentParagraphType
         = BusinessLayer::TextParagraphType::Undefined;
     QStandardItemModel* paragraphTypesModel = nullptr;
@@ -188,6 +202,7 @@ public:
     //
     // Сайдбар
     //
+    QStackedWidget* editorStack = nullptr;
     Shadow* sidebarShadow = nullptr;
     //
     Widget* sidebarWidget = nullptr;
@@ -200,6 +215,10 @@ public:
     BookmarksView* bookmarksView = nullptr;
     DictionariesView* dictionariesView = nullptr;
     ComplianceCheckResultView* complianceCheckResultView = nullptr;
+    Widget* documentVersionsPanel = nullptr;
+    QLabel* documentVersionsStatus = nullptr;
+    Tree* documentVersionsList = nullptr;
+    QStandardItemModel* documentVersionsModel = nullptr;
     //
     Splitter* splitter = nullptr;
 
@@ -210,6 +229,7 @@ public:
     QAction* showBookmarksAction = nullptr;
     QAction* showDictionariesAction = nullptr;
     QAction* showComplianceCheckResultAction = nullptr;
+    QAction* showDocumentVersionsAction = nullptr;
 
     /**
      * @brief Группируем события об изменении положения курсора, чтобы сильно не спамить сервер
@@ -229,7 +249,8 @@ ScreenplayTextView::Implementation::Implementation(ScreenplayTextView* _q)
     , toolbarAnimation(new FloatingToolbarAnimator(_q))
     , paragraphTypesModel(new QStandardItemModel(toolbar))
     , commentsToolbar(new CommentsToolbar(_q))
-    , sidebarShadow(new Shadow(Qt::RightEdge, scalableWrapper))
+    , editorStack(new QStackedWidget(_q))
+    , sidebarShadow(new Shadow(Qt::RightEdge, editorStack))
     , sidebarWidget(new Widget(_q))
     , sidebarTabs(new TabBar(_q))
     , sidebarContent(new StackWidget(_q))
@@ -240,11 +261,16 @@ ScreenplayTextView::Implementation::Implementation(ScreenplayTextView* _q)
     , bookmarksView(new BookmarksView(_q))
     , dictionariesView(new DictionariesView(_q))
     , complianceCheckResultView(new ComplianceCheckResultView(_q))
+    , documentVersionsPanel(new Widget(_q))
+    , documentVersionsStatus(new QLabel(documentVersionsPanel))
+    , documentVersionsList(new Tree(documentVersionsPanel))
+    , documentVersionsModel(new QStandardItemModel(documentVersionsList))
     , splitter(new Splitter(_q))
     , showSceneParametersAction(new QAction(_q))
     , showBookmarksAction(new QAction(_q))
     , showDictionariesAction(new QAction(_q))
     , showComplianceCheckResultAction(new QAction(_q))
+    , showDocumentVersionsAction(new QAction(_q))
     , cursorChangeNotificationsDebounser(500)
 
 {
@@ -254,6 +280,7 @@ ScreenplayTextView::Implementation::Implementation(ScreenplayTextView* _q)
         showBookmarksAction,
         showDictionariesAction,
         showComplianceCheckResultAction,
+        showDocumentVersionsAction,
     });
 
     commentsToolbar->hide();
@@ -282,6 +309,8 @@ ScreenplayTextView::Implementation::Implementation(ScreenplayTextView* _q)
     sidebarTabs->setTabVisible(kDictionariesTabIndex, false);
     sidebarTabs->addTab({}); // compliance checking
     sidebarTabs->setTabVisible(kComplianceCheckResultTabIndex, false);
+    sidebarTabs->addTab({}); // document versions
+    sidebarTabs->setTabVisible(kDocumentVersionsTabIndex, false);
     sidebarContent->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Expanding);
     sidebarContent->setAnimationType(StackWidget::AnimationType::Slide);
     sidebarContent->addWidget(fastFormatWidget);
@@ -291,6 +320,20 @@ ScreenplayTextView::Implementation::Implementation(ScreenplayTextView* _q)
     sidebarContent->addWidget(bookmarksView);
     sidebarContent->addWidget(dictionariesView);
     sidebarContent->addWidget(complianceCheckResultView);
+    sidebarContent->addWidget(documentVersionsPanel);
+    documentVersionsPanel->hide();
+    documentVersionsStatus->setWordWrap(true);
+    documentVersionsStatus->hide();
+    documentVersionsList->setObjectName(QStringLiteral("documentVersionsList"));
+    documentVersionsList->setRootIsDecorated(false);
+    documentVersionsList->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    documentVersionsList->setModel(documentVersionsModel);
+    auto versionsLayout = new QVBoxLayout(documentVersionsPanel);
+    versionsLayout->setContentsMargins({});
+    versionsLayout->setSpacing(0);
+    versionsLayout->addWidget(documentVersionsStatus);
+    versionsLayout->addWidget(documentVersionsList, 1);
+
     fastFormatWidget->hide();
     fastFormatWidget->setParagraphTypesModel(paragraphTypesModel);
     itemParametersView->setStartDateTimeVisible(false);
@@ -316,6 +359,10 @@ ScreenplayTextView::Implementation::Implementation(ScreenplayTextView* _q)
     showDictionariesAction->setIconText(u8"\U000F0EBF");
     showComplianceCheckResultAction->setCheckable(true);
     showComplianceCheckResultAction->setIconText(u8"\U000F05C7");
+    showDocumentVersionsAction->setObjectName(QStringLiteral("showDocumentVersions"));
+    showDocumentVersionsAction->setCheckable(true);
+    showDocumentVersionsAction->setVisible(false);
+    showDocumentVersionsAction->setIconText(u8"\U000F02DA");
 }
 
 void ScreenplayTextView::Implementation::reconfigureTemplate(bool _withModelReinitialization)
@@ -400,6 +447,9 @@ void ScreenplayTextView::Implementation::reconfigureDialoguesNumbersVisibility()
 
 void ScreenplayTextView::Implementation::updateOptionsTranslations()
 {
+    showDocumentVersionsAction->setText(showDocumentVersionsAction->isChecked()
+                                           ? tr("Hide versions")
+                                           : tr("Show versions"));
     showSceneParametersAction->setText(showSceneParametersAction->isChecked()
                                            ? tr("Hide scene parameters")
                                            : tr("Show scene parameters"));
@@ -627,8 +677,9 @@ void ScreenplayTextView::Implementation::updateSideBarVisibility(QWidget* _conta
     const bool isSidebarShouldBeVisible = toolbar->isFastFormatPanelVisible()
         || toolbar->isCommentsModeEnabled() || toolbar->isAiAssistantEnabled()
         || showSceneParametersAction->isChecked() || showBookmarksAction->isChecked()
-        || showDictionariesAction->isChecked() || showComplianceCheckResultAction->isChecked();
-    if (sidebarWidget->isVisible() == isSidebarShouldBeVisible) {
+        || showDictionariesAction->isChecked() || showComplianceCheckResultAction->isChecked()
+        || showDocumentVersionsAction->isChecked();
+    if (sidebarWidget->isHidden() == !isSidebarShouldBeVisible) {
         return;
     }
 
@@ -754,7 +805,10 @@ ScreenplayTextView::ScreenplayTextView(QWidget* _parent)
     sidebarLayout->addWidget(d->sidebarTabs);
     sidebarLayout->addWidget(d->sidebarContent);
 
-    d->splitter->setWidgets(d->scalableWrapper, d->sidebarWidget);
+    d->editorStack->addWidget(d->scalableWrapper);
+    d->sidebarShadow->raise();
+    d->sidebarShadow->hide();
+    d->splitter->setWidgets(d->editorStack, d->sidebarWidget);
     d->splitter->setSizes({ 1, 0 });
     d->splitter->setHidePanelButtonAvailable(true, false);
 
@@ -1052,6 +1106,11 @@ ScreenplayTextView::ScreenplayTextView(QWidget* _parent)
 
         case kComplianceCheckResultTabIndex: {
             d->sidebarContent->setCurrentWidget(d->complianceCheckResultView);
+            break;
+        }
+
+        case kDocumentVersionsTabIndex: {
+            d->sidebarContent->setCurrentWidget(d->documentVersionsPanel);
             break;
         }
         }
@@ -1536,6 +1595,23 @@ ScreenplayTextView::ScreenplayTextView(QWidget* _parent)
         d->updateSideBarVisibility(this);
     });
     //
+    connect(d->showDocumentVersionsAction, &QAction::toggled, this, [this](bool _checked) {
+        d->updateOptionsTranslations();
+        d->sidebarTabs->setTabVisible(kDocumentVersionsTabIndex, _checked);
+        if (_checked) {
+            d->sidebarTabs->setCurrentTab(kDocumentVersionsTabIndex);
+            d->sidebarContent->setCurrentWidget(d->documentVersionsPanel);
+            loadDocumentVersions();
+        } else {
+            ++d->versionsGeneration;
+            closeHistoricalVersion();
+            d->documentVersionsModel->clear();
+        }
+        d->updateSideBarVisibility(this);
+    });
+    connect(d->documentVersionsList, &Tree::currentIndexChanged, this,
+            &ScreenplayTextView::previewDocumentVersion);
+
     connect(&d->cursorChangeNotificationsDebounser, &Debouncer::gotWork, this, [this] {
         emit cursorChanged(QString::number(d->textEdit->textCursor().position()).toUtf8());
     });
@@ -1548,6 +1624,144 @@ ScreenplayTextView::~ScreenplayTextView() = default;
 QWidget* ScreenplayTextView::asQWidget()
 {
     return this;
+}
+
+void ScreenplayTextView::setDocumentVersionLoaders(const DocumentVersionLoaders& _loaders,
+                                                   const CreateVersionModel& _createModel)
+{
+    d->versionLoaders = _loaders;
+    d->createVersionModel = _createModel;
+    const bool available = d->model != nullptr && d->versionLoaders.loadVersions
+        && d->versionLoaders.loadVersion && d->createVersionModel;
+    if (!available) {
+        d->showDocumentVersionsAction->setChecked(false);
+    }
+    d->showDocumentVersionsAction->setVisible(available);
+}
+
+void ScreenplayTextView::loadDocumentVersions()
+{
+    if (d->model == nullptr || !d->versionLoaders.loadVersions) {
+        return;
+    }
+
+    const auto generation = ++d->versionsGeneration;
+    d->documentVersionsStatus->setText(tr("Loading versions…"));
+    d->documentVersionsStatus->show();
+    d->versionLoaders.loadVersions(
+        d->model->document()->uuid(),
+        [view = QPointer<ScreenplayTextView>(this), generation](
+            std::optional<QVector<Domain::DocumentVersionInfo>> _versions) {
+            if (view == nullptr || generation != view->d->versionsGeneration) {
+                return;
+            }
+            auto d = view->d.data();
+            if (!_versions) {
+                d->documentVersionsStatus->setText(tr("Could not load versions"));
+                return;
+            }
+            if (_versions->isEmpty()) {
+                d->documentVersionsStatus->setText(tr("No saved versions"));
+                return;
+            }
+
+            std::sort(_versions->begin(), _versions->end(), [](const auto& _lhs, const auto& _rhs) {
+                return _lhs.changedAt == _rhs.changedAt ? _lhs.id > _rhs.id
+                                                        : _lhs.changedAt > _rhs.changedAt;
+            });
+            for (const auto& version : std::as_const(*_versions)) {
+                const auto date = QLocale().toString(version.changedAt, QLocale::ShortFormat);
+                const auto title = version.author.isEmpty()
+                    ? date
+                    : QStringLiteral("%1 · %2").arg(date, version.author);
+                auto item = new QStandardItem(title);
+                item->setToolTip(title);
+                item->setData(version.id, Qt::UserRole);
+                d->documentVersionsModel->appendRow(item);
+            }
+            d->documentVersionsStatus->hide();
+        });
+}
+
+void ScreenplayTextView::previewDocumentVersion(const QModelIndex& _index)
+{
+    if (!_index.isValid() || d->model == nullptr || !d->versionLoaders.loadVersion) {
+        return;
+    }
+
+    const auto versionId = _index.data(Qt::UserRole).toLongLong();
+    const auto generation = ++d->selectedVersionGeneration;
+    const auto title = tr("Version %1").arg(_index.data().toString());
+    d->documentVersionsStatus->setText(tr("Loading version…"));
+    d->documentVersionsStatus->show();
+    d->versionLoaders.loadVersion(
+        versionId, d->model->document()->uuid(),
+        [view = QPointer<ScreenplayTextView>(this), generation, title](
+            std::optional<QByteArray> _content) {
+            if (view == nullptr || generation != view->d->selectedVersionGeneration) {
+                return;
+            }
+            auto d = view->d.data();
+            auto model = _content && d->model != nullptr
+                ? d->createVersionModel(d->model, *_content)
+                : nullptr;
+            auto screenplay = qobject_cast<BusinessLayer::ScreenplayTextModel*>(model.get());
+            if (screenplay == nullptr) {
+                d->documentVersionsStatus->setText(tr("Could not load this version"));
+                d->documentVersionsList->setCurrentIndex({});
+                return;
+            }
+
+            auto previousPreview = d->historicalPreview;
+            auto preview = new ScreenplayTextView;
+            d->historicalPreview = preview;
+            preview->d->comparisonMode = true;
+            preview->setEditingMode(ManagementLayer::DocumentEditingMode::Read);
+            preview->setModel(screenplay);
+            model->setParent(preview);
+            model.release();
+            preview->d->scalableWrapper->setZoomRange(d->scalableWrapper->zoomRange());
+            auto toolbar = new ComparisonToolbar(preview->d->toolbar, preview->d->toolbarAnimation,
+                                                 title, [view] {
+                                                     if (view != nullptr) {
+                                                         view->closeHistoricalVersion();
+                                                     }
+                                                 });
+            toolbar->setHistoryMode();
+
+            view->setEditingMode(d->editingMode);
+            d->editorStack->addWidget(preview);
+            d->editorStack->setCurrentWidget(preview);
+            d->sidebarShadow->raise();
+            view->setFocusProxy(preview);
+            preview->setFocus();
+            if (previousPreview != nullptr) {
+                d->editorStack->removeWidget(previousPreview);
+                previousPreview->setModel(nullptr);
+                previousPreview->deleteLater();
+            }
+            d->documentVersionsStatus->hide();
+        });
+}
+
+void ScreenplayTextView::closeHistoricalVersion()
+{
+    ++d->selectedVersionGeneration;
+    d->documentVersionsList->setCurrentIndex({});
+    d->documentVersionsStatus->hide();
+    if (d->historicalPreview == nullptr) {
+        return;
+    }
+
+    auto preview = d->historicalPreview;
+    d->historicalPreview = nullptr;
+    d->editorStack->setCurrentWidget(d->scalableWrapper);
+    d->editorStack->removeWidget(preview);
+    preview->setModel(nullptr);
+    preview->deleteLater();
+    setFocusProxy(d->scalableWrapper);
+    setEditingMode(d->editingMode);
+    d->scalableWrapper->setFocus();
 }
 
 void ScreenplayTextView::toggleFullScreen(bool _isFullScreen)
@@ -1574,7 +1788,8 @@ void ScreenplayTextView::showComparison(const QString& _title, const std::functi
 
 void ScreenplayTextView::setEditingMode(ManagementLayer::DocumentEditingMode _mode)
 {
-    if (d->comparisonMode) {
+    d->editingMode = _mode;
+    if (d->comparisonMode || d->historicalPreview != nullptr) {
         _mode = ManagementLayer::DocumentEditingMode::Read;
     }
     const auto readOnly = _mode != ManagementLayer::DocumentEditingMode::Edit;
@@ -1969,7 +2184,9 @@ void ScreenplayTextView::saveViewSettings()
     setSettingsValue(kIsDictionariesVisibleKey, d->showDictionariesAction->isChecked());
     setSettingsValue(kIsComplianceCheckResultVisibleKey,
                      d->showComplianceCheckResultAction->isChecked());
-    setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    if (d->sidebarTabs->currentTab() != kDocumentVersionsTabIndex) {
+        setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    }
 
     setSettingsValue(kSidebarStateKey, d->splitter->saveState());
 }
@@ -1977,6 +2194,10 @@ void ScreenplayTextView::saveViewSettings()
 void ScreenplayTextView::setModel(BusinessLayer::ScreenplayTextModel* _model)
 {
     Log::debug("[ScreenplayTextView] Set model");
+
+    if (d->model != _model) {
+        d->showDocumentVersionsAction->setChecked(false);
+    }
 
     if (d->model) {
         Log::trace("[ScreenplayTextView] Disconnect previous model");
@@ -2163,6 +2384,7 @@ void ScreenplayTextView::updateTranslations()
     d->sidebarTabs->setTabName(kBookmarksTabIndex, tr("Bookmarks"));
     d->sidebarTabs->setTabName(kDictionariesTabIndex, tr("Dictionaries"));
     d->sidebarTabs->setTabName(kComplianceCheckResultTabIndex, tr("Checklist"));
+    d->sidebarTabs->setTabName(kDocumentVersionsTabIndex, tr("Versions"));
 
     d->aiAssistantView->setGenerationPromptHint(
         tr("Start prompt from something like \"Write a screenplay about ...\", or \"Write a short "
@@ -2226,6 +2448,15 @@ void ScreenplayTextView::designSystemChangeEvent(DesignSystemChangeEvent* _event
     d->sidebarTabs->setTextColor(Ui::DesignSystem::color().onPrimary());
     d->sidebarTabs->setBackgroundColor(Ui::DesignSystem::color().primary());
     d->sidebarContent->setBackgroundColor(Ui::DesignSystem::color().primary());
+    d->documentVersionsList->setBackgroundColor(DesignSystem::color().primary());
+    d->documentVersionsList->setTextColor(DesignSystem::color().onPrimary());
+    auto statusPalette = d->documentVersionsStatus->palette();
+    statusPalette.setColor(QPalette::WindowText, DesignSystem::color().onPrimary());
+    d->documentVersionsStatus->setPalette(statusPalette);
+    d->documentVersionsStatus->setContentsMargins(DesignSystem::layout().px16(),
+                                                   DesignSystem::layout().px12(),
+                                                   DesignSystem::layout().px16(),
+                                                   DesignSystem::layout().px12());
 }
 
 } // namespace Ui
