@@ -443,6 +443,7 @@ public:
      */
     ProjectModelsFacade modelsFacade;
     Ui::DocumentVersionLoaders documentVersionLoaders;
+    QPointer<Ui::AbstractNavigator> historicalNavigator;
 
     /**
      * @brief Фабрика для создания плагинов-редакторов к моделям
@@ -621,8 +622,17 @@ void ProjectManager::Implementation::switchViews(bool _withActivation)
     // Прежде чем выбрать нужный элемент в навигаторе, заблокируем сигналы, чтобы не было ложных
     // срабатываний и повторной установки плагина редактора
     //
-    QSignalBlocker signalBlocker(navigator);
-    navigator->setCurrentIndex(activeIndex);
+    {
+        const QSignalBlocker signalBlocker(navigator);
+        navigator->setCurrentIndex(activeIndex);
+    }
+    if (_withActivation && !navigator->isProjectNavigatorShown()) {
+        auto versions = dynamic_cast<Ui::IDocumentVersionsView*>(view.active->currentEditor());
+        if (historicalNavigator != nullptr
+            || (versions != nullptr && versions->historicalDocumentView().model != nullptr)) {
+            q->showNavigator(activeIndex, view.activeViewMimeType);
+        }
+    }
 }
 
 void ProjectManager::Implementation::updateNavigatorContextMenu(const QModelIndex& _index)
@@ -942,6 +952,11 @@ void ProjectManager::Implementation::configureDocumentVersions(Ui::IDocumentView
         [this](BusinessLayer::TextModel* _source, const QByteArray& _content) {
             return std::unique_ptr<BusinessLayer::TextModel>(
                 modelsFacade.createTemporaryTextModel(_source, _content));
+        },
+        [this, widget = _view->asQWidget()] {
+            if (view.active->currentEditor() == widget && !navigator->isProjectNavigatorShown()) {
+                q->showNavigator(navigator->currentIndex(), view.activeViewMimeType);
+            }
         });
 }
 
@@ -2344,6 +2359,14 @@ ProjectManager::ProjectManager(QObject* _parent, QWidget* _parentWidget,
     : QObject(_parent)
     , d(new Implementation(this, _parentWidget, _pluginsBuilder))
 {
+    connect(d->navigator, &StackWidget::currentWidgetChanged, this, [this] {
+        auto historical = d->historicalNavigator.data();
+        if (historical != nullptr && historical != d->navigator->currentWidget()) {
+            d->historicalNavigator.clear();
+            d->navigator->takeWidget(historical);
+            historical->deleteLater();
+        }
+    });
     connect(d->toolBar, &Ui::ProjectToolBar::menuPressed, this, &ProjectManager::menuRequested);
     connect(d->toolBar, &Ui::ProjectToolBar::viewPressed, this, [this](const QString& _mimeType) {
         showView(d->navigator->currentIndex(), _mimeType);
@@ -3862,6 +3885,10 @@ void ProjectManager::closeCurrentProject(const QString& _path)
     }
     if (d->splitScreenAction->isChecked()) {
         d->splitScreenAction->toggle();
+    }
+    if (d->historicalNavigator != nullptr) {
+        d->navigator->showProjectNavigator();
+        d->toolBar->clearNavigatorOptions();
     }
     d->view.activeIndex = {};
     d->view.active->showDefaultPage();
@@ -5709,7 +5736,8 @@ void ProjectManager::showView(const QModelIndex& _itemIndex, const QString& _vie
     // Если в данный момент отображён кастомный навигатор, откроем навигатор соответствующий
     // редактору
     //
-    if (!d->navigator->isProjectNavigatorShown() && d->view.active == d->view.left) {
+    if (!d->navigator->isProjectNavigatorShown()
+        && (d->view.active == d->view.left || d->historicalNavigator != nullptr)) {
         showNavigator(_itemIndex, viewMimeType);
     }
 
@@ -5984,6 +6012,32 @@ void ProjectManager::showNavigator(const QModelIndex& _itemIndex, const QString&
         return;
     }
 
+    const auto viewMimeType
+        = !_viewMimeType.isEmpty() ? _viewMimeType : d->toolBar->currentViewMimeType();
+    const auto navigatorMimeType = d->pluginsBuilder.navigatorMimeTypeFor(viewMimeType);
+    if (auto versions = dynamic_cast<Ui::IDocumentVersionsView*>(d->view.active->currentEditor())) {
+        const auto historical = versions->historicalDocumentView();
+        if (historical.model != nullptr) {
+            auto view = d->pluginsBuilder.activateWindowView(navigatorMimeType, historical.model);
+            if (view != nullptr) {
+                auto navigatorView = qobject_cast<Ui::AbstractNavigator*>(view->asQWidget());
+                auto editor = historical.editor->asQWidget();
+                connect(navigatorView, SIGNAL(sourceIndexSelected(QModelIndex)), editor,
+                        SLOT(setCurrentModelIndex(QModelIndex)));
+                connect(editor, SIGNAL(currentModelIndexChanged(QModelIndex)), navigatorView,
+                        SLOT(setSourceModelIndex(QModelIndex)));
+                connect(navigatorView, &Ui::AbstractNavigator::backPressed, d->navigator,
+                        &Ui::ProjectNavigator::showProjectNavigator);
+                connect(navigatorView, &Ui::AbstractNavigator::backPressed, d->toolBar,
+                        &Ui::ProjectToolBar::clearNavigatorOptions);
+                d->toolBar->setOptions(view->options(), AppBarOptionsLevel::Navigation);
+                d->navigator->setCurrentWidget(navigatorView);
+                d->historicalNavigator = navigatorView;
+                return;
+            }
+        }
+    }
+
     auto item = d->aliasedItemForIndex(sourceItemIndex);
     if (int versionIndex = d->view.active->currentDraft() - 1;
         versionIndex != -1 && item->drafts().size() > versionIndex) {
@@ -6002,9 +6056,6 @@ void ProjectManager::showNavigator(const QModelIndex& _itemIndex, const QString&
     //
     // Определим представление и отобразим
     //
-    const auto viewMimeType
-        = !_viewMimeType.isEmpty() ? _viewMimeType : d->toolBar->currentViewMimeType();
-    const auto navigatorMimeType = d->pluginsBuilder.navigatorMimeTypeFor(viewMimeType);
     auto view = d->pluginsBuilder.activateView(navigatorMimeType, model);
     if (view == nullptr) {
         d->navigator->showProjectNavigator();

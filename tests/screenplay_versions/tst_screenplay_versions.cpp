@@ -12,11 +12,16 @@
 #include <management_layer/content/project/project_models_facade.h>
 #include <management_layer/plugins/screenplay_text/screenplay_text_view.h>
 #include <management_layer/plugins/screenplay_text/text/screenplay_text_edit.h>
+#include <management_layer/plugins/screenplay_text_structure/screenplay_text_structure_manager.h>
+#include <ui/modules/bookmarks/bookmarks_model.h>
+#include <ui/modules/comments/comments_model.h>
+#include <ui/modules/comments/comments_view.h>
 #include <ui/widgets/floating_tool_bar/comparison_toolbar.h>
 #include <ui/widgets/text_edit/scalable_wrapper/scalable_wrapper.h>
 #include <ui/widgets/tree/tree.h>
 
 #include <QAction>
+#include <QAbstractProxyModel>
 #include <QGraphicsProxyWidget>
 #include <QtTest>
 
@@ -112,9 +117,13 @@ private slots:
                 snapshotRequests.insert(_id, std::move(_finished));
             },
         };
-        view.setDocumentVersionLoaders(loaders, [&](auto _source, const auto& _content) {
-            return std::unique_ptr<TextModel>(facade.createTemporaryTextModel(_source, _content));
-        });
+        int modelChanges = 0;
+        view.setDocumentVersionLoaders(
+            loaders,
+            [&](auto _source, const auto& _content) {
+                return std::unique_ptr<TextModel>(facade.createTemporaryTextModel(_source, _content));
+            },
+            [&] { ++modelChanges; });
         QVERIFY(action->isVisible());
         const auto now = QDateTime::currentDateTime();
         const QVector<Domain::DocumentVersionInfo> versions{
@@ -133,19 +142,53 @@ private slots:
         QTRY_VERIFY(list->isVisible());
 
         list->setCurrentIndex(list->model()->index(0, 0));
-        list->setCurrentIndex(list->model()->index(1, 0));
+        auto toolbar = view.findChild<Ui::ComparisonToolbar*>();
+        QVERIFY(toolbar != nullptr);
+        auto spinner = toolbar->findChild<QAction*>("versionLoadingIndicator");
+        QVERIFY(spinner != nullptr);
+        QVERIFY(spinner->isVisible());
+        const auto firstTitle = toolbar->actions().at(2)->toolTip();
+        QVERIFY(!firstTitle.isEmpty());
+        QTRY_VERIFY(toolbar->isVisible());
+        QVERIFY(view.historicalDocumentView().model == nullptr);
+
+        auto preview = view.findChild<Ui::ScreenplayTextView*>();
+        QVERIFY(preview != nullptr);
+        auto snapshotVersions = preview->findChild<Tree*>("documentVersionsList");
+        QVERIFY(snapshotVersions != nullptr);
+        QTRY_VERIFY(snapshotVersions->isVisible());
+        snapshotVersions->setCurrentIndex(snapshotVersions->model()->index(1, 0));
+        QVERIFY(spinner->isVisible());
+        QVERIFY(toolbar->actions().at(2)->toolTip() != firstTitle);
         QVERIFY(snapshotRequests.contains(20));
         QVERIFY(snapshotRequests.contains(10));
-        const auto historicalContent
+
+        const auto originalHistoryContent
             = QByteArray(currentContent).replace("Current screenplay", "Historical screenplay");
         const auto discardedContent
             = QByteArray(currentContent).replace("Current screenplay", "Discarded screenplay");
-        snapshotRequests.take(10)(historicalContent);
+        std::unique_ptr<TextModel> historicalFixture(
+            facade.createTemporaryTextModel(&source, originalHistoryContent));
+        const auto scene = historicalFixture->index(0, 0);
+        auto paragraph = static_cast<TextModelTextItem*>(
+            historicalFixture->itemForIndex(historicalFixture->index(1, 0, scene)));
+        paragraph->setBookmark({ Qt::yellow, "Historical bookmark" });
+        TextModelTextItem::ReviewMark mark;
+        mark.from = 0;
+        mark.length = 5;
+        mark.backgroundColor = Qt::yellow;
+        mark.comments.append({ "Author", {}, now.toString(Qt::ISODate), "Historical comment" });
+        paragraph->setReviewMarks(QVector<TextModelTextItem::ReviewMark>{ mark });
+        historicalFixture->updateItem(paragraph);
+        historicalFixture->saveChanges();
+        snapshotRequests.take(10)(historicalFixture->document()->content());
         snapshotRequests.take(20)(discardedContent);
 
         const auto previews = view.findChildren<Ui::ScreenplayTextView*>();
         QCOMPARE(previews.size(), 1);
-        auto preview = previews.constFirst();
+        QCOMPARE(previews.constFirst(), preview);
+        QCOMPARE(modelChanges, 1);
+        QVERIFY(!spinner->isVisible());
         auto previewEditor = textEdit(*preview);
         QVERIFY(previewEditor != nullptr);
         QVERIFY(previewEditor->toPlainText().contains("Historical screenplay"));
@@ -156,13 +199,48 @@ private slots:
         QTest::keyClicks(previewEditor, "Do not edit");
         QVERIFY(!previewEditor->toPlainText().contains("Do not edit"));
 
-        auto toolbar = preview->findChild<Ui::ComparisonToolbar*>();
-        QVERIFY(toolbar != nullptr);
+        auto comments = preview->findChild<CommentsModel*>();
+        auto bookmarks = preview->findChild<BookmarksModel*>();
+        QVERIFY(comments != nullptr);
+        QVERIFY(bookmarks != nullptr);
+        QCOMPARE(comments->rowCount(), 1);
+        QCOMPARE(bookmarks->rowCount(), 1);
+        QVERIFY(preview->findChild<Ui::CommentsView*>()->isReadOnly());
+        QCOMPARE(view.findChild<CommentsModel*>()->rowCount(), 0);
+        QCOMPARE(view.findChild<BookmarksModel*>()->rowCount(), 0);
+
+        const auto historical = view.historicalDocumentView();
+        QCOMPARE(historical.editor->asQWidget(), preview);
+        ManagementLayer::ScreenplayTextStructureManager navigatorManager;
+        auto navigatorView = navigatorManager.createView(historical.model);
+        QVERIFY(navigatorView != nullptr);
+        std::unique_ptr<QWidget> navigator(navigatorView->asQWidget());
+        auto tree = navigator->findChild<Tree*>();
+        QVERIFY(tree != nullptr);
+        auto proxy = qobject_cast<QAbstractProxyModel*>(tree->model());
+        QVERIFY(proxy != nullptr);
+        QCOMPARE(proxy->sourceModel(), historical.model);
+        QCOMPARE(proxy->rowCount(), 1);
+        QVERIFY(connect(navigator.get(), SIGNAL(sourceIndexSelected(QModelIndex)), preview,
+                        SLOT(setCurrentModelIndex(QModelIndex))));
+        QVERIFY(QMetaObject::invokeMethod(navigator.get(), "sourceIndexSelected", Qt::DirectConnection,
+                                          Q_ARG(QModelIndex, historical.model->index(0, 0))));
+        QCOMPARE(preview->currentModelIndex().model(), historical.model);
+        QVERIFY(connect(preview, SIGNAL(currentModelIndexChanged(QModelIndex)), navigator.get(),
+                        SLOT(setSourceModelIndex(QModelIndex))));
+        const auto historicalScene = historical.model->index(0, 0);
+        const auto historicalParagraph = historical.model->index(1, 0, historicalScene);
+        QVERIFY(QMetaObject::invokeMethod(preview, "currentModelIndexChanged", Qt::DirectConnection,
+                                          Q_ARG(QModelIndex, historicalParagraph)));
+        QCOMPARE(tree->currentIndex(), proxy->index(0, 0));
+        navigator.reset();
         QTRY_VERIFY(toolbar->isVisible());
         QVERIFY(!toolbar->actions().constLast()->isVisible());
         toolbar->actions().constFirst()->trigger();
         QTRY_VERIFY(view.findChildren<Ui::ScreenplayTextView*>().isEmpty());
         QVERIFY(!editor->isReadOnly());
+        QCOMPARE(modelChanges, 2);
+        QVERIFY(view.historicalDocumentView().model == nullptr);
         QVERIFY(list->isVisible());
         QCOMPARE(view.cursorPosition(), cursor);
         QCOMPARE(document->content(), currentContent);
@@ -183,10 +261,19 @@ private slots:
 
         list->setCurrentIndex(list->model()->index(0, 0));
         QVERIFY(snapshotRequests.contains(20));
+        auto loadingToolbar = view.findChild<Ui::ComparisonToolbar*>();
+        QVERIFY(loadingToolbar != nullptr);
+        loadingToolbar->actions().constFirst()->trigger();
+        snapshotRequests.take(20)(discardedContent);
+        QTRY_VERIFY(view.findChildren<Ui::ScreenplayTextView*>().isEmpty());
+        QVERIFY(action->isChecked());
+
+        list->setCurrentIndex(list->model()->index(0, 0));
+        QVERIFY(snapshotRequests.contains(20));
         view.setModel(nullptr);
         snapshotRequests.take(20)(discardedContent);
         QVERIFY(!action->isChecked());
-        QVERIFY(view.findChildren<Ui::ScreenplayTextView*>().isEmpty());
+        QTRY_VERIFY(view.findChildren<Ui::ScreenplayTextView*>().isEmpty());
     }
 };
 

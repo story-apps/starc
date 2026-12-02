@@ -190,6 +190,8 @@ public:
     ManagementLayer::DocumentEditingMode editingMode = ManagementLayer::DocumentEditingMode::Edit;
     DocumentVersionLoaders versionLoaders;
     CreateVersionModel createVersionModel;
+    std::function<void()> historicalViewChanged;
+    ComparisonToolbar* historicalToolbar = nullptr;
     quint64 versionsGeneration = 0;
     quint64 selectedVersionGeneration = 0;
     ScreenplayTextView* historicalPreview = nullptr;
@@ -674,11 +676,12 @@ void ScreenplayTextView::Implementation::updateCommentsToolbar(bool _force)
 
 void ScreenplayTextView::Implementation::updateSideBarVisibility(QWidget* _container)
 {
-    const bool isSidebarShouldBeVisible = toolbar->isFastFormatPanelVisible()
-        || toolbar->isCommentsModeEnabled() || toolbar->isAiAssistantEnabled()
-        || showSceneParametersAction->isChecked() || showBookmarksAction->isChecked()
-        || showDictionariesAction->isChecked() || showComplianceCheckResultAction->isChecked()
-        || showDocumentVersionsAction->isChecked();
+    const bool isSidebarShouldBeVisible = historicalPreview == nullptr
+        && (toolbar->isFastFormatPanelVisible() || toolbar->isCommentsModeEnabled()
+            || toolbar->isAiAssistantEnabled() || showSceneParametersAction->isChecked()
+            || showBookmarksAction->isChecked() || showDictionariesAction->isChecked()
+            || showComplianceCheckResultAction->isChecked()
+            || showDocumentVersionsAction->isChecked());
     if (sidebarWidget->isHidden() == !isSidebarShouldBeVisible) {
         return;
     }
@@ -1601,7 +1604,9 @@ ScreenplayTextView::ScreenplayTextView(QWidget* _parent)
         if (_checked) {
             d->sidebarTabs->setCurrentTab(kDocumentVersionsTabIndex);
             d->sidebarContent->setCurrentWidget(d->documentVersionsPanel);
-            loadDocumentVersions();
+            if (d->versionLoaders.loadVersions) {
+                loadDocumentVersions();
+            }
         } else {
             ++d->versionsGeneration;
             closeHistoricalVersion();
@@ -1627,16 +1632,26 @@ QWidget* ScreenplayTextView::asQWidget()
 }
 
 void ScreenplayTextView::setDocumentVersionLoaders(const DocumentVersionLoaders& _loaders,
-                                                   const CreateVersionModel& _createModel)
+                                                   const CreateVersionModel& _createModel,
+                                                   const std::function<void()>& _viewChanged)
 {
     d->versionLoaders = _loaders;
     d->createVersionModel = _createModel;
+    d->historicalViewChanged = _viewChanged;
     const bool available = d->model != nullptr && d->versionLoaders.loadVersions
         && d->versionLoaders.loadVersion && d->createVersionModel;
     if (!available) {
         d->showDocumentVersionsAction->setChecked(false);
     }
     d->showDocumentVersionsAction->setVisible(available);
+}
+
+HistoricalDocumentView ScreenplayTextView::historicalDocumentView() const
+{
+    auto preview = d->historicalPreview;
+    return preview != nullptr && preview->d->model != nullptr
+        ? HistoricalDocumentView{ preview->d->model, preview }
+        : HistoricalDocumentView{};
 }
 
 void ScreenplayTextView::loadDocumentVersions()
@@ -1692,56 +1707,95 @@ void ScreenplayTextView::previewDocumentVersion(const QModelIndex& _index)
     const auto versionId = _index.data(Qt::UserRole).toLongLong();
     const auto generation = ++d->selectedVersionGeneration;
     const auto title = tr("Version %1").arg(_index.data().toString());
-    d->documentVersionsStatus->setText(tr("Loading version…"));
-    d->documentVersionsStatus->show();
+    beginHistoricalVersion(title, _index);
+    const auto uuid = d->model->document()->uuid();
     d->versionLoaders.loadVersion(
-        versionId, d->model->document()->uuid(),
-        [view = QPointer<ScreenplayTextView>(this), generation, title](
-            std::optional<QByteArray> _content) {
+        versionId, uuid, [view = QPointer<ScreenplayTextView>(this), generation](
+                             std::optional<QByteArray> _content) {
             if (view == nullptr || generation != view->d->selectedVersionGeneration) {
                 return;
             }
+
             auto d = view->d.data();
             auto model = _content && d->model != nullptr
                 ? d->createVersionModel(d->model, *_content)
                 : nullptr;
             auto screenplay = qobject_cast<BusinessLayer::ScreenplayTextModel*>(model.get());
             if (screenplay == nullptr) {
+                view->closeHistoricalVersion();
                 d->documentVersionsStatus->setText(tr("Could not load this version"));
-                d->documentVersionsList->setCurrentIndex({});
+                d->documentVersionsStatus->show();
                 return;
             }
 
-            auto previousPreview = d->historicalPreview;
-            auto preview = new ScreenplayTextView;
-            d->historicalPreview = preview;
-            preview->d->comparisonMode = true;
-            preview->setEditingMode(ManagementLayer::DocumentEditingMode::Read);
+            auto preview = d->historicalPreview;
             preview->setModel(screenplay);
             model->setParent(preview);
             model.release();
-            preview->d->scalableWrapper->setZoomRange(d->scalableWrapper->zoomRange());
-            auto toolbar = new ComparisonToolbar(preview->d->toolbar, preview->d->toolbarAnimation,
-                                                 title, [view] {
-                                                     if (view != nullptr) {
-                                                         view->closeHistoricalVersion();
-                                                     }
-                                                 });
-            toolbar->setHistoryMode();
-
-            view->setEditingMode(d->editingMode);
-            d->editorStack->addWidget(preview);
-            d->editorStack->setCurrentWidget(preview);
-            d->sidebarShadow->raise();
-            view->setFocusProxy(preview);
-            preview->setFocus();
-            if (previousPreview != nullptr) {
-                d->editorStack->removeWidget(previousPreview);
-                previousPreview->setModel(nullptr);
-                previousPreview->deleteLater();
+            preview->d->textEdit->show();
+            preview->d->toolbar->setCommentsModeEnabled(true);
+            preview->d->showBookmarksAction->setChecked(true);
+            preview->d->showSceneParametersAction->setChecked(true);
+            preview->d->sidebarTabs->setCurrentTab(kDocumentVersionsTabIndex);
+            d->historicalToolbar->setLoading(false);
+            if (d->historicalViewChanged) {
+                d->historicalViewChanged();
             }
-            d->documentVersionsStatus->hide();
         });
+}
+
+void ScreenplayTextView::beginHistoricalVersion(const QString& _title, const QModelIndex& _index)
+{
+    if (d->historicalPreview == nullptr) {
+        const auto sidebarState = d->splitter->saveState();
+        auto preview = new ScreenplayTextView;
+        d->historicalPreview = preview;
+        preview->d->comparisonMode = true;
+        preview->setEditingMode(ManagementLayer::DocumentEditingMode::Read);
+
+        auto versions = preview->d->documentVersionsList;
+        versions->setModel(d->documentVersionsModel);
+        connect(versions, &Tree::currentIndexChanged, this, [this](const QModelIndex& _selected) {
+            if (_selected.isValid()) {
+                d->documentVersionsList->setCurrentIndex(_selected);
+            }
+        });
+        preview->d->showDocumentVersionsAction->setChecked(true);
+        preview->d->scalableWrapper->setZoomRange(d->scalableWrapper->zoomRange());
+        d->historicalToolbar = new ComparisonToolbar(
+            preview->d->toolbar, preview->d->toolbarAnimation, _title,
+            [this] { closeHistoricalVersion(); });
+        d->historicalToolbar->setHistoryMode();
+
+        setEditingMode(d->editingMode);
+        d->editorStack->addWidget(preview);
+        d->editorStack->setCurrentWidget(preview);
+        preview->d->splitter->restoreState(sidebarState);
+        setFocusProxy(preview);
+        preview->setFocus();
+    }
+
+    auto preview = d->historicalPreview;
+    const auto previousModel = preview->d->model;
+    preview->d->textEdit->hide();
+    preview->setModel(nullptr);
+    preview->d->toolbar->setCommentsModeEnabled(false);
+    preview->d->showBookmarksAction->setChecked(false);
+    preview->d->showSceneParametersAction->setChecked(false);
+    preview->d->sidebarTabs->setCurrentTab(kDocumentVersionsTabIndex);
+    {
+        const QSignalBlocker blocker(preview->d->documentVersionsList);
+        preview->d->documentVersionsList->setCurrentIndex(_index);
+    }
+    d->historicalToolbar->setTitle(_title);
+    d->historicalToolbar->setLoading(true);
+    d->updateSideBarVisibility(this);
+    if (previousModel != nullptr) {
+        if (d->historicalViewChanged) {
+            d->historicalViewChanged();
+        }
+        previousModel->deleteLater();
+    }
 }
 
 void ScreenplayTextView::closeHistoricalVersion()
@@ -1755,12 +1809,18 @@ void ScreenplayTextView::closeHistoricalVersion()
 
     auto preview = d->historicalPreview;
     d->historicalPreview = nullptr;
+    d->historicalToolbar = nullptr;
+    if (d->historicalViewChanged) {
+        d->historicalViewChanged();
+    }
     d->editorStack->setCurrentWidget(d->scalableWrapper);
     d->editorStack->removeWidget(preview);
+    preview->d->documentVersionsList->setModel(nullptr);
     preview->setModel(nullptr);
     preview->deleteLater();
     setFocusProxy(d->scalableWrapper);
     setEditingMode(d->editingMode);
+    d->updateSideBarVisibility(this);
     d->scalableWrapper->setFocus();
 }
 
@@ -2195,7 +2255,7 @@ void ScreenplayTextView::setModel(BusinessLayer::ScreenplayTextModel* _model)
 {
     Log::debug("[ScreenplayTextView] Set model");
 
-    if (d->model != _model) {
+    if (d->model != _model && !d->comparisonMode) {
         d->showDocumentVersionsAction->setChecked(false);
     }
 

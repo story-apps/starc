@@ -4,6 +4,10 @@
 <context>
     <name>Ui::ComparisonToolbar</name>
     <message>
+        <source>Loading version…</source>
+        <translation>Загрузка версии…</translation>
+    </message>
+    <message>
         <source>Close version preview</source>
         <translation>Закрыть просмотр версии</translation>
     </message>

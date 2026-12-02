@@ -156,6 +156,12 @@ ScreenplayTextStructureView::ScreenplayTextStructureView(QWidget* _parent)
             &ScreenplayTextStructureView::currentModelIndexChanged);
     connect(d->content, &Tree::doubleClicked, this,
             &ScreenplayTextStructureView::currentModelIndexChanged);
+    connect(this, &ScreenplayTextStructureView::currentModelIndexChanged, this,
+            [this](const QModelIndex& _index) {
+                if (auto model = qobject_cast<QSortFilterProxyModel*>(d->content->model())) {
+                    emit sourceIndexSelected(model->mapToSource(_index));
+                }
+            });
     connect(d->content, &Tree::customContextMenuRequested, this, [this](const QPoint& _pos) {
         emit customContextMenuRequested(d->content->mapToParent(_pos));
     });
@@ -178,6 +184,24 @@ void ScreenplayTextStructureView::setEditingMode(ManagementLayer::DocumentEditin
 void ScreenplayTextStructureView::setCurrentModelIndex(const QModelIndex& _mappedIndex)
 {
     d->content->setCurrentIndex(_mappedIndex);
+}
+
+void ScreenplayTextStructureView::setSourceModelIndex(const QModelIndex& _index)
+{
+    auto model = qobject_cast<QSortFilterProxyModel*>(d->content->model());
+    if (!_index.isValid() || model == nullptr || _index.model() != model->sourceModel()) {
+        return;
+    }
+
+    auto index = _index;
+    while (index.isValid()) {
+        const auto mapped = model->mapFromSource(index);
+        if (mapped.isValid()) {
+            setCurrentModelIndex(mapped);
+            return;
+        }
+        index = index.parent();
+    }
 }
 
 void ScreenplayTextStructureView::reconfigure()

@@ -24,6 +24,7 @@ public:
     QWidget* asQWidget() override;
     void setEditingMode(ManagementLayer::DocumentEditingMode _mode) override;
     void setCurrentModelIndex(const QModelIndex& _mappedIndex) override;
+    Q_SLOT void setSourceModelIndex(const QModelIndex& _index);
     /** @} */
 
     /**
@@ -61,6 +62,7 @@ signals:
      * @brief Пользователь выбрал элемент в навигаторе с заданным индексом
      */
     void currentModelIndexChanged(const QModelIndex& _index);
+    void sourceIndexSelected(const QModelIndex& _index);
 
 protected:
     /**

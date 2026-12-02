@@ -12,6 +12,13 @@ class TextModel;
 
 namespace Ui {
 
+class IDocumentView;
+
+struct HistoricalDocumentView {
+    BusinessLayer::TextModel* model = nullptr;
+    IDocumentView* editor = nullptr;
+};
+
 struct DocumentVersionLoaders {
     using VersionsLoaded = std::function<void(std::optional<QVector<Domain::DocumentVersionInfo>>)>;
     using VersionLoaded = std::function<void(std::optional<QByteArray>)>;
@@ -31,7 +38,9 @@ public:
 
     virtual ~IDocumentVersionsView() = default;
     virtual void setDocumentVersionLoaders(const DocumentVersionLoaders& _loaders,
-                                          const CreateVersionModel& _createModel) = 0;
+                                          const CreateVersionModel& _createModel,
+                                          const std::function<void()>& _viewChanged = {}) = 0;
+    virtual HistoricalDocumentView historicalDocumentView() const = 0;
 };
 
 } // namespace Ui
