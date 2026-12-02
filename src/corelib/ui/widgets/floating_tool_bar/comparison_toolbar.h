@@ -5,6 +5,7 @@
 #include <functional>
 
 class FloatingToolbarAnimator;
+class QVariantAnimation;
 
 namespace Ui {
 
@@ -21,6 +22,8 @@ public:
 
     void setSavingEnabled(bool _enabled);
     void setHistoryMode();
+    void setTitle(const QString& _title);
+    void setLoading(bool _loading);
 
 signals:
     void saveRequested();
@@ -28,6 +31,7 @@ signals:
 protected:
     bool eventFilter(QObject* _watched, QEvent* _event) override;
     void updateTranslations() override;
+    void paintEventPostprocess(QPainter& _painter) override;
     void designSystemChangeEvent(DesignSystemChangeEvent* _event) override;
 
 private:
@@ -37,6 +41,8 @@ private:
     QAction* m_back = nullptr;
     QAction* m_title = nullptr;
     QAction* m_save = nullptr;
+    QAction* m_loading = nullptr;
+    QVariantAnimation* m_spinner = nullptr;
     QString m_fullTitle;
 };
 

@@ -283,8 +283,25 @@ Ui::IDocumentView* ScreenplayTextStructureManager::secondaryView(
 
 Ui::IDocumentView* ScreenplayTextStructureManager::createView(BusinessLayer::AbstractModel* _model)
 {
-    Q_UNUSED(_model);
-    return nullptr;
+    auto model = qobject_cast<BusinessLayer::ScreenplayTextModel*>(_model);
+    if (model == nullptr) {
+        return nullptr;
+    }
+
+    auto view = new Ui::ScreenplayTextStructureView;
+    auto structure = new BusinessLayer::ScreenplayTextStructureModel(view);
+    view->setModel(structure);
+    structure->setSourceModel(model);
+    structure->showBeats(
+        settingsValue(DataStorageLayer::kComponentsScreenplayNavigatorShowBeatsKey).toBool()
+        && settingsValue(DataStorageLayer::kComponentsScreenplayNavigatorShowBeatsInScreenplayKey)
+               .toBool());
+    view->setEditingMode(DocumentEditingMode::Read);
+    if (auto information = model->informationModel()) {
+        view->setTitle(QStringLiteral("%1 | %2").arg(tr("Screenplay"), information->name()));
+    }
+    view->reconfigure();
+    return view;
 }
 
 void ScreenplayTextStructureManager::resetModels()
@@ -331,24 +348,7 @@ void ScreenplayTextStructureManager::setCurrentModelIndex(const QModelIndex& _in
 
     QSignalBlocker signalBlocker(this);
 
-    //
-    // Из редактора карточек мы получаем индексы сцен и папок
-    //
-    auto indexForSelect = d->structureModel->mapFromSource(_index);
-    //
-    // Из редактора сценария мы получаем индексы текстовых элементов, они хранятся внутри
-    // папок, сцен или битов, которые как раз и отображаются в навигаторе
-    //
-    if (!indexForSelect.isValid()) {
-        indexForSelect = d->structureModel->mapFromSource(_index.parent());
-    }
-    //
-    // ... когда биты скрыты в навигаторе, берём папку или сцену, в которой они находятся
-    //
-    if (!indexForSelect.isValid()) {
-        indexForSelect = d->structureModel->mapFromSource(_index.parent().parent());
-    }
-    d->view->setCurrentModelIndex(indexForSelect);
+    d->view->setSourceModelIndex(_index);
     d->modelIndexToSelect = {};
 }
 

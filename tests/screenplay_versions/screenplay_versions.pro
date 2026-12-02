@@ -12,7 +12,7 @@ mac {
     CORELIB_DIR = $$STARC_BUILD
     PLUGINS_DIR = $$STARC_BUILD/plugins
 }
-LIBS += -L$$PLUGINS_DIR -lscreenplaytextplugin -L$$CORELIB_DIR -lcorelib
+LIBS += -L$$PLUGINS_DIR -lscreenplaytextplugin -lscreenplaytextstructureplugin -L$$CORELIB_DIR -lcorelib
 QMAKE_RPATHDIR += $$CORELIB_DIR $$PLUGINS_DIR $$STARC_BUILD/libs
 SOURCES += tst_screenplay_versions.cpp \
     ../../src/core/management_layer/content/project/project_models_facade.cpp

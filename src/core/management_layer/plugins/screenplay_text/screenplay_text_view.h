@@ -33,11 +33,13 @@ public:
     void showComparison(const QString& _title, const std::function<void()>& _close) override;
     void toggleFullScreen(bool _isFullScreen) override;
     void setDocumentVersionLoaders(const DocumentVersionLoaders& _loaders,
-                                   const CreateVersionModel& _createModel) override;
+                                   const CreateVersionModel& _createModel,
+                                   const std::function<void()>& _viewChanged = {}) override;
+    HistoricalDocumentView historicalDocumentView() const override;
     void setEditingMode(ManagementLayer::DocumentEditingMode _mode) override;
     void setCursors(const QVector<Domain::CursorInfo>& _cursors) override;
     void setCurrentCursor(const Domain::CursorInfo& _cursor) override;
-    void setCurrentModelIndex(const QModelIndex& _index) override;
+    Q_SLOT void setCurrentModelIndex(const QModelIndex& _index) override;
     void setAvailableCredits(int _credits) override;
     void setRephrasedText(const QString& _text) override;
     void setExpandedText(const QString& _text) override;
@@ -171,6 +173,7 @@ private:
     void loadDocumentVersions();
     void previewDocumentVersion(const QModelIndex& _index);
     void closeHistoricalVersion();
+    void beginHistoricalVersion(const QString& _title, const QModelIndex& _index);
 
 private:
     class Implementation;

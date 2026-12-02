@@ -8,7 +8,9 @@
 #include <QAction>
 #include <QEvent>
 #include <QFontMetrics>
+#include <QPainter>
 #include <QTimer>
+#include <QVariantAnimation>
 
 namespace Ui {
 
@@ -19,6 +21,8 @@ ComparisonToolbar::ComparisonToolbar(FloatingToolBar* _toolbar, FloatingToolbarA
     , m_back(new QAction(this))
     , m_title(new QAction(this))
     , m_save(new QAction(this))
+    , m_loading(new QAction(this))
+    , m_spinner(new QVariantAnimation(this))
     , m_fullTitle(_title)
 {
     setObjectName(QStringLiteral("comparisonToolbar"));
@@ -27,7 +31,15 @@ ComparisonToolbar::ComparisonToolbar(FloatingToolBar* _toolbar, FloatingToolbarA
     addAction(m_back);
     addAction(m_title);
     m_save->setIconText(u8"\U000F0193");
+    m_loading->setObjectName(QStringLiteral("versionLoadingIndicator"));
+    m_loading->setEnabled(false);
+    m_loading->setVisible(false);
     addAction(m_save);
+    m_spinner->setStartValue(0);
+    m_spinner->setEndValue(360);
+    m_spinner->setDuration(850);
+    m_spinner->setLoopCount(-1);
+    connect(m_spinner, &QVariantAnimation::valueChanged, this, qOverload<>(&QWidget::update));
     connect(m_save, &QAction::triggered, this, &ComparisonToolbar::saveRequested);
     connect(m_back, &QAction::triggered, this, _close);
     m_toolbar->installEventFilter(this);
@@ -37,6 +49,9 @@ ComparisonToolbar::ComparisonToolbar(FloatingToolBar* _toolbar, FloatingToolbarA
 
     // Дождёмся компоновки редактора перед тем же переходом, который используется для поиска.
     QTimer::singleShot(0, this, [this, _animator] {
+        if (!m_save->isVisible()) {
+            return;
+        }
         updateGeometryAndTitle();
         setBackgroundColor(ColorHelper::nearby(DesignSystem::color().background()));
         setTextColor(DesignSystem::color().onBackground());
@@ -52,8 +67,52 @@ void ComparisonToolbar::setSavingEnabled(bool _enabled)
 void ComparisonToolbar::setHistoryMode()
 {
     m_save->setVisible(false);
+    m_toolbar->hide();
     updateTranslations();
+    designSystemChangeEvent(nullptr);
+    show();
+    raise();
+}
+
+void ComparisonToolbar::setTitle(const QString& _title)
+{
+    m_fullTitle = _title;
     updateGeometryAndTitle();
+}
+
+void ComparisonToolbar::setLoading(bool _loading)
+{
+    if (m_loading->isVisible() == _loading) {
+        return;
+    }
+    m_loading->setVisible(_loading);
+    if (_loading) {
+        insertAction(m_title, m_loading);
+        m_spinner->start();
+    } else {
+        removeAction(m_loading);
+        m_spinner->stop();
+    }
+    updateGeometryAndTitle();
+    update();
+}
+
+void ComparisonToolbar::paintEventPostprocess(QPainter& _painter)
+{
+    if (!m_loading->isVisible()) {
+        return;
+    }
+    const auto& style = DesignSystem::floatingToolBar();
+    const auto iconSize = style.iconSize();
+    const qreal left = style.shadowMargins().left() + style.margins().left();
+    const qreal right = width() - style.shadowMargins().right() - style.margins().right();
+    const qreal offset = iconSize.width() * 1.5 + style.spacing();
+    const QPointF center(isLeftToRight() ? left + offset : right - offset,
+                         style.shadowMargins().top() + style.margins().top() + iconSize.height() / 2);
+    const qreal radius = iconSize.width() * 0.3;
+    _painter.setPen(QPen(textColor(), 2 * DesignSystem::scaleFactor(), Qt::SolidLine, Qt::RoundCap));
+    _painter.drawArc(QRectF(center - QPointF(radius, radius), QSizeF(radius * 2, radius * 2)),
+                     -m_spinner->currentValue().toInt() * 16, 260 * 16);
 }
 
 bool ComparisonToolbar::eventFilter(QObject* _watched, QEvent* _event)
@@ -71,7 +130,7 @@ void ComparisonToolbar::updateGeometryAndTitle()
     const auto& style = DesignSystem::floatingToolBar();
     const int availableWidth = qMax(0, parentWidget()->width());
     const QFontMetrics metrics(DesignSystem::font().subtitle2());
-    const int iconCount = m_save->isVisible() ? 2 : 1;
+    const int iconCount = 1 + m_save->isVisible() + m_loading->isVisible();
     const int padding = style.shadowMargins().left() + style.shadowMargins().right()
         + style.margins().left() + style.margins().right() + style.iconSize().width() * iconCount
         + style.spacing() * (iconCount + 1);
@@ -88,6 +147,7 @@ void ComparisonToolbar::updateTranslations()
 {
     m_back->setText(m_save->isVisible() ? tr("Back to draft") : tr("Close version preview"));
     m_save->setText(tr("Save comparison as a new draft"));
+    m_loading->setToolTip(tr("Loading version…"));
 }
 
 void ComparisonToolbar::designSystemChangeEvent(DesignSystemChangeEvent* _event)
