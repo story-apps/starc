@@ -43,6 +43,7 @@ public:
      * @brief Удалить изменение
      */
     void removeDocumentChange(Domain::DocumentChangeObject* _change);
+    void removeDocumentChanges(const QVector<Domain::DocumentChangeObject*>& _changes);
 
     /**
      * @brief Получить изменение документа с заданным индексом

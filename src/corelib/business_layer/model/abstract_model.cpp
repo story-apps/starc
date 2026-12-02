@@ -306,6 +306,7 @@ bool AbstractModel::mergeDocumentChanges(const QByteArray _content,
     }
 
     auto newContent = _content.isEmpty() ? toXml() : _content;
+    int failedPatchesAmount = 0;
     for (const auto& patch : _patches) {
         auto patchedContent = d->dmpController.applyPatch(newContent, patch);
 
@@ -318,6 +319,14 @@ bool AbstractModel::mergeDocumentChanges(const QByteArray _content,
             //
             Log::warning("[AbstractModel] Can't apply patch for document: Patch is\n\n%1\n",
                          qUtf8Printable(QByteArray::fromPercentEncoding(patch)));
+            //
+            // ... если не удалось применить более одного патча - такой результат нас не устраивает
+            //
+            ++failedPatchesAmount;
+            if (failedPatchesAmount > 1) {
+                return false;
+            }
+
             continue;
         }
 

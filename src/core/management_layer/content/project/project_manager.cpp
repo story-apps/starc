@@ -4663,15 +4663,26 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
                 d->projectStructureModel->addItemDraft(item, versionName, color, readOnly,
                                                        lastDocumentVersion, comparison);
                 d->view.active->setDocumentDrafts(item);
+
+                //
+                // Покажем пользователю информацию о произошедшем, чтобы он был в курсе
+                //
+                StandardDialog::information(
+                    d->view.active->topLevelWidget(),
+                    tr("Conflict occurred between the local and cloud versions"),
+                    tr("When reconnecting to the cloud service and downloading the latest version, "
+                       "the system was unable to automatically merge your offline changes with the "
+                       "cloud version.\n\n"
+                       "Your local changes have been saved as a separate draft titled \"%1\".\n\n"
+                       "You can compare the drafts and merge them manually.")
+                        .arg(versionName));
             }
 
             //
             // Удаляем локальные изменения, которые привели к конфликту
             //
-            for (auto change : unsyncedChanges) {
-                DataStorageLayer::StorageFacade::documentChangeStorage()->removeDocumentChange(
-                    change);
-            }
+            DataStorageLayer::StorageFacade::documentChangeStorage()->removeDocumentChanges(
+                unsyncedChanges);
         }
     }
 
