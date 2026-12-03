@@ -23,6 +23,7 @@
 #include <QAction>
 #include <QAbstractProxyModel>
 #include <QGraphicsProxyWidget>
+#include <QSet>
 #include <QtTest>
 
 using namespace BusinessLayer;
@@ -57,6 +58,13 @@ Ui::ScreenplayTextEdit* textEdit(Ui::ScreenplayTextView& _view)
 class ScreenplayVersionsTest : public QObject
 {
     Q_OBJECT
+
+signals:
+    void documentVersionsReceived(const QUuid& _uuid,
+                                  const QVector<Domain::DocumentVersionInfo>& _versions,
+                                  bool _success);
+    void documentVersionReceived(qint64 _id, const QUuid& _uuid, const QByteArray& _content,
+                                 bool _success);
 
 private slots:
     void previewsOnlyTheSelectedVersion()
@@ -105,25 +113,22 @@ private slots:
         view.setCursorPosition(3);
         const auto cursor = view.cursorPosition();
 
-        QList<Ui::DocumentVersionLoaders::VersionsLoaded> listRequests;
-        QHash<qint64, Ui::DocumentVersionLoaders::VersionLoaded> snapshotRequests;
-        const Ui::DocumentVersionLoaders loaders{
-            [&](const auto& _uuid, auto _finished) {
-                QCOMPARE(_uuid, document->uuid());
-                listRequests.append(std::move(_finished));
-            },
-            [&](qint64 _id, const auto& _uuid, auto _finished) {
-                QCOMPARE(_uuid, document->uuid());
-                snapshotRequests.insert(_id, std::move(_finished));
-            },
-        };
-        int modelChanges = 0;
-        view.setDocumentVersionLoaders(
-            loaders,
-            [&](auto _source, const auto& _content) {
-                return std::unique_ptr<TextModel>(facade.createTemporaryTextModel(_source, _content));
-            },
-            [&] { ++modelChanges; });
+        QSignalSpy listRequests(&view, &Ui::ScreenplayTextView::documentVersionsRequested);
+        QSet<qint64> snapshotRequests;
+        connect(&view, &Ui::ScreenplayTextView::documentVersionRequested, this,
+                [&](qint64 _id, const QUuid& _uuid) {
+                    QCOMPARE(_uuid, document->uuid());
+                    snapshotRequests.insert(_id);
+                });
+        QVERIFY(connect(
+            this, SIGNAL(documentVersionsReceived(QUuid, QVector<Domain::DocumentVersionInfo>, bool)),
+            &view, SLOT(setDocumentVersions(QUuid, QVector<Domain::DocumentVersionInfo>, bool))));
+        QVERIFY(connect(this, SIGNAL(documentVersionReceived(qint64, QUuid, QByteArray, bool)),
+                        &view, SLOT(setDocumentVersion(qint64, QUuid, QByteArray, bool))));
+        QSignalSpy modelChanges(&view, &Ui::ScreenplayTextView::historicalViewChanged);
+        view.configureDocumentVersions(true, [&](auto _source, const auto& _content) {
+            return std::unique_ptr<TextModel>(facade.createTemporaryTextModel(_source, _content));
+        });
         QVERIFY(action->isVisible());
         const auto now = QDateTime::currentDateTime();
         const QVector<Domain::DocumentVersionInfo> versions{
@@ -131,13 +136,20 @@ private slots:
             { 20, now, "Author" },
         };
 
+        const auto uuid = document->uuid();
+        const auto otherUuid = QUuid::createUuid();
         action->trigger();
+        QCOMPARE(listRequests.size(), 1);
+        QCOMPARE(listRequests.constFirst().constFirst().toUuid(), uuid);
         action->trigger();
+        emit documentVersionsReceived(uuid, versions, true);
+        QCOMPARE(list->model()->rowCount(), 0);
+
         action->trigger();
         QCOMPARE(listRequests.size(), 2);
-        listRequests.takeFirst()(versions);
+        emit documentVersionsReceived(otherUuid, versions, true);
         QCOMPARE(list->model()->rowCount(), 0);
-        listRequests.takeFirst()(versions);
+        emit documentVersionsReceived(uuid, versions, true);
         QCOMPARE(list->model()->rowCount(), 2);
         QTRY_VERIFY(list->isVisible());
 
@@ -181,13 +193,17 @@ private slots:
         paragraph->setReviewMarks(QVector<TextModelTextItem::ReviewMark>{ mark });
         historicalFixture->updateItem(paragraph);
         historicalFixture->saveChanges();
-        snapshotRequests.take(10)(historicalFixture->document()->content());
-        snapshotRequests.take(20)(discardedContent);
+        emit documentVersionReceived(10, otherUuid, discardedContent, true);
+        QVERIFY(view.historicalDocumentView().model == nullptr);
+        QVERIFY(spinner->isVisible());
+        emit documentVersionReceived(10, uuid, historicalFixture->document()->content(), true);
+        emit documentVersionReceived(20, uuid, discardedContent, true);
+        snapshotRequests.clear();
 
         const auto previews = view.findChildren<Ui::ScreenplayTextView*>();
         QCOMPARE(previews.size(), 1);
         QCOMPARE(previews.constFirst(), preview);
-        QCOMPARE(modelChanges, 1);
+        QCOMPARE(modelChanges.size(), 1);
         QVERIFY(!spinner->isVisible());
         auto previewEditor = textEdit(*preview);
         QVERIFY(previewEditor != nullptr);
@@ -239,7 +255,7 @@ private slots:
         toolbar->actions().constFirst()->trigger();
         QTRY_VERIFY(view.findChildren<Ui::ScreenplayTextView*>().isEmpty());
         QVERIFY(!editor->isReadOnly());
-        QCOMPARE(modelChanges, 2);
+        QCOMPARE(modelChanges.size(), 2);
         QVERIFY(view.historicalDocumentView().model == nullptr);
         QVERIFY(list->isVisible());
         QCOMPARE(view.cursorPosition(), cursor);
@@ -247,8 +263,14 @@ private slots:
         QVERIFY(facade.loadedDocuments().isEmpty());
 
         list->setCurrentIndex(list->model()->index(0, 0));
-        QVERIFY(snapshotRequests.contains(20));
-        snapshotRequests.take(20)(QByteArray{});
+        QVERIFY(snapshotRequests.remove(20));
+        emit documentVersionReceived(20, uuid, {}, false);
+        QTRY_VERIFY(view.findChildren<Ui::ScreenplayTextView*>().isEmpty());
+        QVERIFY(!editor->isReadOnly());
+
+        list->setCurrentIndex(list->model()->index(0, 0));
+        QVERIFY(snapshotRequests.remove(20));
+        emit documentVersionReceived(20, uuid, {}, true);
         auto emptyPreview = view.findChild<Ui::ScreenplayTextView*>();
         QVERIFY(emptyPreview != nullptr);
         auto emptyEditor = textEdit(*emptyPreview);
@@ -264,14 +286,16 @@ private slots:
         auto loadingToolbar = view.findChild<Ui::ComparisonToolbar*>();
         QVERIFY(loadingToolbar != nullptr);
         loadingToolbar->actions().constFirst()->trigger();
-        snapshotRequests.take(20)(discardedContent);
+        QVERIFY(snapshotRequests.remove(20));
+        emit documentVersionReceived(20, uuid, discardedContent, true);
         QTRY_VERIFY(view.findChildren<Ui::ScreenplayTextView*>().isEmpty());
         QVERIFY(action->isChecked());
 
         list->setCurrentIndex(list->model()->index(0, 0));
         QVERIFY(snapshotRequests.contains(20));
         view.setModel(nullptr);
-        snapshotRequests.take(20)(discardedContent);
+        QVERIFY(snapshotRequests.remove(20));
+        emit documentVersionReceived(20, uuid, discardedContent, true);
         QVERIFY(!action->isChecked());
         QTRY_VERIFY(view.findChildren<Ui::ScreenplayTextView*>().isEmpty());
     }

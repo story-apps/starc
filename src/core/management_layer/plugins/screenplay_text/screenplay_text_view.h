@@ -1,5 +1,6 @@
 #pragma once
 
+#include <domain/starcloud_api.h>
 #include <interfaces/ui/i_document_versions_view.h>
 #include <interfaces/ui/i_document_view.h>
 #include <ui/widgets/widget/widget.h>
@@ -32,9 +33,8 @@ public:
     bool isComparison() const override;
     void showComparison(const QString& _title, const std::function<void()>& _close) override;
     void toggleFullScreen(bool _isFullScreen) override;
-    void setDocumentVersionLoaders(const DocumentVersionLoaders& _loaders,
-                                   const CreateVersionModel& _createModel,
-                                   const std::function<void()>& _viewChanged = {}) override;
+    void configureDocumentVersions(bool _available,
+                                   const CreateVersionModel& _createModel) override;
     HistoricalDocumentView historicalDocumentView() const override;
     void setEditingMode(ManagementLayer::DocumentEditingMode _mode) override;
     void setCursors(const QVector<Domain::CursorInfo>& _cursors) override;
@@ -100,7 +100,17 @@ public:
     int verticalScroll() const;
     void setVerticalScroll(int _value);
 
+public slots:
+    void setDocumentVersions(const QUuid& _documentUuid,
+                             const QVector<Domain::DocumentVersionInfo>& _versions, bool _success);
+    void setDocumentVersion(qint64 _versionId, const QUuid& _documentUuid,
+                            const QByteArray& _content, bool _success);
+
 signals:
+    void documentVersionsRequested(const QUuid& _documentUuid);
+    void documentVersionRequested(qint64 _versionId, const QUuid& _documentUuid);
+    void historicalViewChanged();
+
     /**
      * @brief Изменился индекс текущего элемента модели в текстовом документе (перестился курсор)
      */

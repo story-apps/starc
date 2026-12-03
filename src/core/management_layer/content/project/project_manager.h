@@ -17,11 +17,8 @@ class DocumentObject;
 enum class DocumentObjectType;
 struct CursorInfo;
 struct DocumentInfo;
+struct DocumentVersionInfo;
 } // namespace Domain
-
-namespace Ui {
-struct DocumentVersionLoaders;
-}
 
 namespace ManagementLayer {
 
@@ -42,8 +39,6 @@ public:
     QWidget* toolBar() const;
     QWidget* navigator() const;
     QWidget* view() const;
-
-    void setDocumentVersionLoaders(const Ui::DocumentVersionLoaders& _loaders);
 
     /**
      * @brief Показать/скрыть наличие непрочитанных комментариев
@@ -245,6 +240,14 @@ public:
     QPixmap projectCover() const;
 
 signals:
+    void documentVersionsRequested(const QUuid& _documentUuid);
+    void documentVersionRequested(qint64 _versionId, const QUuid& _documentUuid);
+    void documentVersionsReceived(const QUuid& _documentUuid,
+                                  const QVector<Domain::DocumentVersionInfo>& _versions,
+                                  bool _success);
+    void documentVersionReceived(qint64 _versionId, const QUuid& _documentUuid,
+                                 const QByteArray& _content, bool _success);
+
     /**
      * @brief Запрос на отображение меню
      */
@@ -422,6 +425,7 @@ private:
      * @note Если индекс невалидный, то отображается навигатор по проекту
      */
     void showNavigator(const QModelIndex& _itemIndex, const QString& _viewMimeType = {});
+    Q_SLOT void updateHistoricalNavigator();
     void showNavigatorForDraft(BusinessLayer::StructureModelItem* _item);
 
     /**

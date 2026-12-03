@@ -442,7 +442,6 @@ public:
      * @brief Фасад доступа к моделям проекта
      */
     ProjectModelsFacade modelsFacade;
-    Ui::DocumentVersionLoaders documentVersionLoaders;
     QPointer<Ui::AbstractNavigator> historicalNavigator;
 
     /**
@@ -947,16 +946,26 @@ void ProjectManager::Implementation::configureDocumentVersions(Ui::IDocumentView
         return;
     }
 
-    versionsView->setDocumentVersionLoaders(
-        isProjectRemote ? documentVersionLoaders : Ui::DocumentVersionLoaders{},
-        [this](BusinessLayer::TextModel* _source, const QByteArray& _content) {
+    auto widget = _view->asQWidget();
+    QObject::connect(widget, SIGNAL(documentVersionsRequested(QUuid)), q,
+                     SIGNAL(documentVersionsRequested(QUuid)), Qt::UniqueConnection);
+    QObject::connect(widget, SIGNAL(documentVersionRequested(qint64, QUuid)), q,
+                     SIGNAL(documentVersionRequested(qint64, QUuid)), Qt::UniqueConnection);
+    QObject::connect(
+        q, SIGNAL(documentVersionsReceived(QUuid, QVector<Domain::DocumentVersionInfo>, bool)),
+        widget, SLOT(setDocumentVersions(QUuid, QVector<Domain::DocumentVersionInfo>, bool)),
+        Qt::UniqueConnection);
+    QObject::connect(q, SIGNAL(documentVersionReceived(qint64, QUuid, QByteArray, bool)),
+                     widget, SLOT(setDocumentVersion(qint64, QUuid, QByteArray, bool)),
+                     Qt::UniqueConnection);
+
+    QObject::connect(widget, SIGNAL(historicalViewChanged()), q,
+                     SLOT(updateHistoricalNavigator()), Qt::UniqueConnection);
+
+    versionsView->configureDocumentVersions(
+        isProjectRemote, [this](BusinessLayer::TextModel* _source, const QByteArray& _content) {
             return std::unique_ptr<BusinessLayer::TextModel>(
                 modelsFacade.createTemporaryTextModel(_source, _content));
-        },
-        [this, widget = _view->asQWidget()] {
-            if (view.active->currentEditor() == widget && !navigator->isProjectNavigatorShown()) {
-                q->showNavigator(navigator->currentIndex(), view.activeViewMimeType);
-            }
         });
 }
 
@@ -3700,11 +3709,6 @@ void ProjectManager::reconfigureAudioplayNavigator()
     d->pluginsBuilder.reconfigureAudioplayNavigator();
 }
 
-void ProjectManager::setDocumentVersionLoaders(const Ui::DocumentVersionLoaders& _loaders)
-{
-    d->documentVersionLoaders = _loaders;
-}
-
 void ProjectManager::reconfigureAudioplayDuration()
 {
     for (auto model : d->modelsFacade.loadedModels()) {
@@ -6001,6 +6005,13 @@ void ProjectManager::activateView(const QModelIndex& _itemIndex, const QString& 
     }
     if (view == nullptr) {
         return;
+    }
+}
+
+void ProjectManager::updateHistoricalNavigator()
+{
+    if (d->view.active->currentEditor() == sender() && !d->navigator->isProjectNavigatorShown()) {
+        showNavigator(d->navigator->currentIndex(), d->view.activeViewMimeType);
     }
 }
 
