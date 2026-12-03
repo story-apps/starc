@@ -188,12 +188,11 @@ public:
     FloatingToolbarAnimator* toolbarAnimation = nullptr;
     bool comparisonMode = false;
     ManagementLayer::DocumentEditingMode editingMode = ManagementLayer::DocumentEditingMode::Edit;
-    DocumentVersionLoaders versionLoaders;
+    bool versionsAvailable = false;
     CreateVersionModel createVersionModel;
-    std::function<void()> historicalViewChanged;
     ComparisonToolbar* historicalToolbar = nullptr;
-    quint64 versionsGeneration = 0;
-    quint64 selectedVersionGeneration = 0;
+    bool loadingVersions = false;
+    qint64 pendingVersionId = 0;
     ScreenplayTextView* historicalPreview = nullptr;
     BusinessLayer::TextParagraphType currentParagraphType
         = BusinessLayer::TextParagraphType::Undefined;
@@ -1604,11 +1603,9 @@ ScreenplayTextView::ScreenplayTextView(QWidget* _parent)
         if (_checked) {
             d->sidebarTabs->setCurrentTab(kDocumentVersionsTabIndex);
             d->sidebarContent->setCurrentWidget(d->documentVersionsPanel);
-            if (d->versionLoaders.loadVersions) {
-                loadDocumentVersions();
-            }
+            loadDocumentVersions();
         } else {
-            ++d->versionsGeneration;
+            d->loadingVersions = false;
             closeHistoricalVersion();
             d->documentVersionsModel->clear();
         }
@@ -1631,19 +1628,15 @@ QWidget* ScreenplayTextView::asQWidget()
     return this;
 }
 
-void ScreenplayTextView::setDocumentVersionLoaders(const DocumentVersionLoaders& _loaders,
-                                                   const CreateVersionModel& _createModel,
-                                                   const std::function<void()>& _viewChanged)
+void ScreenplayTextView::configureDocumentVersions(bool _available,
+                                                   const CreateVersionModel& _createModel)
 {
-    d->versionLoaders = _loaders;
     d->createVersionModel = _createModel;
-    d->historicalViewChanged = _viewChanged;
-    const bool available = d->model != nullptr && d->versionLoaders.loadVersions
-        && d->versionLoaders.loadVersion && d->createVersionModel;
-    if (!available) {
+    d->versionsAvailable = _available && d->model != nullptr && d->createVersionModel;
+    if (!d->versionsAvailable) {
         d->showDocumentVersionsAction->setChecked(false);
     }
-    d->showDocumentVersionsAction->setVisible(available);
+    d->showDocumentVersionsAction->setVisible(d->versionsAvailable);
 }
 
 HistoricalDocumentView ScreenplayTextView::historicalDocumentView() const
@@ -1656,92 +1649,92 @@ HistoricalDocumentView ScreenplayTextView::historicalDocumentView() const
 
 void ScreenplayTextView::loadDocumentVersions()
 {
-    if (d->model == nullptr || !d->versionLoaders.loadVersions) {
+    if (!d->versionsAvailable || d->model == nullptr) {
         return;
     }
 
-    const auto generation = ++d->versionsGeneration;
+    d->loadingVersions = true;
     d->documentVersionsStatus->setText(tr("Loading versions…"));
     d->documentVersionsStatus->show();
-    d->versionLoaders.loadVersions(
-        d->model->document()->uuid(),
-        [view = QPointer<ScreenplayTextView>(this), generation](
-            std::optional<QVector<Domain::DocumentVersionInfo>> _versions) {
-            if (view == nullptr || generation != view->d->versionsGeneration) {
-                return;
-            }
-            auto d = view->d.data();
-            if (!_versions) {
-                d->documentVersionsStatus->setText(tr("Could not load versions"));
-                return;
-            }
-            if (_versions->isEmpty()) {
-                d->documentVersionsStatus->setText(tr("No saved versions"));
-                return;
-            }
+    emit documentVersionsRequested(d->model->document()->uuid());
+}
 
-            std::sort(_versions->begin(), _versions->end(), [](const auto& _lhs, const auto& _rhs) {
-                return _lhs.changedAt == _rhs.changedAt ? _lhs.id > _rhs.id
-                                                        : _lhs.changedAt > _rhs.changedAt;
-            });
-            for (const auto& version : std::as_const(*_versions)) {
-                const auto date = QLocale().toString(version.changedAt, QLocale::ShortFormat);
-                const auto title = version.author.isEmpty()
-                    ? date
-                    : QStringLiteral("%1 · %2").arg(date, version.author);
-                auto item = new QStandardItem(title);
-                item->setToolTip(title);
-                item->setData(version.id, Qt::UserRole);
-                d->documentVersionsModel->appendRow(item);
-            }
-            d->documentVersionsStatus->hide();
-        });
+void ScreenplayTextView::setDocumentVersions(
+    const QUuid& _documentUuid, const QVector<Domain::DocumentVersionInfo>& _versions, bool _success)
+{
+    if (!d->loadingVersions || d->model == nullptr || d->model->document()->uuid() != _documentUuid) {
+        return;
+    }
+
+    d->loadingVersions = false;
+    if (!_success) {
+        d->documentVersionsStatus->setText(tr("Could not load versions"));
+        return;
+    }
+    if (_versions.isEmpty()) {
+        d->documentVersionsStatus->setText(tr("No saved versions"));
+        return;
+    }
+
+    auto versions = _versions;
+    std::sort(versions.begin(), versions.end(), [](const auto& _lhs, const auto& _rhs) {
+        return _lhs.changedAt == _rhs.changedAt ? _lhs.id > _rhs.id : _lhs.changedAt > _rhs.changedAt;
+    });
+    for (const auto& version : std::as_const(versions)) {
+        const auto date = QLocale().toString(version.changedAt, QLocale::ShortFormat);
+        const auto title = version.author.isEmpty()
+            ? date
+            : QStringLiteral("%1 · %2").arg(date, version.author);
+        auto item = new QStandardItem(title);
+        item->setToolTip(title);
+        item->setData(version.id, Qt::UserRole);
+        d->documentVersionsModel->appendRow(item);
+    }
+    d->documentVersionsStatus->hide();
 }
 
 void ScreenplayTextView::previewDocumentVersion(const QModelIndex& _index)
 {
-    if (!_index.isValid() || d->model == nullptr || !d->versionLoaders.loadVersion) {
+    if (!_index.isValid() || d->model == nullptr || !d->versionsAvailable) {
         return;
     }
 
     const auto versionId = _index.data(Qt::UserRole).toLongLong();
-    const auto generation = ++d->selectedVersionGeneration;
-    const auto title = tr("Version %1").arg(_index.data().toString());
-    beginHistoricalVersion(title, _index);
     const auto uuid = d->model->document()->uuid();
-    d->versionLoaders.loadVersion(
-        versionId, uuid, [view = QPointer<ScreenplayTextView>(this), generation](
-                             std::optional<QByteArray> _content) {
-            if (view == nullptr || generation != view->d->selectedVersionGeneration) {
-                return;
-            }
+    d->pendingVersionId = versionId;
+    beginHistoricalVersion(tr("Version %1").arg(_index.data().toString()), _index);
+    emit documentVersionRequested(versionId, uuid);
+}
 
-            auto d = view->d.data();
-            auto model = _content && d->model != nullptr
-                ? d->createVersionModel(d->model, *_content)
-                : nullptr;
-            auto screenplay = qobject_cast<BusinessLayer::ScreenplayTextModel*>(model.get());
-            if (screenplay == nullptr) {
-                view->closeHistoricalVersion();
-                d->documentVersionsStatus->setText(tr("Could not load this version"));
-                d->documentVersionsStatus->show();
-                return;
-            }
+void ScreenplayTextView::setDocumentVersion(qint64 _versionId, const QUuid& _documentUuid,
+                                            const QByteArray& _content, bool _success)
+{
+    if (d->historicalPreview == nullptr || _versionId != d->pendingVersionId || d->model == nullptr
+        || d->model->document()->uuid() != _documentUuid) {
+        return;
+    }
 
-            auto preview = d->historicalPreview;
-            preview->setModel(screenplay);
-            model->setParent(preview);
-            model.release();
-            preview->d->textEdit->show();
-            preview->d->toolbar->setCommentsModeEnabled(true);
-            preview->d->showBookmarksAction->setChecked(true);
-            preview->d->showSceneParametersAction->setChecked(true);
-            preview->d->sidebarTabs->setCurrentTab(kDocumentVersionsTabIndex);
-            d->historicalToolbar->setLoading(false);
-            if (d->historicalViewChanged) {
-                d->historicalViewChanged();
-            }
-        });
+    d->pendingVersionId = 0;
+    auto model = _success ? d->createVersionModel(d->model, _content) : nullptr;
+    auto screenplay = qobject_cast<BusinessLayer::ScreenplayTextModel*>(model.get());
+    if (screenplay == nullptr) {
+        closeHistoricalVersion();
+        d->documentVersionsStatus->setText(tr("Could not load this version"));
+        d->documentVersionsStatus->show();
+        return;
+    }
+
+    auto preview = d->historicalPreview;
+    preview->setModel(screenplay);
+    model->setParent(preview);
+    model.release();
+    preview->d->textEdit->show();
+    preview->d->toolbar->setCommentsModeEnabled(true);
+    preview->d->showBookmarksAction->setChecked(true);
+    preview->d->showSceneParametersAction->setChecked(true);
+    preview->d->sidebarTabs->setCurrentTab(kDocumentVersionsTabIndex);
+    d->historicalToolbar->setLoading(false);
+    emit historicalViewChanged();
 }
 
 void ScreenplayTextView::beginHistoricalVersion(const QString& _title, const QModelIndex& _index)
@@ -1791,16 +1784,14 @@ void ScreenplayTextView::beginHistoricalVersion(const QString& _title, const QMo
     d->historicalToolbar->setLoading(true);
     d->updateSideBarVisibility(this);
     if (previousModel != nullptr) {
-        if (d->historicalViewChanged) {
-            d->historicalViewChanged();
-        }
+        emit historicalViewChanged();
         previousModel->deleteLater();
     }
 }
 
 void ScreenplayTextView::closeHistoricalVersion()
 {
-    ++d->selectedVersionGeneration;
+    d->pendingVersionId = 0;
     d->documentVersionsList->setCurrentIndex({});
     d->documentVersionsStatus->hide();
     if (d->historicalPreview == nullptr) {
@@ -1810,9 +1801,7 @@ void ScreenplayTextView::closeHistoricalVersion()
     auto preview = d->historicalPreview;
     d->historicalPreview = nullptr;
     d->historicalToolbar = nullptr;
-    if (d->historicalViewChanged) {
-        d->historicalViewChanged();
-    }
+    emit historicalViewChanged();
     d->editorStack->setCurrentWidget(d->scalableWrapper);
     d->editorStack->removeWidget(preview);
     preview->d->documentVersionsList->setModel(nullptr);
