@@ -277,8 +277,24 @@ Ui::IDocumentView* NovelOutlineStructureManager::secondaryView(BusinessLayer::Ab
 
 Ui::IDocumentView* NovelOutlineStructureManager::createView(BusinessLayer::AbstractModel* _model)
 {
-    Q_UNUSED(_model);
-    return nullptr;
+    auto model = qobject_cast<BusinessLayer::NovelTextModel*>(_model);
+    if (model == nullptr) {
+        return nullptr;
+    }
+
+    auto view = new Ui::NovelOutlineStructureView;
+    auto structure = new BusinessLayer::NovelOutlineStructureModel(view);
+    view->setModel(structure);
+    structure->setSourceModel(model);
+    structure->showBeats(settingsValue(DataStorageLayer::kComponentsNovelNavigatorShowBeatsKey).toBool()
+                         && settingsValue(DataStorageLayer::kComponentsNovelNavigatorShowBeatsInOutlineKey).toBool());
+    view->bindHistoricalModel(structure);
+    view->setEditingMode(DocumentEditingMode::Read);
+    if (auto information = model->informationModel()) {
+        view->setTitle(QStringLiteral("%1 | %2").arg(tr("Outline"), information->name()));
+    }
+    view->reconfigure();
+    return view;
 }
 
 void NovelOutlineStructureManager::resetModels()

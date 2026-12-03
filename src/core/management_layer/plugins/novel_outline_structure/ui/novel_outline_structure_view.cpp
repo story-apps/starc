@@ -50,7 +50,7 @@ NovelOutlineStructureView::Implementation::Implementation(QWidget* _parent)
 
 
 NovelOutlineStructureView::NovelOutlineStructureView(QWidget* _parent)
-    : AbstractNavigator(_parent)
+    : TextDocumentNavigator(_parent)
     , d(new Implementation(this))
 {
     QHBoxLayout* topLayout = new QHBoxLayout;

@@ -49,7 +49,7 @@ ComparisonToolbar::ComparisonToolbar(FloatingToolBar* _toolbar, FloatingToolbarA
 
     // Дождёмся компоновки редактора перед тем же переходом, который используется для поиска.
     QTimer::singleShot(0, this, [this, _animator] {
-        if (!m_save->isVisible()) {
+        if (_animator == nullptr || !m_save->isVisible()) {
             return;
         }
         updateGeometryAndTitle();

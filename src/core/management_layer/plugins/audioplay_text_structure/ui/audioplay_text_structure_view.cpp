@@ -130,7 +130,7 @@ void AudioplayTextStructureView::Implementation::updateCounters()
 
 
 AudioplayTextStructureView::AudioplayTextStructureView(QWidget* _parent)
-    : AbstractNavigator(_parent)
+    : TextDocumentNavigator(_parent)
     , d(new Implementation(this))
 {
     QHBoxLayout* topLayout = new QHBoxLayout;

@@ -259,8 +259,20 @@ Ui::IDocumentView* SimpleTextStructureManager::secondaryView(BusinessLayer::Abst
 
 Ui::IDocumentView* SimpleTextStructureManager::createView(BusinessLayer::AbstractModel* _model)
 {
-    Q_UNUSED(_model);
-    return nullptr;
+    auto model = qobject_cast<BusinessLayer::SimpleTextModel*>(_model);
+    if (model == nullptr) {
+        return nullptr;
+    }
+
+    auto view = new Ui::SimpleTextStructureView;
+    auto structure = new BusinessLayer::SimpleTextStructureModel(view);
+    view->setModel(structure);
+    structure->setSourceModel(model);
+    view->bindHistoricalModel(structure);
+    view->setEditingMode(DocumentEditingMode::Read);
+    view->setTitle(model->name());
+    view->reconfigure();
+    return view;
 }
 
 void SimpleTextStructureManager::resetModels()

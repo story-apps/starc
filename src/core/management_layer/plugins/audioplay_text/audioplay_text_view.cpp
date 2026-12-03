@@ -215,6 +215,7 @@ AudioplayTextView::Implementation::Implementation(AudioplayTextView* _q)
 {
     toolbar->setParagraphTypesModel(paragraphTypesModel);
     toolbar->setOptions({
+        _q->showDocumentVersionsAction(),
         showBookmarksAction,
     });
 
@@ -521,8 +522,9 @@ void AudioplayTextView::Implementation::updateSideBarVisibility(QWidget* _contai
 {
     const bool isSidebarShouldBeVisible = toolbar->isFastFormatPanelVisible()
         || toolbar->isCommentsModeEnabled() || toolbar->isAiAssistantEnabled()
-        || showBookmarksAction->isChecked();
-    if (sidebarWidget->isVisible() == isSidebarShouldBeVisible) {
+        || showBookmarksAction->isChecked()
+        || q->documentVersionsVisible();
+    if (!sidebarWidget->isHidden() == isSidebarShouldBeVisible) {
         return;
     }
 
@@ -574,7 +576,7 @@ void AudioplayTextView::Implementation::addReviewMark(const QColor& _textColor,
 
 
 AudioplayTextView::AudioplayTextView(QWidget* _parent)
-    : Widget(_parent)
+    : TextDocumentView(_parent)
     , d(new Implementation(this))
 {
     setFocusProxy(d->scalableWrapper);
@@ -593,7 +595,10 @@ AudioplayTextView::AudioplayTextView(QWidget* _parent)
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
     layout->setSpacing(0);
-    layout->addWidget(d->splitter);
+    layout->addWidget(initializeDocumentVersions(d->scalableWrapper, d->toolbar, d->splitter,
+                                                 d->sidebarTabs, d->sidebarContent));
+    connect(this, &TextDocumentView::documentVersionsVisibilityChanged, this,
+            [this] { d->updateSideBarVisibility(this); });
 
     connect(d->toolbar, &AudioplayTextEditToolbar::undoPressed, d->textEdit,
             &AudioplayTextEdit::undo);
@@ -964,6 +969,25 @@ AudioplayTextView::AudioplayTextView(QWidget* _parent)
 
 AudioplayTextView::~AudioplayTextView() = default;
 
+TextDocumentView* AudioplayTextView::createVersionEditor() const
+{
+    return new AudioplayTextView;
+}
+
+void AudioplayTextView::setVersionEditorModel(BusinessLayer::TextModel* _model)
+{
+    setModel(qobject_cast<BusinessLayer::AudioplayTextModel*>(_model));
+    const bool loaded = _model != nullptr;
+    d->textEdit->setVisible(loaded);
+    d->toolbar->setCommentsModeEnabled(loaded);
+    d->showBookmarksAction->setChecked(loaded);
+}
+
+QModelIndex AudioplayTextView::historicalCursorIndex() const
+{
+    return currentModelIndex();
+}
+
 QWidget* AudioplayTextView::asQWidget()
 {
     return this;
@@ -993,6 +1017,7 @@ void AudioplayTextView::showComparison(const QString& _title, const std::functio
 
 void AudioplayTextView::setEditingMode(ManagementLayer::DocumentEditingMode _mode)
 {
+    _mode = versionAwareEditingMode(_mode);
     if (d->comparisonMode) {
         _mode = ManagementLayer::DocumentEditingMode::Read;
     }
@@ -1343,13 +1368,16 @@ void AudioplayTextView::saveViewSettings()
     setSettingsValue(kIsAiAssistantEnabledKey, d->toolbar->isAiAssistantEnabled());
     setSettingsValue(kIsItemIsolationEnabledKey, d->toolbar->isItemIsolationEnabled());
     setSettingsValue(kIsBookmarksListVisibleKey, d->showBookmarksAction->isChecked());
-    setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    if (d->sidebarTabs->currentTab() != documentVersionsTabIndex()) {
+        setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    }
 
     setSettingsValue(kSidebarStateKey, d->splitter->saveState());
 }
 
 void AudioplayTextView::setModel(BusinessLayer::AudioplayTextModel* _model)
 {
+    setDocumentVersionsModel(_model);
     if (d->model) {
         d->model->disconnect(this);
         if (d->model->informationModel()) {
@@ -1510,6 +1538,7 @@ void AudioplayTextView::resizeEvent(QResizeEvent* _event)
 
 void AudioplayTextView::updateTranslations()
 {
+    TextDocumentView::updateTranslations();
     d->sidebarTabs->setTabName(kFastFormatTabIndex, tr("Formatting"));
     d->sidebarTabs->setTabName(kCommentsTabIndex, tr("Comments"));
     d->sidebarTabs->setTabName(kAiAssistantTabIndex, tr("AI assistant"));
@@ -1541,7 +1570,7 @@ void AudioplayTextView::updateTranslations()
 
 void AudioplayTextView::designSystemChangeEvent(DesignSystemChangeEvent* _event)
 {
-    Widget::designSystemChangeEvent(_event);
+    TextDocumentView::designSystemChangeEvent(_event);
 
     setBackgroundColor(Ui::DesignSystem::color().surface());
 

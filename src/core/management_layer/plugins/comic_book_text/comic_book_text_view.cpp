@@ -214,6 +214,7 @@ ComicBookTextView::Implementation::Implementation(ComicBookTextView* _q)
 {
     toolbar->setParagraphTypesModel(paragraphTypesModel);
     toolbar->setOptions({
+        _q->showDocumentVersionsAction(),
         showBookmarksAction,
     });
 
@@ -510,8 +511,9 @@ void ComicBookTextView::Implementation::updateSideBarVisibility(QWidget* _contai
 {
     const bool isSidebarShouldBeVisible = toolbar->isFastFormatPanelVisible()
         || toolbar->isCommentsModeEnabled() || toolbar->isAiAssistantEnabled()
-        || showBookmarksAction->isChecked();
-    if (sidebarWidget->isVisible() == isSidebarShouldBeVisible) {
+        || showBookmarksAction->isChecked()
+        || q->documentVersionsVisible();
+    if (!sidebarWidget->isHidden() == isSidebarShouldBeVisible) {
         return;
     }
 
@@ -563,7 +565,7 @@ void ComicBookTextView::Implementation::addReviewMark(const QColor& _textColor,
 
 
 ComicBookTextView::ComicBookTextView(QWidget* _parent)
-    : Widget(_parent)
+    : TextDocumentView(_parent)
     , d(new Implementation(this))
 {
     setFocusProxy(d->scalableWrapper);
@@ -582,7 +584,10 @@ ComicBookTextView::ComicBookTextView(QWidget* _parent)
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
     layout->setSpacing(0);
-    layout->addWidget(d->splitter);
+    layout->addWidget(initializeDocumentVersions(d->scalableWrapper, d->toolbar, d->splitter,
+                                                 d->sidebarTabs, d->sidebarContent));
+    connect(this, &TextDocumentView::documentVersionsVisibilityChanged, this,
+            [this] { d->updateSideBarVisibility(this); });
 
     connect(d->toolbar, &ComicBookTextEditToolbar::undoPressed, d->textEdit,
             &ComicBookTextEdit::undo);
@@ -954,6 +959,25 @@ ComicBookTextView::ComicBookTextView(QWidget* _parent)
 
 ComicBookTextView::~ComicBookTextView() = default;
 
+TextDocumentView* ComicBookTextView::createVersionEditor() const
+{
+    return new ComicBookTextView;
+}
+
+void ComicBookTextView::setVersionEditorModel(BusinessLayer::TextModel* _model)
+{
+    setModel(qobject_cast<BusinessLayer::ComicBookTextModel*>(_model));
+    const bool loaded = _model != nullptr;
+    d->textEdit->setVisible(loaded);
+    d->toolbar->setCommentsModeEnabled(loaded);
+    d->showBookmarksAction->setChecked(loaded);
+}
+
+QModelIndex ComicBookTextView::historicalCursorIndex() const
+{
+    return currentModelIndex();
+}
+
 QWidget* ComicBookTextView::asQWidget()
 {
     return this;
@@ -982,6 +1006,7 @@ void ComicBookTextView::showComparison(const QString& _title, const std::functio
 
 void ComicBookTextView::setEditingMode(ManagementLayer::DocumentEditingMode _mode)
 {
+    _mode = versionAwareEditingMode(_mode);
     if (d->comparisonMode) {
         _mode = ManagementLayer::DocumentEditingMode::Read;
     }
@@ -1341,13 +1366,16 @@ void ComicBookTextView::saveViewSettings()
     setSettingsValue(kIsAiAssistantEnabledKey, d->toolbar->isAiAssistantEnabled());
     setSettingsValue(kIsItemIsolationEnabledKey, d->toolbar->isItemIsolationEnabled());
     setSettingsValue(kIsBookmarksListVisibleKey, d->showBookmarksAction->isChecked());
-    setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    if (d->sidebarTabs->currentTab() != documentVersionsTabIndex()) {
+        setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    }
 
     setSettingsValue(kSidebarStateKey, d->splitter->saveState());
 }
 
 void ComicBookTextView::setModel(BusinessLayer::ComicBookTextModel* _model)
 {
+    setDocumentVersionsModel(_model);
     if (d->model) {
         d->model->disconnect(this);
         if (d->model->informationModel()) {
@@ -1507,6 +1535,7 @@ void ComicBookTextView::resizeEvent(QResizeEvent* _event)
 
 void ComicBookTextView::updateTranslations()
 {
+    TextDocumentView::updateTranslations();
     d->sidebarTabs->setTabName(kFastFormatTabIndex, tr("Formatting"));
     d->sidebarTabs->setTabName(kCommentsTabIndex, tr("Comments"));
     d->sidebarTabs->setTabName(kAiAssistantTabIndex, tr("AI assistant"));
@@ -1538,7 +1567,7 @@ void ComicBookTextView::updateTranslations()
 
 void ComicBookTextView::designSystemChangeEvent(DesignSystemChangeEvent* _event)
 {
-    Widget::designSystemChangeEvent(_event);
+    TextDocumentView::designSystemChangeEvent(_event);
 
     setBackgroundColor(Ui::DesignSystem::color().surface());
 

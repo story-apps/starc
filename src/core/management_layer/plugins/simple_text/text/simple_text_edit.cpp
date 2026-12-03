@@ -721,6 +721,9 @@ bool SimpleTextEdit::keyPressEventReimpl(QKeyEvent* _event)
 void SimpleTextEdit::paintEvent(QPaintEvent* _event)
 {
     ScriptTextEdit::paintEvent(_event);
+    if (d->model == nullptr) {
+        return;
+    }
 
     //
     // Определить область прорисовки по краям от текста

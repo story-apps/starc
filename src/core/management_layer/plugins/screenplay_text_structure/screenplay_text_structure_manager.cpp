@@ -296,6 +296,7 @@ Ui::IDocumentView* ScreenplayTextStructureManager::createView(BusinessLayer::Abs
         settingsValue(DataStorageLayer::kComponentsScreenplayNavigatorShowBeatsKey).toBool()
         && settingsValue(DataStorageLayer::kComponentsScreenplayNavigatorShowBeatsInScreenplayKey)
                .toBool());
+    view->bindHistoricalModel(structure);
     view->setEditingMode(DocumentEditingMode::Read);
     if (auto information = model->informationModel()) {
         view->setTitle(QStringLiteral("%1 | %2").arg(tr("Screenplay"), information->name()));
@@ -348,7 +349,15 @@ void ScreenplayTextStructureManager::setCurrentModelIndex(const QModelIndex& _in
 
     QSignalBlocker signalBlocker(this);
 
-    d->view->setSourceModelIndex(_index);
+    auto index = _index;
+    while (index.isValid()) {
+        const auto mapped = d->structureModel->mapFromSource(index);
+        if (mapped.isValid()) {
+            d->view->setCurrentModelIndex(mapped);
+            break;
+        }
+        index = index.parent();
+    }
     d->modelIndexToSelect = {};
 }
 

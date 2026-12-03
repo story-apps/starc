@@ -1,7 +1,7 @@
 #pragma once
 
 #include <interfaces/ui/i_document_view.h>
-#include <ui/widgets/widget/widget.h>
+#include <ui/modules/document_versions/text_document_view.h>
 
 namespace BusinessLayer {
 class TitlePageModel;
@@ -12,7 +12,7 @@ namespace Ui {
 /**
  * @brief Представление редактора титульной страницы
  */
-class TitlePageView : public Widget, public IDocumentView
+class TitlePageView : public TextDocumentView, public IDocumentView
 {
     Q_OBJECT
 
@@ -66,6 +66,10 @@ protected:
      * @brief Обновляем виджет при изменении дизайн системы
      */
     void designSystemChangeEvent(DesignSystemChangeEvent* _event) override;
+
+private:
+    TextDocumentView* createVersionEditor() const override;
+    void setVersionEditorModel(BusinessLayer::TextModel* _model) override;
 
 private:
     class Implementation;

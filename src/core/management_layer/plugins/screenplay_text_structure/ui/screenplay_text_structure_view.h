@@ -1,7 +1,7 @@
 #pragma once
 
 #include <interfaces/ui/i_document_view.h>
-#include <ui/abstract_navigator.h>
+#include <ui/modules/document_versions/text_document_navigator.h>
 
 class QAbstractItemModel;
 typedef QList<QModelIndex> QModelIndexList;
@@ -9,7 +9,7 @@ typedef QList<QModelIndex> QModelIndexList;
 
 namespace Ui {
 
-class ScreenplayTextStructureView : public AbstractNavigator, public IDocumentView
+class ScreenplayTextStructureView : public TextDocumentNavigator, public IDocumentView
 {
     Q_OBJECT
 
@@ -24,7 +24,6 @@ public:
     QWidget* asQWidget() override;
     void setEditingMode(ManagementLayer::DocumentEditingMode _mode) override;
     void setCurrentModelIndex(const QModelIndex& _mappedIndex) override;
-    Q_SLOT void setSourceModelIndex(const QModelIndex& _index);
     /** @} */
 
     /**
@@ -62,7 +61,6 @@ signals:
      * @brief Пользователь выбрал элемент в навигаторе с заданным индексом
      */
     void currentModelIndexChanged(const QModelIndex& _index);
-    void sourceIndexSelected(const QModelIndex& _index);
 
 protected:
     /**

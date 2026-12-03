@@ -1,5 +1,7 @@
 #pragma once
 
+#include <QModelIndex>
+
 #include <functional>
 #include <memory>
 
@@ -16,6 +18,7 @@ class IDocumentView;
 struct HistoricalDocumentView {
     BusinessLayer::TextModel* model = nullptr;
     IDocumentView* editor = nullptr;
+    QModelIndex cursorIndex;
 };
 
 /**

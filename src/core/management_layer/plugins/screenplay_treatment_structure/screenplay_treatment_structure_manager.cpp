@@ -286,8 +286,25 @@ Ui::IDocumentView* ScreenplayTreatmentStructureManager::secondaryView(
 Ui::IDocumentView* ScreenplayTreatmentStructureManager::createView(
     BusinessLayer::AbstractModel* _model)
 {
-    Q_UNUSED(_model);
-    return nullptr;
+    auto model = qobject_cast<BusinessLayer::ScreenplayTextModel*>(_model);
+    if (model == nullptr) {
+        return nullptr;
+    }
+
+    auto view = new Ui::ScreenplayTreatmentStructureView;
+    auto structure = new BusinessLayer::ScreenplayTreatmentStructureModel(view);
+    view->setModel(structure);
+    structure->setSourceModel(model);
+    structure->showBeats(settingsValue(DataStorageLayer::kComponentsScreenplayNavigatorShowBeatsKey).toBool()
+                         && settingsValue(DataStorageLayer::kComponentsScreenplayNavigatorShowBeatsInTreatmentKey)
+                                .toBool());
+    view->bindHistoricalModel(structure);
+    view->setEditingMode(DocumentEditingMode::Read);
+    if (auto information = model->informationModel()) {
+        view->setTitle(QStringLiteral("%1 | %2").arg(tr("Treatment"), information->name()));
+    }
+    view->reconfigure();
+    return view;
 }
 
 void ScreenplayTreatmentStructureManager::resetModels()
