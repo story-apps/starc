@@ -1,7 +1,7 @@
 #pragma once
 
 #include <interfaces/ui/i_document_view.h>
-#include <ui/widgets/widget/widget.h>
+#include <ui/modules/document_versions/text_document_view.h>
 
 
 namespace BusinessLayer {
@@ -14,7 +14,7 @@ class DictionariesView;
 /**
  * @brief Представление редактора документа сценария
  */
-class NovelTextView : public Widget, public IDocumentView
+class NovelTextView : public TextDocumentView, public IDocumentView
 {
     Q_OBJECT
 
@@ -32,7 +32,7 @@ public:
     void toggleFullScreen(bool _isFullScreen) override;
     void setEditingMode(ManagementLayer::DocumentEditingMode _mode) override;
     void setCursors(const QVector<Domain::CursorInfo>& _cursors) override;
-    void setCurrentModelIndex(const QModelIndex& _index) override;
+    Q_SLOT void setCurrentModelIndex(const QModelIndex& _index) override;
     void setAvailableCredits(int _credits) override;
     void setRephrasedText(const QString& _text) override;
     void setExpandedText(const QString& _text) override;
@@ -149,6 +149,11 @@ protected:
      * @brief Обновляем виджет при изменении дизайн системы
      */
     void designSystemChangeEvent(DesignSystemChangeEvent* _event) override;
+
+private:
+    TextDocumentView* createVersionEditor() const override;
+    void setVersionEditorModel(BusinessLayer::TextModel* _model) override;
+    QModelIndex historicalCursorIndex() const override;
 
 private:
     class Implementation;

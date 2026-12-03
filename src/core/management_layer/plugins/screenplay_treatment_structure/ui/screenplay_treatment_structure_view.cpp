@@ -50,7 +50,7 @@ ScreenplayTreatmentStructureView::Implementation::Implementation(QWidget* _paren
 
 
 ScreenplayTreatmentStructureView::ScreenplayTreatmentStructureView(QWidget* _parent)
-    : AbstractNavigator(_parent)
+    : TextDocumentNavigator(_parent)
     , d(new Implementation(this))
 {
     QHBoxLayout* topLayout = new QHBoxLayout;

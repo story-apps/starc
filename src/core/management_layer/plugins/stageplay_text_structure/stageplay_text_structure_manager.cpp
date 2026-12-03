@@ -278,8 +278,22 @@ Ui::IDocumentView* StageplayTextStructureManager::secondaryView(
 
 Ui::IDocumentView* StageplayTextStructureManager::createView(BusinessLayer::AbstractModel* _model)
 {
-    Q_UNUSED(_model);
-    return nullptr;
+    auto model = qobject_cast<BusinessLayer::StageplayTextModel*>(_model);
+    if (model == nullptr) {
+        return nullptr;
+    }
+
+    auto view = new Ui::StageplayTextStructureView;
+    auto structure = new BusinessLayer::StageplayTextStructureModel(view);
+    view->setModel(structure);
+    structure->setSourceModel(model);
+    view->bindHistoricalModel(structure);
+    view->setEditingMode(DocumentEditingMode::Read);
+    if (auto information = model->informationModel()) {
+        view->setTitle(QStringLiteral("%1 | %2").arg(tr("Stageplay"), information->name()));
+    }
+    view->reconfigure();
+    return view;
 }
 
 void StageplayTextStructureManager::resetModels()

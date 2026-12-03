@@ -227,6 +227,7 @@ NovelOutlineView::Implementation::Implementation(NovelOutlineView* _q)
 {
     toolbar->setParagraphTypesModel(paragraphTypesModel);
     toolbar->setOptions({
+        _q->showDocumentVersionsAction(),
         showSceneParametersAction,
         showBookmarksAction,
     });
@@ -543,8 +544,9 @@ void NovelOutlineView::Implementation::updateSideBarVisibility(QWidget* _contain
 {
     const bool isSidebarShouldBeVisible = toolbar->isFastFormatPanelVisible()
         || toolbar->isCommentsModeEnabled() || toolbar->isAiAssistantEnabled()
-        || showSceneParametersAction->isChecked() || showBookmarksAction->isChecked();
-    if (sidebarWidget->isVisible() == isSidebarShouldBeVisible) {
+        || showSceneParametersAction->isChecked() || showBookmarksAction->isChecked()
+        || q->documentVersionsVisible();
+    if (!sidebarWidget->isHidden() == isSidebarShouldBeVisible) {
         return;
     }
 
@@ -657,7 +659,7 @@ void NovelOutlineView::Implementation::addReviewMark(const QColor& _textColor,
 
 
 NovelOutlineView::NovelOutlineView(QWidget* _parent)
-    : Widget(_parent)
+    : TextDocumentView(_parent)
     , d(new Implementation(this))
 {
     setFocusProxy(d->scalableWrapper);
@@ -676,7 +678,10 @@ NovelOutlineView::NovelOutlineView(QWidget* _parent)
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
     layout->setSpacing(0);
-    layout->addWidget(d->splitter);
+    layout->addWidget(initializeDocumentVersions(d->scalableWrapper, d->toolbar, d->splitter,
+                                                 d->sidebarTabs, d->sidebarContent));
+    connect(this, &TextDocumentView::documentVersionsVisibilityChanged, this,
+            [this] { d->updateSideBarVisibility(this); });
 
     connect(d->toolbar, &NovelOutlineEditToolbar::undoPressed, d->textEdit,
             &NovelOutlineEdit::undo);
@@ -1353,6 +1358,26 @@ NovelOutlineView::NovelOutlineView(QWidget* _parent)
 
 NovelOutlineView::~NovelOutlineView() = default;
 
+TextDocumentView* NovelOutlineView::createVersionEditor() const
+{
+    return new NovelOutlineView;
+}
+
+void NovelOutlineView::setVersionEditorModel(BusinessLayer::TextModel* _model)
+{
+    setModel(qobject_cast<BusinessLayer::NovelTextModel*>(_model));
+    const bool loaded = _model != nullptr;
+    d->textEdit->setVisible(loaded);
+    d->toolbar->setCommentsModeEnabled(loaded);
+    d->showBookmarksAction->setChecked(loaded);
+    d->showSceneParametersAction->setChecked(loaded);
+}
+
+QModelIndex NovelOutlineView::historicalCursorIndex() const
+{
+    return currentModelIndex();
+}
+
 QWidget* NovelOutlineView::asQWidget()
 {
     return this;
@@ -1381,6 +1406,7 @@ void NovelOutlineView::showComparison(const QString& _title, const std::function
 
 void NovelOutlineView::setEditingMode(ManagementLayer::DocumentEditingMode _mode)
 {
+    _mode = versionAwareEditingMode(_mode);
     if (d->comparisonMode) {
         _mode = ManagementLayer::DocumentEditingMode::Read;
     }
@@ -1640,13 +1666,16 @@ void NovelOutlineView::saveViewSettings()
     setSettingsValue(kIsItemIsolationEnabledKey, d->toolbar->isItemIsolationEnabled());
     setSettingsValue(kIsSceneParametersVisibleKey, d->showSceneParametersAction->isChecked());
     setSettingsValue(kIsBookmarksListVisibleKey, d->showBookmarksAction->isChecked());
-    setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    if (d->sidebarTabs->currentTab() != documentVersionsTabIndex()) {
+        setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    }
 
     setSettingsValue(kSidebarStateKey, d->splitter->saveState());
 }
 
 void NovelOutlineView::setModel(BusinessLayer::NovelTextModel* _model)
 {
+    setDocumentVersionsModel(_model);
     if (d->model) {
         d->model->disconnect(this);
         if (d->model->informationModel()) {
@@ -1791,6 +1820,7 @@ void NovelOutlineView::resizeEvent(QResizeEvent* _event)
 
 void NovelOutlineView::updateTranslations()
 {
+    TextDocumentView::updateTranslations();
     d->sidebarTabs->setTabName(kFastFormatTabIndex, tr("Formatting"));
     d->sidebarTabs->setTabName(kSceneParametersTabIndex, tr("Scene parameters"));
     d->sidebarTabs->setTabName(kCommentsTabIndex, tr("Comments"));
@@ -1822,7 +1852,7 @@ void NovelOutlineView::updateTranslations()
 
 void NovelOutlineView::designSystemChangeEvent(DesignSystemChangeEvent* _event)
 {
-    Widget::designSystemChangeEvent(_event);
+    TextDocumentView::designSystemChangeEvent(_event);
 
     setBackgroundColor(Ui::DesignSystem::color().surface());
 

@@ -2,7 +2,9 @@
 #include <business_layer/model/locations/locations_model.h>
 #include <business_layer/model/screenplay/screenplay_dictionaries_model.h>
 #include <business_layer/model/screenplay/screenplay_information_model.h>
+#include <business_layer/model/screenplay/screenplay_title_page_model.h>
 #include <business_layer/model/screenplay/text/screenplay_text_model.h>
+#include <business_layer/model/simple_text/simple_text_model.h>
 #include <business_layer/model/structure/structure_model.h>
 #include <business_layer/model/text/text_model_text_item.h>
 #include <business_layer/templates/text_template.h>
@@ -13,6 +15,8 @@
 #include <management_layer/plugins/screenplay_text/screenplay_text_view.h>
 #include <management_layer/plugins/screenplay_text/text/screenplay_text_edit.h>
 #include <management_layer/plugins/screenplay_text_structure/screenplay_text_structure_manager.h>
+#include <management_layer/plugins/simple_text/simple_text_view.h>
+#include <management_layer/plugins/title_page/title_page_view.h>
 #include <ui/modules/bookmarks/bookmarks_model.h>
 #include <ui/modules/comments/comments_model.h>
 #include <ui/modules/comments/comments_view.h>
@@ -67,6 +71,92 @@ signals:
                                  bool _success);
 
 private slots:
+    void loadsHistoryInOtherTextEditors_data()
+    {
+        QTest::addColumn<bool>("titlePage");
+        QTest::newRow("simple-text") << false;
+        QTest::newRow("title-page") << true;
+    }
+
+    void loadsHistoryInOtherTextEditors()
+    {
+        QFETCH(bool, titlePage);
+        using Domain::DocumentObjectType;
+        auto informationDocument = makeDocument(DocumentObjectType::Screenplay);
+        ScreenplayInformationModel information;
+        information.setDocument(informationDocument.get());
+        auto document = makeDocument(titlePage ? DocumentObjectType::ScreenplayTitlePage
+                                               : DocumentObjectType::SimpleText);
+        std::unique_ptr<TextModel> source;
+        std::unique_ptr<Ui::TextDocumentView> view;
+        if (titlePage) {
+            auto model = std::make_unique<ScreenplayTitlePageModel>();
+            model->setInformationModel(&information);
+            model->setDocument(document.get());
+            auto editor = std::make_unique<Ui::TitlePageView>();
+            editor->setModel(model.get());
+            source = std::move(model);
+            view = std::move(editor);
+        } else {
+            auto model = std::make_unique<SimpleTextModel>();
+            model->setDocument(document.get());
+            auto paragraph = static_cast<TextModelTextItem*>(model->itemForIndex(model->index(0, 0)));
+            paragraph->setText("Current simple text");
+            model->updateItem(paragraph);
+            model->saveChanges();
+            auto editor = std::make_unique<Ui::SimpleTextView>();
+            editor->setModel(model.get());
+            source = std::move(model);
+            view = std::move(editor);
+        }
+
+        StructureModel structure;
+        ManagementLayer::ProjectModelsFacade facade(&structure, nullptr, nullptr);
+        view->configureDocumentVersions(true, [&](TextModel* _source, const QByteArray& _content) {
+            return std::unique_ptr<TextModel>(facade.createTemporaryTextModel(_source, _content));
+        });
+        view->resize(1000, 750);
+        view->show();
+
+        auto action = view->findChild<QAction*>("showDocumentVersions");
+        auto versions = view->findChild<Tree*>("documentVersionsList");
+        QVERIFY(action != nullptr);
+        QVERIFY(action->isVisible());
+        QVERIFY(versions != nullptr);
+        QSignalSpy listRequests(view.get(), &Ui::TextDocumentView::documentVersionsRequested);
+        QSignalSpy versionRequests(view.get(), &Ui::TextDocumentView::documentVersionRequested);
+        action->trigger();
+        QCOMPARE(listRequests.count(), 1);
+        QCOMPARE(listRequests.constFirst().constFirst().toUuid(), document->uuid());
+        view->setDocumentVersions(document->uuid(), { { 1, QDateTime::currentDateTime(), {} } },
+                                  true);
+        QTRY_VERIFY(versions->isVisible() && versions->width() > 100);
+        versions->setCurrentIndex(versions->model()->index(0, 0));
+        QCOMPARE(versionRequests.count(), 1);
+        auto toolbar = view->findChild<Ui::ComparisonToolbar*>();
+        QVERIFY(toolbar != nullptr);
+        QVERIFY(toolbar->isVisible());
+        const auto currentContent = document->content();
+        auto snapshotContent = currentContent;
+        if (!titlePage) {
+            QVERIFY(currentContent.contains("Current simple text"));
+            snapshotContent.replace("Current simple text", "Historical simple text");
+        }
+        view->setDocumentVersion(1, document->uuid(), snapshotContent, true);
+        const auto historical = view->historicalDocumentView();
+        QVERIFY(historical.model != nullptr);
+        QVERIFY(historical.model != source.get());
+        QVERIFY(historical.model->document()->uuid() != document->uuid());
+        QCOMPARE(historical.model->document()->content(), snapshotContent);
+        QCOMPARE(historical.model->document()->type(), document->type());
+        auto previewVersions = historical.editor->asQWidget()->findChild<Tree*>("documentVersionsList");
+        QVERIFY(previewVersions != nullptr);
+        QTRY_VERIFY(previewVersions->isVisible() && previewVersions->width() > 100);
+        toolbar->actions().constFirst()->trigger();
+        QVERIFY(view->historicalDocumentView().model == nullptr);
+        QCOMPARE(document->content(), currentContent);
+    }
+
     void previewsOnlyTheSelectedVersion()
     {
         auto informationDocument = makeDocument(Domain::DocumentObjectType::Screenplay);

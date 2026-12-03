@@ -1,7 +1,7 @@
 #pragma once
 
 #include <interfaces/ui/i_document_view.h>
-#include <ui/abstract_navigator.h>
+#include <ui/modules/document_versions/text_document_navigator.h>
 
 class QAbstractItemModel;
 typedef QList<QModelIndex> QModelIndexList;
@@ -12,7 +12,7 @@ namespace Ui {
 /**
  * @brief Представление навигатора по модели текстового документа
  */
-class SimpleTextStructureView : public AbstractNavigator, public IDocumentView
+class SimpleTextStructureView : public TextDocumentNavigator, public IDocumentView
 {
     Q_OBJECT
 

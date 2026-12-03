@@ -1,9 +1,7 @@
 #pragma once
 
-#include <domain/starcloud_api.h>
-#include <interfaces/ui/i_document_versions_view.h>
 #include <interfaces/ui/i_document_view.h>
-#include <ui/widgets/widget/widget.h>
+#include <ui/modules/document_versions/text_document_view.h>
 
 
 namespace BusinessLayer {
@@ -17,7 +15,7 @@ class ComplianceCheckResultView;
 /**
  * @brief Представление редактора документа сценария
  */
-class ScreenplayTextView : public Widget, public IDocumentView, public IDocumentVersionsView
+class ScreenplayTextView : public TextDocumentView, public IDocumentView
 {
     Q_OBJECT
 
@@ -33,9 +31,6 @@ public:
     bool isComparison() const override;
     void showComparison(const QString& _title, const std::function<void()>& _close) override;
     void toggleFullScreen(bool _isFullScreen) override;
-    void configureDocumentVersions(bool _available,
-                                   const CreateVersionModel& _createModel) override;
-    HistoricalDocumentView historicalDocumentView() const override;
     void setEditingMode(ManagementLayer::DocumentEditingMode _mode) override;
     void setCursors(const QVector<Domain::CursorInfo>& _cursors) override;
     void setCurrentCursor(const Domain::CursorInfo& _cursor) override;
@@ -100,16 +95,7 @@ public:
     int verticalScroll() const;
     void setVerticalScroll(int _value);
 
-public slots:
-    void setDocumentVersions(const QUuid& _documentUuid,
-                             const QVector<Domain::DocumentVersionInfo>& _versions, bool _success);
-    void setDocumentVersion(qint64 _versionId, const QUuid& _documentUuid,
-                            const QByteArray& _content, bool _success);
-
 signals:
-    void documentVersionsRequested(const QUuid& _documentUuid);
-    void documentVersionRequested(qint64 _versionId, const QUuid& _documentUuid);
-    void historicalViewChanged();
 
     /**
      * @brief Изменился индекс текущего элемента модели в текстовом документе (перестился курсор)
@@ -180,10 +166,9 @@ protected:
     void designSystemChangeEvent(DesignSystemChangeEvent* _event) override;
 
 private:
-    void loadDocumentVersions();
-    void previewDocumentVersion(const QModelIndex& _index);
-    void closeHistoricalVersion();
-    void beginHistoricalVersion(const QString& _title, const QModelIndex& _index);
+    TextDocumentView* createVersionEditor() const override;
+    void setVersionEditorModel(BusinessLayer::TextModel* _model) override;
+    QModelIndex historicalCursorIndex() const override;
 
 private:
     class Implementation;

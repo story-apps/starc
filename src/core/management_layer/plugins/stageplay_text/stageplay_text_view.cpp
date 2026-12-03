@@ -213,6 +213,7 @@ StageplayTextView::Implementation::Implementation(StageplayTextView* _q)
 {
     toolbar->setParagraphTypesModel(paragraphTypesModel);
     toolbar->setOptions({
+        _q->showDocumentVersionsAction(),
         showBookmarksAction,
     });
 
@@ -496,8 +497,9 @@ void StageplayTextView::Implementation::updateSideBarVisibility(QWidget* _contai
 {
     const bool isSidebarShouldBeVisible = toolbar->isFastFormatPanelVisible()
         || toolbar->isCommentsModeEnabled() || toolbar->isAiAssistantEnabled()
-        || showBookmarksAction->isChecked();
-    if (sidebarWidget->isVisible() == isSidebarShouldBeVisible) {
+        || showBookmarksAction->isChecked()
+        || q->documentVersionsVisible();
+    if (!sidebarWidget->isHidden() == isSidebarShouldBeVisible) {
         return;
     }
 
@@ -549,7 +551,7 @@ void StageplayTextView::Implementation::addReviewMark(const QColor& _textColor,
 
 
 StageplayTextView::StageplayTextView(QWidget* _parent)
-    : Widget(_parent)
+    : TextDocumentView(_parent)
     , d(new Implementation(this))
 {
     setFocusProxy(d->scalableWrapper);
@@ -568,7 +570,10 @@ StageplayTextView::StageplayTextView(QWidget* _parent)
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
     layout->setSpacing(0);
-    layout->addWidget(d->splitter);
+    layout->addWidget(initializeDocumentVersions(d->scalableWrapper, d->toolbar, d->splitter,
+                                                 d->sidebarTabs, d->sidebarContent));
+    connect(this, &TextDocumentView::documentVersionsVisibilityChanged, this,
+            [this] { d->updateSideBarVisibility(this); });
 
     connect(d->toolbar, &StageplayTextEditToolbar::undoPressed, d->textEdit,
             &StageplayTextEdit::undo);
@@ -940,6 +945,25 @@ StageplayTextView::StageplayTextView(QWidget* _parent)
 
 StageplayTextView::~StageplayTextView() = default;
 
+TextDocumentView* StageplayTextView::createVersionEditor() const
+{
+    return new StageplayTextView;
+}
+
+void StageplayTextView::setVersionEditorModel(BusinessLayer::TextModel* _model)
+{
+    setModel(qobject_cast<BusinessLayer::StageplayTextModel*>(_model));
+    const bool loaded = _model != nullptr;
+    d->textEdit->setVisible(loaded);
+    d->toolbar->setCommentsModeEnabled(loaded);
+    d->showBookmarksAction->setChecked(loaded);
+}
+
+QModelIndex StageplayTextView::historicalCursorIndex() const
+{
+    return currentModelIndex();
+}
+
 QWidget* StageplayTextView::asQWidget()
 {
     return this;
@@ -968,6 +992,7 @@ void StageplayTextView::showComparison(const QString& _title, const std::functio
 
 void StageplayTextView::setEditingMode(ManagementLayer::DocumentEditingMode _mode)
 {
+    _mode = versionAwareEditingMode(_mode);
     if (d->comparisonMode) {
         _mode = ManagementLayer::DocumentEditingMode::Read;
     }
@@ -1309,13 +1334,16 @@ void StageplayTextView::saveViewSettings()
     setSettingsValue(kIsAiAssistantEnabledKey, d->toolbar->isAiAssistantEnabled());
     setSettingsValue(kIsItemIsolationEnabledKey, d->toolbar->isItemIsolationEnabled());
     setSettingsValue(kIsBookmarksListVisibleKey, d->showBookmarksAction->isChecked());
-    setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    if (d->sidebarTabs->currentTab() != documentVersionsTabIndex()) {
+        setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    }
 
     setSettingsValue(kSidebarStateKey, d->splitter->saveState());
 }
 
 void StageplayTextView::setModel(BusinessLayer::StageplayTextModel* _model)
 {
+    setDocumentVersionsModel(_model);
     if (d->model) {
         d->model->disconnect(this);
         if (d->model->informationModel()) {
@@ -1468,6 +1496,7 @@ void StageplayTextView::resizeEvent(QResizeEvent* _event)
 
 void StageplayTextView::updateTranslations()
 {
+    TextDocumentView::updateTranslations();
     d->sidebarTabs->setTabName(kFastFormatTabIndex, tr("Formatting"));
     d->sidebarTabs->setTabName(kCommentsTabIndex, tr("Comments"));
     d->sidebarTabs->setTabName(kAiAssistantTabIndex, tr("AI assistant"));
@@ -1498,7 +1527,7 @@ void StageplayTextView::updateTranslations()
 
 void StageplayTextView::designSystemChangeEvent(DesignSystemChangeEvent* _event)
 {
-    Widget::designSystemChangeEvent(_event);
+    TextDocumentView::designSystemChangeEvent(_event);
 
     setBackgroundColor(Ui::DesignSystem::color().surface());
 

@@ -19177,7 +19177,7 @@ Promo code validity period is a 1 year</source>
     </message>
 </context>
 <context>
-    <name>Ui::ScreenplayTextView</name>
+    <name>Ui::TextDocumentView</name>
     <message>
         <source>Show versions</source>
         <translation>Показать версии</translation>
@@ -19207,12 +19207,19 @@ Promo code validity period is a 1 year</source>
         <translation>Версия %1</translation>
     </message>
     <message>
-        <source>Loading version…</source>
-        <translation>Загрузка версии…</translation>
-    </message>
-    <message>
         <source>Could not load this version</source>
         <translation>Не удалось загрузить эту версию</translation>
+    </message>
+    <message>
+        <source>Additional options</source>
+        <translation>Дополнительные опции</translation>
+    </message>
+</context>
+<context>
+    <name>Ui::ScreenplayTextView</name>
+    <message>
+        <source>Loading version…</source>
+        <translation>Загрузка версии…</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="402"/>

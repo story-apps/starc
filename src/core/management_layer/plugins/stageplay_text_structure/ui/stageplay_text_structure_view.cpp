@@ -130,7 +130,7 @@ void StageplayTextStructureView::Implementation::updateCounters()
 
 
 StageplayTextStructureView::StageplayTextStructureView(QWidget* _parent)
-    : AbstractNavigator(_parent)
+    : TextDocumentNavigator(_parent)
     , d(new Implementation(this))
 {
     QHBoxLayout* topLayout = new QHBoxLayout;

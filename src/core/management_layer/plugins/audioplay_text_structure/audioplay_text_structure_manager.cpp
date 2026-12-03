@@ -267,8 +267,22 @@ Ui::IDocumentView* AudioplayTextStructureManager::secondaryView(
 
 Ui::IDocumentView* AudioplayTextStructureManager::createView(BusinessLayer::AbstractModel* _model)
 {
-    Q_UNUSED(_model);
-    return nullptr;
+    auto model = qobject_cast<BusinessLayer::AudioplayTextModel*>(_model);
+    if (model == nullptr) {
+        return nullptr;
+    }
+
+    auto view = new Ui::AudioplayTextStructureView;
+    auto structure = new BusinessLayer::AudioplayTextStructureModel(view);
+    view->setModel(structure);
+    structure->setSourceModel(model);
+    view->bindHistoricalModel(structure);
+    view->setEditingMode(DocumentEditingMode::Read);
+    if (auto information = model->informationModel()) {
+        view->setTitle(QStringLiteral("%1 | %2").arg(tr("Audioplay"), information->name()));
+    }
+    view->reconfigure();
+    return view;
 }
 
 void AudioplayTextStructureManager::resetModels()

@@ -215,6 +215,7 @@ SimpleTextView::Implementation::Implementation(SimpleTextView* _q)
 {
     toolbar->setParagraphTypesModel(paragraphTypesModel);
     toolbar->setOptions({
+        _q->showDocumentVersionsAction(),
         showBookmarksAction,
     });
 
@@ -490,8 +491,9 @@ void SimpleTextView::Implementation::updateSideBarVisibility(QWidget* _container
 {
     const bool isSidebarShouldBeVisible = toolbar->isFastFormatPanelVisible()
         || toolbar->isCommentsModeEnabled() || toolbar->isAiAssistantEnabled()
-        || showBookmarksAction->isChecked();
-    if (sidebarWidget->isVisible() == isSidebarShouldBeVisible) {
+        || showBookmarksAction->isChecked()
+        || q->documentVersionsVisible();
+    if (!sidebarWidget->isHidden() == isSidebarShouldBeVisible) {
         return;
     }
 
@@ -543,7 +545,7 @@ void SimpleTextView::Implementation::addReviewMark(const QColor& _textColor,
 
 
 SimpleTextView::SimpleTextView(QWidget* _parent)
-    : Widget(_parent)
+    : TextDocumentView(_parent)
     , d(new Implementation(this))
 {
     setFocusProxy(d->scalableWrapper);
@@ -562,7 +564,10 @@ SimpleTextView::SimpleTextView(QWidget* _parent)
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
     layout->setSpacing(0);
-    layout->addWidget(d->splitter);
+    layout->addWidget(initializeDocumentVersions(d->scalableWrapper, d->toolbar, d->splitter,
+                                                 d->sidebarTabs, d->sidebarContent));
+    connect(this, &TextDocumentView::documentVersionsVisibilityChanged, this,
+            [this] { d->updateSideBarVisibility(this); });
 
     connect(d->toolbar, &SimpleTextEditToolbar::undoPressed, d->textEdit, &SimpleTextEdit::undo);
     connect(d->toolbar, &SimpleTextEditToolbar::redoPressed, d->textEdit, &SimpleTextEdit::redo);
@@ -930,6 +935,25 @@ SimpleTextView::SimpleTextView(QWidget* _parent)
 
 SimpleTextView::~SimpleTextView() = default;
 
+TextDocumentView* SimpleTextView::createVersionEditor() const
+{
+    return new SimpleTextView;
+}
+
+void SimpleTextView::setVersionEditorModel(BusinessLayer::TextModel* _model)
+{
+    setModel(qobject_cast<BusinessLayer::SimpleTextModel*>(_model));
+    const bool loaded = _model != nullptr;
+    d->textEdit->setVisible(loaded);
+    d->toolbar->setCommentsModeEnabled(loaded);
+    d->showBookmarksAction->setChecked(loaded);
+}
+
+QModelIndex SimpleTextView::historicalCursorIndex() const
+{
+    return currentModelIndex();
+}
+
 QWidget* SimpleTextView::asQWidget()
 {
     return this;
@@ -958,6 +982,7 @@ void SimpleTextView::showComparison(const QString& _title, const std::function<v
 
 void SimpleTextView::setEditingMode(ManagementLayer::DocumentEditingMode _mode)
 {
+    _mode = versionAwareEditingMode(_mode);
     if (d->comparisonMode) {
         _mode = ManagementLayer::DocumentEditingMode::Read;
     }
@@ -1277,13 +1302,16 @@ void SimpleTextView::saveViewSettings()
     setSettingsValue(kIsAiAssistantEnabledKey, d->toolbar->isAiAssistantEnabled());
     setSettingsValue(kIsItemIsolationEnabledKey, d->toolbar->isItemIsolationEnabled());
     setSettingsValue(kIsBookmarksListVisibleKey, d->showBookmarksAction->isChecked());
-    setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    if (d->sidebarTabs->currentTab() != documentVersionsTabIndex()) {
+        setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    }
 
     setSettingsValue(kSidebarStateKey, d->splitter->saveState());
 }
 
 void SimpleTextView::setModel(BusinessLayer::SimpleTextModel* _model)
 {
+    setDocumentVersionsModel(_model);
     if (d->model) {
         d->model->disconnect(this);
     }
@@ -1427,6 +1455,7 @@ void SimpleTextView::resizeEvent(QResizeEvent* _event)
 
 void SimpleTextView::updateTranslations()
 {
+    TextDocumentView::updateTranslations();
     d->sidebarTabs->setTabName(kFastFormatTabIndex, tr("Formatting"));
     d->sidebarTabs->setTabName(kCommentsTabIndex, tr("Comments"));
     d->sidebarTabs->setTabName(kAiAssistantTabIndex, tr("AI assistant"));
@@ -1452,7 +1481,7 @@ void SimpleTextView::updateTranslations()
 
 void SimpleTextView::designSystemChangeEvent(DesignSystemChangeEvent* _event)
 {
-    Widget::designSystemChangeEvent(_event);
+    TextDocumentView::designSystemChangeEvent(_event);
 
     setBackgroundColor(Ui::DesignSystem::color().surface());
 

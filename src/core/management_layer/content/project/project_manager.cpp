@@ -55,6 +55,7 @@
 #include <ui/widgets/context_menu/context_menu.h>
 #include <ui/widgets/dialog/dialog.h>
 #include <ui/widgets/dialog/standard_dialog.h>
+#include <ui/modules/document_versions/text_document_navigator.h>
 #include <ui/widgets/floating_tool_bar/comparison_toolbar.h>
 #include <ui/widgets/splitter/splitter.h>
 #include <utils/logging.h>
@@ -6028,15 +6029,19 @@ void ProjectManager::showNavigator(const QModelIndex& _itemIndex, const QString&
     const auto navigatorMimeType = d->pluginsBuilder.navigatorMimeTypeFor(viewMimeType);
     if (auto versions = dynamic_cast<Ui::IDocumentVersionsView*>(d->view.active->currentEditor())) {
         const auto historical = versions->historicalDocumentView();
-        if (historical.model != nullptr) {
+        if (historical.model != nullptr && !navigatorMimeType.isEmpty()) {
             auto view = d->pluginsBuilder.activateWindowView(navigatorMimeType, historical.model);
-            if (view != nullptr) {
-                auto navigatorView = qobject_cast<Ui::AbstractNavigator*>(view->asQWidget());
+            auto navigatorView = view == nullptr ? nullptr
+                                                : qobject_cast<Ui::TextDocumentNavigator*>(view->asQWidget());
+            if (navigatorView != nullptr) {
                 auto editor = historical.editor->asQWidget();
-                connect(navigatorView, SIGNAL(sourceIndexSelected(QModelIndex)), editor,
-                        SLOT(setCurrentModelIndex(QModelIndex)));
+                connect(navigatorView, &Ui::TextDocumentNavigator::sourceIndexSelected, editor,
+                        [editor = historical.editor](const QModelIndex& _index) {
+                            editor->setCurrentModelIndex(_index);
+                        });
                 connect(editor, SIGNAL(currentModelIndexChanged(QModelIndex)), navigatorView,
                         SLOT(setSourceModelIndex(QModelIndex)));
+                navigatorView->setSourceModelIndex(historical.cursorIndex);
                 connect(navigatorView, &Ui::AbstractNavigator::backPressed, d->navigator,
                         &Ui::ProjectNavigator::showProjectNavigator);
                 connect(navigatorView, &Ui::AbstractNavigator::backPressed, d->toolBar,

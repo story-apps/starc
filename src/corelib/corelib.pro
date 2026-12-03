@@ -430,6 +430,8 @@ SOURCES += \
     ui/modules/cards/abstract_card_item.cpp \
     ui/modules/cards/cards_graphics_scene.cpp \
     ui/modules/cards/cards_graphics_view.cpp \
+    ui/modules/document_versions/text_document_navigator.cpp \
+    ui/modules/document_versions/text_document_view.cpp \
     ui/modules/comments/add_comment_view.cpp \
     ui/modules/comments/comment_delegate.cpp \
     ui/modules/comments/comment_replies_view.cpp \
@@ -824,6 +826,8 @@ HEADERS += \
     ui/modules/cards/abstract_card_item.h \
     ui/modules/cards/cards_graphics_scene.h \
     ui/modules/cards/cards_graphics_view.h \
+    ui/modules/document_versions/text_document_navigator.h \
+    ui/modules/document_versions/text_document_view.h \
     ui/modules/comments/add_comment_view.h \
     ui/modules/comments/comment_delegate.h \
     ui/modules/comments/comment_replies_view.h \

@@ -230,6 +230,7 @@ ScreenplayTreatmentView::Implementation::Implementation(ScreenplayTreatmentView*
 {
     toolbar->setParagraphTypesModel(paragraphTypesModel);
     toolbar->setOptions({
+        _q->showDocumentVersionsAction(),
         showSceneParametersAction,
         showBookmarksAction,
     });
@@ -562,8 +563,9 @@ void ScreenplayTreatmentView::Implementation::updateSideBarVisibility(QWidget* _
 {
     const bool isSidebarShouldBeVisible = toolbar->isFastFormatPanelVisible()
         || toolbar->isCommentsModeEnabled() || toolbar->isAiAssistantEnabled()
-        || showSceneParametersAction->isChecked() || showBookmarksAction->isChecked();
-    if (sidebarWidget->isVisible() == isSidebarShouldBeVisible) {
+        || showSceneParametersAction->isChecked() || showBookmarksAction->isChecked()
+        || q->documentVersionsVisible();
+    if (!sidebarWidget->isHidden() == isSidebarShouldBeVisible) {
         return;
     }
 
@@ -677,7 +679,7 @@ void ScreenplayTreatmentView::Implementation::addReviewMark(const QColor& _textC
 
 
 ScreenplayTreatmentView::ScreenplayTreatmentView(QWidget* _parent)
-    : Widget(_parent)
+    : TextDocumentView(_parent)
     , d(new Implementation(this))
 {
     setFocusProxy(d->scalableWrapper);
@@ -696,7 +698,10 @@ ScreenplayTreatmentView::ScreenplayTreatmentView(QWidget* _parent)
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
     layout->setSpacing(0);
-    layout->addWidget(d->splitter);
+    layout->addWidget(initializeDocumentVersions(d->scalableWrapper, d->toolbar, d->splitter,
+                                                 d->sidebarTabs, d->sidebarContent));
+    connect(this, &TextDocumentView::documentVersionsVisibilityChanged, this,
+            [this] { d->updateSideBarVisibility(this); });
 
     connect(d->toolbar, &ScreenplayTreatmentEditToolbar::undoPressed, d->textEdit,
             &ScreenplayTreatmentEdit::undo);
@@ -1368,6 +1373,26 @@ ScreenplayTreatmentView::ScreenplayTreatmentView(QWidget* _parent)
 
 ScreenplayTreatmentView::~ScreenplayTreatmentView() = default;
 
+TextDocumentView* ScreenplayTreatmentView::createVersionEditor() const
+{
+    return new ScreenplayTreatmentView;
+}
+
+void ScreenplayTreatmentView::setVersionEditorModel(BusinessLayer::TextModel* _model)
+{
+    setModel(qobject_cast<BusinessLayer::ScreenplayTextModel*>(_model));
+    const bool loaded = _model != nullptr;
+    d->textEdit->setVisible(loaded);
+    d->toolbar->setCommentsModeEnabled(loaded);
+    d->showBookmarksAction->setChecked(loaded);
+    d->showSceneParametersAction->setChecked(loaded);
+}
+
+QModelIndex ScreenplayTreatmentView::historicalCursorIndex() const
+{
+    return currentModelIndex();
+}
+
 QWidget* ScreenplayTreatmentView::asQWidget()
 {
     return this;
@@ -1397,6 +1422,7 @@ void ScreenplayTreatmentView::showComparison(const QString& _title,
 
 void ScreenplayTreatmentView::setEditingMode(ManagementLayer::DocumentEditingMode _mode)
 {
+    _mode = versionAwareEditingMode(_mode);
     if (d->comparisonMode) {
         _mode = ManagementLayer::DocumentEditingMode::Read;
     }
@@ -1697,13 +1723,16 @@ void ScreenplayTreatmentView::saveViewSettings()
     setSettingsValue(kIsItemIsolationEnabledKey, d->toolbar->isItemIsolationEnabled());
     setSettingsValue(kIsSceneParametersVisibleKey, d->showSceneParametersAction->isChecked());
     setSettingsValue(kIsBookmarksListVisibleKey, d->showBookmarksAction->isChecked());
-    setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    if (d->sidebarTabs->currentTab() != documentVersionsTabIndex()) {
+        setSettingsValue(kSidebarPanelIndexKey, d->sidebarTabs->currentTab());
+    }
 
     setSettingsValue(kSidebarStateKey, d->splitter->saveState());
 }
 
 void ScreenplayTreatmentView::setModel(BusinessLayer::ScreenplayTextModel* _model)
 {
+    setDocumentVersionsModel(_model);
     if (d->model) {
         d->model->disconnect(this);
         if (d->model->informationModel()) {
@@ -1846,6 +1875,7 @@ void ScreenplayTreatmentView::resizeEvent(QResizeEvent* _event)
 
 void ScreenplayTreatmentView::updateTranslations()
 {
+    TextDocumentView::updateTranslations();
     d->sidebarTabs->setTabName(kFastFormatTabIndex, tr("Formatting"));
     d->sidebarTabs->setTabName(kSceneParametersTabIndex, tr("Scene parameters"));
     d->sidebarTabs->setTabName(kCommentsTabIndex, tr("Comments"));
@@ -1877,7 +1907,7 @@ void ScreenplayTreatmentView::updateTranslations()
 
 void ScreenplayTreatmentView::designSystemChangeEvent(DesignSystemChangeEvent* _event)
 {
-    Widget::designSystemChangeEvent(_event);
+    TextDocumentView::designSystemChangeEvent(_event);
 
     setBackgroundColor(Ui::DesignSystem::color().surface());
 

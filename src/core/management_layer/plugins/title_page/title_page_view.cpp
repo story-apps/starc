@@ -104,7 +104,7 @@ void TitlePageView::Implementation::updateToolBarCurrentParagraphFont()
 
 
 TitlePageView::TitlePageView(QWidget* _parent)
-    : Widget(_parent)
+    : TextDocumentView(_parent)
     , d(new Implementation(this))
 {
     setFocusProxy(d->scalableWrapper);
@@ -113,7 +113,7 @@ TitlePageView::TitlePageView(QWidget* _parent)
     QVBoxLayout* layout = new QVBoxLayout(this);
     layout->setContentsMargins({});
     layout->setSpacing(0);
-    layout->addWidget(d->scalableWrapper);
+    layout->addWidget(initializeDocumentVersions(d->scalableWrapper, d->toolbar));
 
     connect(d->toolbar, &TitlePageEditToolbar::undoPressed, d->textEdit, &TitlePageEdit::undo);
     connect(d->toolbar, &TitlePageEditToolbar::redoPressed, d->textEdit, &TitlePageEdit::redo);
@@ -142,6 +142,18 @@ TitlePageView::TitlePageView(QWidget* _parent)
 
 TitlePageView::~TitlePageView() = default;
 
+TextDocumentView* TitlePageView::createVersionEditor() const
+{
+    return new TitlePageView;
+}
+
+void TitlePageView::setVersionEditorModel(BusinessLayer::TextModel* _model)
+{
+    setModel(qobject_cast<BusinessLayer::TitlePageModel*>(_model));
+    const bool loaded = _model != nullptr;
+    d->textEdit->setVisible(loaded);
+}
+
 QWidget* TitlePageView::asQWidget()
 {
     return this;
@@ -154,6 +166,7 @@ void TitlePageView::toggleFullScreen(bool _isFullScreen)
 
 void TitlePageView::setEditingMode(ManagementLayer::DocumentEditingMode _mode)
 {
+    _mode = versionAwareEditingMode(_mode);
     const auto readOnly = _mode != ManagementLayer::DocumentEditingMode::Edit;
     d->textEdit->setReadOnly(readOnly);
     d->toolbar->setReadOnly(readOnly);
@@ -254,6 +267,7 @@ void TitlePageView::saveViewSettings()
 
 void TitlePageView::setModel(BusinessLayer::TitlePageModel* _model)
 {
+    setDocumentVersionsModel(_model);
     bool isAddCastListVisible = false;
     if (qobject_cast<BusinessLayer::ComicBookTitlePageModel*>(_model)) {
         d->currentModelType = Domain::DocumentObjectType::ComicBookTitlePage;
@@ -308,7 +322,7 @@ void TitlePageView::resizeEvent(QResizeEvent* _event)
 
 void TitlePageView::designSystemChangeEvent(DesignSystemChangeEvent* _event)
 {
-    Widget::designSystemChangeEvent(_event);
+    TextDocumentView::designSystemChangeEvent(_event);
 
     setBackgroundColor(Ui::DesignSystem::color().surface());
 
