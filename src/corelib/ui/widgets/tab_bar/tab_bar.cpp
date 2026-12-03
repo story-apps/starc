@@ -5,7 +5,10 @@
 #include <utils/helpers/scroller_helper.h>
 #include <utils/helpers/text_helper.h>
 
+#include <QApplication>
 #include <QMouseEvent>
+#include <QScroller>
+#include <QTimer>
 #include <QPainter>
 #include <QPixmap>
 #include <QResizeEvent>
@@ -95,6 +98,15 @@ public:
 
     bool isFixed = false;
     QVector<Tab> tabs;
+    bool movable = false;
+    bool pressed = false;
+    bool scrolling = false;
+    int draggedIndex = -1;
+    QPoint pressPosition;
+    QPoint dragPosition;
+    QPoint dragOrigin;
+    QPixmap draggedTab;
+    QTimer holdTimer;
     int currentTabIndex = 0;
     int hoverTabIndex = -1;
     struct ScrollState {
@@ -266,6 +278,23 @@ TabBar::TabBar(QWidget* _parent)
 
     ScrollerHelper::addScroller(this);
 
+    d->holdTimer.setSingleShot(true);
+    d->holdTimer.setInterval(400);
+    connect(&d->holdTimer, &QTimer::timeout, this, [this] {
+        const auto tab = d->tabAt(d->pressPosition);
+        if (!d->pressed || !tab.isValid()) {
+            return;
+        }
+
+        QScroller::scroller(this)->stop();
+        d->decorationAnimation.stop();
+        const auto bounds = d->tabRect(tab).toAlignedRect();
+        d->dragOrigin = bounds.topLeft();
+        d->draggedTab = grab(bounds);
+        d->draggedIndex = d->tabs.indexOf(tab);
+        update();
+    });
+
     //
     // Анимируем прокручивание вьюпорта при смене текущей вкладки
     //
@@ -304,6 +333,32 @@ void TabBar::setFixed(bool fixed)
     d->updateScrollState();
     updateGeometry();
     update();
+}
+
+void TabBar::setMovable(bool _movable)
+{
+    if (d->movable == _movable) {
+        return;
+    }
+
+    d->movable = _movable;
+    d->holdTimer.stop();
+    d->pressed = false;
+    d->draggedIndex = -1;
+    d->draggedTab = {};
+    QScroller::scroller(this)->stop();
+    if (_movable) {
+        // Передаём события скроллеру вручную до начала переноса.
+        QScroller::ungrabGesture(this);
+    } else {
+        ScrollerHelper::addScroller(this);
+    }
+    update();
+}
+
+bool TabBar::isMovable() const
+{
+    return d->movable;
 }
 
 int TabBar::count() const
@@ -372,6 +427,9 @@ void TabBar::setTabVisible(int _tabIndex, bool _visible)
         return;
     }
 
+    d->holdTimer.stop();
+    d->draggedIndex = -1;
+    d->draggedTab = {};
     d->tabs[_tabIndex].visible = _visible;
     //
     // Если скрывается выделенная вкладка, ищем, какую можно сделать текущей
@@ -517,6 +575,9 @@ int TabBar::tabAt(const QPointF& _position) const
 void TabBar::removeTab(int _tabIndex)
 {
     if (0 <= _tabIndex && _tabIndex < d->tabs.size()) {
+        d->holdTimer.stop();
+        d->draggedIndex = -1;
+        d->draggedTab = {};
         d->tabs.remove(_tabIndex);
     }
 }
@@ -564,6 +625,19 @@ QSize TabBar::sizeHint() const
 bool TabBar::event(QEvent* _event)
 {
     switch (static_cast<int>(_event->type())) {
+    case QEvent::Hide:
+    case QEvent::WindowDeactivate:
+    case QEvent::UngrabMouse:
+        if (d->pressed) {
+            d->pressed = false;
+            d->holdTimer.stop();
+            d->draggedIndex = -1;
+            d->draggedTab = {};
+            QScroller::scroller(this)->stop();
+            update();
+        }
+        return Widget::event(_event);
+
     case QEvent::Scroll: {
         QScrollEvent* event = static_cast<QScrollEvent*>(_event);
         d->scrollState.current = event->contentPos().x();
@@ -616,7 +690,7 @@ void TabBar::paintEvent(QPaintEvent* _event)
     qreal tabX = isLeftToRight() ? 0.0 : std::max(static_cast<qreal>(width()), d->contentWidth());
     tabX -= d->scrollState.current;
     for (const auto& tab : tabs) {
-        const bool isTabCurrent = tab == d->tabs[d->currentTabIndex];
+        const bool isTabCurrent = tab == d->tabs.value(d->currentTabIndex);
 
         //
         // Определим область для отрисовки таба
@@ -624,6 +698,11 @@ void TabBar::paintEvent(QPaintEvent* _event)
         const qreal tabWidth = d->tabWidthHint(tab);
         const QRectF tabBoundingRect = QRectF(
             QPointF(isLeftToRight() ? tabX : tabX - tabWidth, 0.0), QSizeF(tabWidth, height()));
+
+        if (d->draggedIndex >= 0 && tab == d->tabs.value(d->draggedIndex)) {
+            tabX += (isLeftToRight() ? 1 : -1) * tabBoundingRect.width();
+            continue;
+        }
 
         //
         // Ховер
@@ -735,6 +814,15 @@ void TabBar::paintEvent(QPaintEvent* _event)
         tabX += (isLeftToRight() ? 1 : -1) * tabBoundingRect.width();
     }
 
+    if (!d->draggedTab.isNull()) {
+        const QPoint position = d->dragOrigin + d->dragPosition - d->pressPosition - QPoint(0, 3);
+        painter.setOpacity(1.0);
+        painter.drawPixmap(position, d->draggedTab);
+        painter.setPen(Ui::DesignSystem::color().accent());
+        const QSize size = d->draggedTab.size() / d->draggedTab.devicePixelRatio();
+        painter.drawRect(QRect(position, size).adjusted(0, 0, -1, -1));
+    }
+
     painter.setOpacity(Ui::DesignSystem::disabledTextOpacity());
     painter.setPen(Ui::DesignSystem::color().shadow());
     painter.drawLine(rect().bottomLeft(), rect().bottomRight());
@@ -759,6 +847,45 @@ void TabBar::leaveEvent(QEvent* _event)
 
 void TabBar::mouseMoveEvent(QMouseEvent* _event)
 {
+    if (d->pressed && _event->buttons().testFlag(Qt::LeftButton)) {
+        d->dragPosition = _event->pos();
+        if (d->draggedIndex < 0) {
+            auto* scroller = QScroller::scroller(this);
+            scroller->handleInput(QScroller::InputMove, _event->pos(), _event->timestamp());
+            d->scrolling = d->scrolling || scroller->state() == QScroller::Dragging;
+            if (d->scrolling || (_event->pos() - d->pressPosition).manhattanLength()
+                    >= QApplication::startDragDistance()) {
+                d->holdTimer.stop();
+            }
+            return;
+        }
+
+        update();
+        const int from = d->draggedIndex;
+        const auto target = d->tabAt(_event->pos());
+        if (!target.isValid()) {
+            return;
+        }
+        const int to = d->tabs.indexOf(target);
+        const qreal center = d->tabRect(target).center().x();
+        const bool pastCenter = isLeftToRight() ? _event->pos().x() > center
+                                               : _event->pos().x() < center;
+        if ((to > from && pastCenter) || (to < from && !pastCenter)) {
+            const int previousIndex = d->currentTabIndex;
+            const auto current = d->tabs.value(previousIndex);
+            d->tabs.move(from, to);
+            d->draggedIndex = to;
+            if (current.isValid()) {
+                d->currentTabIndex = d->tabs.indexOf(current);
+            }
+            emit tabMoved(from, to);
+            if (d->currentTabIndex != previousIndex) {
+                emit currentIndexChanged(d->currentTabIndex, previousIndex);
+            }
+        }
+        return;
+    }
+
     const auto tab = d->tabAt(_event->pos());
     if (tab.isValid()) {
         const auto tabIndex = d->tabs.indexOf(tab);
@@ -781,6 +908,15 @@ void TabBar::mousePressEvent(QMouseEvent* _event)
         return;
     }
 
+    if (d->movable) {
+        d->pressed = true;
+        d->scrolling = false;
+        d->pressPosition = d->dragPosition = _event->pos();
+        d->scrollingAnimation.stop();
+        QScroller::scroller(this)->handleInput(QScroller::InputPress, _event->pos(),
+                                               _event->timestamp());
+    }
+
     const auto tab = d->tabAt(_event->pos());
     if (!tab.isValid()) {
         return;
@@ -790,6 +926,9 @@ void TabBar::mousePressEvent(QMouseEvent* _event)
     const auto buttonRect = d->optionRect(tab, tabRect);
     const auto isButtonPressed
         = d->tabs.indexOf(tab) == currentTab() && buttonRect.contains(_event->pos());
+    if (d->pressed && !isButtonPressed) {
+        d->holdTimer.start();
+    }
     d->decorationAnimation.stop();
     d->decorationAnimation.setClickPosition(isButtonPressed ? buttonRect.center() : _event->pos());
     d->decorationAnimation.setClipRect(tabRect);
@@ -805,6 +944,24 @@ void TabBar::mouseReleaseEvent(QMouseEvent* _event)
 {
     if (_event->button() != Qt::LeftButton) {
         return;
+    }
+
+    if (d->pressed) {
+        const bool wasDragging = d->draggedIndex >= 0;
+        d->pressed = false;
+        d->holdTimer.stop();
+        d->draggedIndex = -1;
+        d->draggedTab = {};
+        if (wasDragging) {
+            update();
+            return;
+        }
+
+        QScroller::scroller(this)->handleInput(QScroller::InputRelease, _event->pos(),
+                                               _event->timestamp());
+        if (d->scrolling) {
+            return;
+        }
     }
 
     const auto tab = d->tabAt(_event->pos());
