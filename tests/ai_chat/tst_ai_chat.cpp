@@ -12,6 +12,8 @@ class AiChatTest : public QObject
 {
     Q_OBJECT
 private slots:
+    void completeHistoryHasAStablePrefixAndSeparateContext();
+    void accountChangesCancelPendingHistoryResearch();
     void episodeDirectorySelectsRangesAndSpecials();
     void modelCanSelectSynopsesAndCancellationStopsTheQueue();
     void synopsesReadEverySceneAndPreserveCompletedResults();
@@ -274,6 +276,64 @@ void AiChatTest::searchPrefersDialogueToRepeatedTitles()
     QCOMPARE(hits.first().toObject().value("document").toString(), target);
 }
 
+void AiChatTest::completeHistoryHasAStablePrefixAndSeparateContext()
+{
+    QTemporaryDir dir;
+    Ui::AiChatSession chat(dir.filePath("sessions.db"));
+    chat.setProject(QUuid::createUuid(), "author");
+    chat.setBackendAvailable(true);
+    chat.setContextScope(Ui::AiChatSession::ContextScope::None);
+    QSignalSpy requests(&chat, &Ui::AiChatSession::replyRequested);
+    const auto question = QString("Начало. ") + QString("Диалог 🙂\n").repeated(8000) + "КОНЕЦ ВОПРОСА";
+    const auto answer = QString("Ответ. ").repeated(8000) + "КОНЕЦ ОТВЕТА";
+    QVERIFY(chat.send(question));
+    QCOMPARE(chat.requestPayload(requests.last().first().toString()).value("question").toString(), question);
+    chat.finishReply(answer);
+    QVERIFY(chat.send("Продолжи"));
+    auto payload = chat.requestPayload(requests.last().first().toString());
+    QCOMPARE(payload.value("format").toString(), QString("starc-chat-v1"));
+    const auto history = payload.value("history").toArray();
+    QCOMPARE(history.at(history.size() - 2).toObject().value("content").toString(), question);
+    QCOMPARE(history.last().toObject().value("content").toString(), answer);
+    QVERIFY(QJsonDocument(history).toJson().size() > 100000);
+    QVERIFY(!payload.value("context").toString().contains(answer));
+    QCOMPARE(payload.value("question").toString(), QString("Продолжи"));
+    chat.finishReply("Continuation");
+    chat.setDocument(QUuid::createUuid(), "New document", [] { return "ONLY_CURRENT_SOURCE"; });
+    chat.setContextScope(Ui::AiChatSession::ContextScope::Document);
+    QVERIFY(chat.send("Обсудим этот документ"));
+    const auto next = chat.requestPayload(requests.last().first().toString());
+    QCOMPARE(next.value("instructions"), payload.value("instructions"));
+    QCOMPARE(next.value("chat_id"), payload.value("chat_id"));
+    for (int i = 0; i < history.size(); ++i) { QCOMPARE(next.value("history").toArray().at(i), history.at(i)); }
+    QVERIFY(next.value("context").toString().contains("ONLY_CURRENT_SOURCE"));
+    QVERIFY(!QString::fromUtf8(QJsonDocument(next.value("history").toArray()).toJson()).contains("ONLY_CURRENT_SOURCE"));
+    chat.finishReply("New document response");
+    QVERIFY(chat.createChat());
+    QVERIFY(chat.send("Другой чат"));
+    const auto other = chat.requestPayload(requests.last().first().toString());
+    QVERIFY(other.value("chat_id") != next.value("chat_id"));
+    QVERIFY(!QString::fromUtf8(QJsonDocument(other).toJson()).contains("КОНЕЦ ОТВЕТА"));
+}
+
+void AiChatTest::accountChangesCancelPendingHistoryResearch()
+{
+    QTemporaryDir dir;
+    Ui::AiChatSession chat(dir.filePath("sessions.db"));
+    chat.setProject(QUuid::createUuid(), "first-account");
+    chat.setBackendAvailable(true);
+    chat.setDocument(QUuid::createUuid(), "Private", [] { return "Private content"; });
+    QSignalSpy requests(&chat, &Ui::AiChatSession::replyRequested);
+    QVERIFY(chat.send("Research using PRIVATE_HISTORY"));
+    chat.setAccount("second-account");
+    QVERIFY(!chat.canSend());
+    chat.finishReply(R"({"tool":"search","query":"more sources"})");
+    QCOMPARE(requests.size(), 1);
+    QVERIFY(chat.canSend());
+    QVERIFY(chat.send("Hello"));
+    QVERIFY(!QString::fromUtf8(QJsonDocument(chat.requestPayload(requests.last().first().toString())).toJson()).contains("PRIVATE_HISTORY"));
+}
+
 void AiChatTest::persistsAndIsolatesProjectsAndAccounts()
 {
     QTemporaryDir dir;
@@ -325,11 +385,11 @@ void AiChatTest::replacesDocumentButKeepsConversation()
     chat.setDocument(original, "Original", [&content] { return content; });
     QSignalSpy requests(&chat, &Ui::AiChatSession::replyRequested);
     QVERIFY(chat.send("What is the theme?"));
-    QVERIFY(requests.last().first().toString().contains(content));
+    QVERIFY(QString::fromUtf8(QJsonDocument(chat.requestPayload(requests.last().first().toString())).toJson()).contains(content));
     chat.finishReply("A discussion of courage.");
     content = "UNSAVED_LATEST_EDIT";
     QVERIFY(chat.send("What changed?"));
-    auto prompt = requests.last().first().toString();
+    auto prompt = QString::fromUtf8(QJsonDocument(chat.requestPayload(requests.last().first().toString())).toJson());
     QVERIFY(prompt.contains(content));
     QVERIFY(!prompt.contains("ORIGINAL_ONLY_CONTENT"));
     chat.finishReply("An edit.");
@@ -340,7 +400,7 @@ void AiChatTest::replacesDocumentButKeepsConversation()
     chat.setDocument(draft, "Draft 2", [] { return "DRAFT_ONLY_CONTENT"; });
     QCOMPARE(chat.messages().size(), count);
     QVERIFY(chat.send("/summarize"));
-    prompt = requests.last().first().toString();
+    prompt = QString::fromUtf8(QJsonDocument(chat.requestPayload(requests.last().first().toString())).toJson());
     QVERIFY(prompt.contains("DRAFT_ONLY_CONTENT"));
     QVERIFY(prompt.contains("What is the theme?"));
     QVERIFY(prompt.contains("A discussion of courage."));
@@ -349,7 +409,7 @@ void AiChatTest::replacesDocumentButKeepsConversation()
     chat.finishReply("Summary");
     chat.setDocument({}, {}, {});
     QVERIFY(chat.send("Continue our conversation"));
-    prompt = requests.last().first().toString();
+    prompt = QString::fromUtf8(QJsonDocument(chat.requestPayload(requests.last().first().toString())).toJson());
     QVERIFY(!prompt.contains("DRAFT_ONLY_CONTENT"));
     QVERIFY(prompt.contains("Summary"));
 }
@@ -1064,7 +1124,7 @@ void AiChatTest::chatOnlyContextNeverReadsDocuments()
         });
         QCOMPARE(chat.messages().size(), count); // No spurious context-change notice.
         QVERIFY(chat.send("Continue"));
-        QVERIFY(requests.last().first().toString().contains("IDEA_FROM_HISTORY"));
+        QVERIFY(QString::fromUtf8(QJsonDocument(chat.requestPayload(requests.last().first().toString())).toJson()).contains("IDEA_FROM_HISTORY"));
         QVERIFY(!requests.last().first().toString().contains("OTHER_PRIVATE"));
         QCOMPARE(documentReads, 0);
         chat.finishReply("More ideas");

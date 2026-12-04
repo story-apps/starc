@@ -4183,8 +4183,8 @@ void ApplicationManager::initConnections()
                 d->cloudServiceManager->aiGenerateText(_prefix, _text, _suffix);
             });
     auto chat = Ui::AiChatSession::instance();
-    connect(chat, &Ui::AiChatSession::replyRequested, this, [this](const QString& _prompt) {
-        d->cloudServiceManager->aiGenerateText({}, _prompt, {});
+    connect(chat, &Ui::AiChatSession::replyRequested, this, [this, chat](const QString& _prompt) {
+        d->cloudServiceManager->aiGenerateChat(chat->requestPayload(_prompt));
     });
     connect(d->cloudServiceManager.data(), &CloudServiceManager::disconnected, chat, [chat] {
         chat->setBackendAvailable(false);

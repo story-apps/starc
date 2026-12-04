@@ -23238,6 +23238,10 @@ If you work with no interruptions it saves the project every 3 minutes.</source>
         <source>Could not obtain a synopsis with source citations for %1. Completed synopses have been kept.</source>
         <translation>Не удалось получить синопсис со ссылками на источники для «%1». Готовые синопсисы сохранены в чате.</translation>
     </message>
+    <message>
+        <source>The account changed. Please send your message again.</source>
+        <translation>Аккаунт изменился. Отправьте сообщение ещё раз.</translation>
+    </message>
 </context>
 
 </TS>

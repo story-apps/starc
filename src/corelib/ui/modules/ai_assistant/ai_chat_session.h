@@ -57,6 +57,8 @@ public:
     bool isWaitingForCurrentChat() const;
     // Returns false only for a legacy generation explicitly requested by an editor.
     bool finishReply(const QString& _text);
+    // The gateway measures tokens and expands this signed envelope into messages.
+    QJsonObject requestPayload(const QString& _context) const;
     void failReply(const QString& _error, bool _releaseTransport = true);
     bool beginLegacyRequest();
     void setBackendAvailable(bool _available);
@@ -78,7 +80,7 @@ private:
     void restoreScope();
     QString nextSelectionTimestamp() const;
     void prepareProjectContext();
-    void dispatchContextRequest(const QString& _question, const QJsonArray& _history);
+    void dispatchContextRequest(const QString& _question);
     void dispatchRetrieval(const QJsonObject& _result, const QString& _instruction = {});
     void rememberSources(const QJsonObject& _result);
     QJsonArray sourceCoverage() const;

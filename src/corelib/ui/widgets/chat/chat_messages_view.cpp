@@ -34,10 +34,48 @@ public:
     protected:
         QVariant loadResource(int, const QUrl&) override { return {}; }
 
+        void paintQuotes(QPainter& painter, bool fill)
+        {
+            const auto layout = document()->documentLayout();
+            for (auto block = document()->begin(); block.isValid();) {
+                if (block.blockFormat().intProperty(QTextFormat::BlockQuoteLevel) <= 0) {
+                    block = block.next();
+                    continue;
+                }
+                auto bounds = layout->blockBoundingRect(block);
+                const auto frame = QTextCursor(block).currentFrame();
+                auto next = block.next();
+                // Decoration never adds characters or separator paragraphs to copied text.
+                while (next.isValid() && next.blockFormat().intProperty(QTextFormat::BlockQuoteLevel) > 0
+                       && QTextCursor(next).currentFrame() == frame) {
+                    bounds = bounds.united(layout->blockBoundingRect(next));
+                    next = next.next();
+                }
+                const auto frameBounds = layout->frameBoundingRect(frame);
+                const auto format = frame->frameFormat();
+                bounds.setLeft(frameBounds.left() + format.leftMargin() + format.padding() + 2);
+                bounds.setRight(frameBounds.right() - format.rightMargin() - format.padding() - 2);
+                bounds.adjust(0, -2, 0, 2);
+                const auto accent = Ui::DesignSystem::color().accent();
+                painter.setPen(Qt::NoPen);
+                if (fill) {
+                    painter.setBrush(ColorHelper::transparent(accent, 0.08));
+                    painter.drawRoundedRect(bounds, 4, 4);
+                }
+                painter.setBrush(ColorHelper::transparent(accent, 0.75));
+                painter.drawRoundedRect(QRectF(bounds.left(), bounds.top(), 3, bounds.height()), 1.5, 1.5);
+                block = next;
+            }
+        }
+
         void paintEvent(QPaintEvent* _event) override
         {
             if (!conversationStyle) {
                 QTextBrowser::paintEvent(_event);
+                QPainter painter(viewport());
+                painter.translate(-horizontalScrollBar()->value(), -verticalScrollBar()->value());
+                painter.setRenderHint(QPainter::Antialiasing);
+                paintQuotes(painter, false);
                 return;
             }
             QPainter painter(viewport());
@@ -53,6 +91,7 @@ public:
                     format.leftMargin(), format.topMargin(), -format.rightMargin(), -format.bottomMargin());
                 painter.drawRoundedRect(rect, 8, 8);
             }
+            paintQuotes(painter, true);
             QAbstractTextDocumentLayout::PaintContext context;
             context.palette = palette();
             context.clip = QRectF(horizontalScrollBar()->value(), verticalScrollBar()->value(),
@@ -341,6 +380,19 @@ void ChatMessagesView::rebuildDocument()
                     format.setLeftMargin(0);
                     format.setRightMargin(0);
                     format.setIndent(0);
+                    QTextCursor(block).setBlockFormat(format);
+                }
+                const int quoteLevel = block.blockFormat().intProperty(QTextFormat::BlockQuoteLevel);
+                if (quoteLevel > 0) {
+                    auto format = block.blockFormat();
+                    format.setIndent(0);
+                    format.setLeftMargin(14 + 8 * qMin(quoteLevel - 1, 3));
+                    format.setRightMargin(6);
+                    format.setTopMargin(6);
+                    format.setBottomMargin(6);
+                    if (!d->browser->conversationStyle) {
+                        format.setBackground(ColorHelper::transparent(Ui::DesignSystem::color().accent(), 0.08));
+                    }
                     QTextCursor(block).setBlockFormat(format);
                 }
                 for (auto it = block.begin(); !it.atEnd(); ++it) {

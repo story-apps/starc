@@ -21,7 +21,8 @@ For a headless UI test set `QT_QPA_PLATFORM=offscreen`.
 Optionally set `AI_CHAT_SCREENSHOT` to save an interface preview.
 
 The proprietary cloud submodule is required to test actual AI responses. Free-form chat
-uses the existing `aiGenerateText` request and `textGenerated` response. Slash commands
+uses `aiGenerateChat` with a signed structured envelope and the existing `textGenerated`
+response. Ordinary editor generation still uses `aiGenerateText`. Slash commands
 use the dedicated existing tool signals. Rephrasing and similar tools reply in chat;
 generation and translation apply to the originating document while it remains active.
 Full-document translation additionally requires that its content has not changed.
@@ -68,8 +69,10 @@ inflections, not an embedding-based semantic index; the model must reformulate q
 or page through documents when needed. No claim of exhaustive review is warranted
 merely because a query returned no matches.
 
-Transport includes at most 10,000 characters of recent conversation and a
-6,000-character question. In current-document mode, a complete source bundle of up
+Transport preserves complete historical messages and the full current question.
+The matching gateway fits them to Luna’s 1,050,000-token window with an output reserve.
+See `integrations/openai_gateway/README.md` for the required server update. Source
+context is bounded independently of history. In current-document mode, a complete source bundle of up
 to 80,000 serialized characters is pinned in every request (within a 96,000-character
 prompt budget). This includes all scenes in order and their citation IDs, so an ordinary
 episode can be summarized in one AI call without paging. Repeated reads do not duplicate
@@ -186,3 +189,24 @@ explicit-range selection; all chunks through all eight endings; bounded prompts;
 results after failure; model-selected synopsis targets; cancellation and late-response
 isolation; changed-query pagination; inflected name searches; empty/citation-only responses;
 and normalization of known citation spellings.
+
+## Quotations and conversation caching
+
+Blockquotes use a compact inset, a soft accent background and a narrow accent rule.
+Nested quotes and quoted lists retain their structure without Qt's large default indent.
+Decoration is painted, so selection and copying do not add decorative characters or
+empty paragraphs. UI checks include dark/light backgrounds, a narrow sidebar, lists,
+bold text, partial selection, copying and source-link activation.
+
+History is no longer limited to 10,000 characters or 4,000 per message. `requestPayload()`
+provides stable instructions, a chat-scoped ID, complete chronological messages, the latest
+question and separate current source context. Context notices are user data with their
+kind retained for cache/turn boundaries. Errors and malformed legacy control replies stay
+excluded. Changing accounts cancels pending research, preventing an old conversation from
+being sent in a follow-up on a newly authenticated connection.
+
+The gateway places changing sources after the history and current question; the question
+therefore stays at the same prefix position when it becomes history on the next turn.
+It measures actual tokens, keeps whole exchanges on overflow and marks reusable cache
+boundaries. Snapshots of old documents are not inserted into persistent conversation
+history. Real cache hit rates and proxy behavior require checking the deployed service.

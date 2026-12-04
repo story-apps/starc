@@ -403,6 +403,61 @@ private slots:
 
     }
 
+    void quotationsAreCompactSelectableAndThemed()
+    {
+        ChatMessagesView history;
+        history.resize(420, 700);
+        history.setConversationStyle(true);
+        history.setBackgroundColor(QColor("#303640"));
+        history.setTextColor(QColor("#f2f2f2"));
+        history.setCurrentUser(User("You", "user"));
+        ChatMessage message({}, "Обычный текст перед цитатой.\n\n"
+            "> **Цитата** — важный фрагмент документа, который нужно выделить.\n>\n"
+            "> Второй абзац с [источником](starc-source:0123456789abcdef01234567 \"Полный путь\").\n>\n"
+            "> > Вложенная цитата\n>\n> - Первый пункт\n> - Второй пункт\n\n"
+            "Обычный текст после цитаты.", User("Assistant", "assistant"), false);
+        message.setMarkdown(true);
+        history.setMessages({ message });
+        history.show();
+        auto browser = history.findChild<QTextBrowser*>("chatMessageText");
+        QVERIFY(browser);
+        QTest::qWait(20);
+        auto quote = browser->document()->find("Цитата");
+        QVERIFY(!quote.isNull());
+        QVERIFY(quote.blockFormat().intProperty(QTextFormat::BlockQuoteLevel) > 0);
+        QVERIFY(quote.blockFormat().leftMargin() <= 16);
+        QVERIFY(quote.blockFormat().rightMargin() <= 8);
+        QVERIFY(quote.charFormat().fontWeight() >= QFont::Bold);
+        const auto nested = browser->document()->find("Вложенная цитата");
+        QVERIFY(nested.blockFormat().leftMargin() > quote.blockFormat().leftMargin());
+        QVERIFY(nested.blockFormat().leftMargin() <= 24);
+        browser->setTextCursor(quote);
+        QCOMPARE(history.selectedText(), QString("Цитата"));
+        QTest::keyClick(browser, Qt::Key_C, Qt::ControlModifier);
+        QCOMPARE(QApplication::clipboard()->text(), QString("Цитата"));
+        QVERIFY(!browser->toPlainText().contains('>'));
+        QVERIFY(browser->document()->find("Первый пункт").block().textList());
+        quote.clearSelection();
+        browser->setTextCursor(quote);
+        const auto screenshot = qEnvironmentVariable("AI_QUOTES_SCREENSHOT");
+        if (!screenshot.isEmpty()) { QVERIFY(history.grab().save(screenshot)); }
+        history.resize(260, 700);
+        history.setBackgroundColor(QColor("#f6f6f6"));
+        history.setTextColor(QColor("#20242a"));
+        DesignSystemChangeEvent themeChanged;
+        QApplication::sendEvent(&history, &themeChanged);
+        QTest::qWait(20);
+        QVERIFY(browser->document()->size().width() <= 260);
+        if (!screenshot.isEmpty()) { QVERIFY(history.grab().save(screenshot + ".light.png")); }
+        const auto source = browser->document()->find("источником");
+        QCOMPARE(source.charFormat().foreground().color(), Ui::DesignSystem::color().accent());
+        QSignalSpy links(&history, &ChatMessagesView::linkActivated);
+        auto click = source;
+        click.setPosition(source.selectionStart() + 2);
+        QTest::mouseClick(browser->viewport(), Qt::LeftButton, Qt::NoModifier, browser->cursorRect(click).center());
+        QCOMPARE(links.size(), 1);
+    }
+
     void contextNoticesSelectWithoutEmptyParagraphsAndUseTextHitTesting()
     {
         ChatMessagesView history;
