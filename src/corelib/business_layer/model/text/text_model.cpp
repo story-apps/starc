@@ -110,6 +110,7 @@ void TextModel::Implementation::buildModel(Domain::DocumentObject* _document)
     QXmlStreamReader contentReader(_document->content());
     contentReader.readNextStartElement(); // document
     contentReader.readNextStartElement();
+    QVector<AbstractModelItem*> children;
     while (!contentReader.atEnd()) {
         const auto currentTag = contentReader.name().toString();
         if (currentTag == xml::kDocumentTag) {
@@ -117,14 +118,22 @@ void TextModel::Implementation::buildModel(Domain::DocumentObject* _document)
         }
 
         if (textFolderTypeFromString(currentTag) != TextFolderType::Undefined) {
-            rootItem->appendItem(q->createFolderItem(contentReader));
+            children.append(q->createFolderItem(contentReader));
         } else if (textGroupTypeFromString(currentTag) != TextGroupType::Undefined) {
-            rootItem->appendItem(q->createGroupItem(contentReader));
+            children.append(q->createGroupItem(contentReader));
         } else if (currentTag == xml::kSplitterTag) {
-            rootItem->appendItem(q->createSplitterItem(contentReader));
+            children.append(q->createSplitterItem(contentReader));
         } else {
-            rootItem->appendItem(q->createTextItem(contentReader));
+            children.append(q->createTextItem(contentReader));
         }
+    }
+
+    //
+    // Добавляем детей сразу пачкой, чтобы все внутренние вычисления инициируемые данным
+    // событием выполнялись пакетно
+    //
+    if (!children.isEmpty()) {
+        rootItem->appendItems(children);
     }
 }
 
@@ -2136,8 +2145,8 @@ void TextModel::clearDocument()
     }
 
     beginResetModelTransaction();
-    while (d->rootItem->hasChildren()) {
-        d->rootItem->removeItem(d->rootItem->childAt(0));
+    if (d->rootItem->hasChildren()) {
+        d->rootItem->removeItems(0, d->rootItem->childCount() - 1);
     }
     endResetModelTransaction();
 

@@ -531,6 +531,7 @@ void TextModelGroupItem::readContent(QXmlStreamReader& _contentReader)
 
     if (currentTag == xml::kContentTag) {
         xml::readNextElement(_contentReader); // next item
+        QVector<AbstractModelItem*> children;
         do {
             currentTag = _contentReader.name();
 
@@ -554,15 +555,23 @@ void TextModelGroupItem::readContent(QXmlStreamReader& _contentReader)
             //
             else if (textGroupTypeFromString(currentTag.toString()) != TextGroupType::Undefined) {
                 auto item = model()->createGroupItem(_contentReader);
-                appendItem(item);
+                children.append(item);
             } else if (currentTag == xml::kSplitterTag) {
                 auto item = model()->createSplitterItem(_contentReader);
-                appendItem(item);
+                children.append(item);
             } else {
                 auto item = model()->createTextItem(_contentReader);
-                appendItem(item);
+                children.append(item);
             }
         } while (!_contentReader.atEnd());
+
+        //
+        // Добавляем детей сразу пачкой, чтобы все внутренние вычисления инициируемые данным
+        // событием выполнялись пакетно
+        //
+        if (!children.isEmpty()) {
+            appendItems(children);
+        }
     }
 
     //
