@@ -210,6 +210,11 @@ public:
     void configureAutoSave();
 
     /**
+     * @brief Проверить доступ к папке с бекапами
+     */
+    void checkBackupsFolderAccess();
+
+    /**
      * @brief Показать контент приложения
      */
     void showContent();
@@ -1211,6 +1216,50 @@ void ApplicationManager::Implementation::configureAutoSave()
     }
 }
 
+void ApplicationManager::Implementation::checkBackupsFolderAccess()
+{
+#ifdef Q_OS_MACOS
+    if (!settingsValue(DataStorageLayer::kApplicationSaveBackupsKey).toBool()) {
+        return;
+    }
+
+    const auto folder = settingsValue(DataStorageLayer::kApplicationBackupsFolderKey).toString();
+    QString folderAccessError;
+    const auto hasAccess = PlatformHelper::isFolderAccessible(folder, &folderAccessError);
+    if (hasAccess) {
+        return;
+    }
+
+    Log::warning(QStringLiteral("[ApplicationManager] Backups folder access check failed: %1")
+                     .arg(folderAccessError));
+    auto dialog = new Dialog(applicationView);
+    dialog->setContentMaximumWidth(Ui::DesignSystem::dialog().normalWidth());
+    dialog->showDialog(
+        tr("Can't access the backups folder"),
+        tr("Backups folder: %1\n"
+           "System error: %2\n\n"
+           "To properly save backups Story Architect should have access to the backups folder. In "
+           "macOS System Settings, go to Privacy & Security → Files and Folders and check Story "
+           "Architect's access. You can also choose another folder in Story Architect's "
+           "backup settings.")
+            .arg(QDir::toNativeSeparators(folder), folderAccessError),
+        { { 0, tr("Close"), Dialog::RejectButton },
+          { 1, tr("Open System Settings"), Dialog::AcceptButton } });
+    connect(dialog, &Dialog::finished, dialog, [dialog](const Dialog::ButtonInfo& _button) {
+        if (_button.type == Dialog::AcceptButton) {
+            const QUrl filesAndFolders(
+                QStringLiteral("x-apple.systempreferences:com.apple.preference.security?"
+                               "Privacy_FilesAndFolders"));
+            if (!QDesktopServices::openUrl(filesAndFolders)) {
+                QDesktopServices::openUrl(QUrl(QStringLiteral("x-apple.systempreferences:")));
+            }
+        }
+        dialog->hideDialog();
+    });
+    connect(dialog, &Dialog::disappeared, dialog, &Dialog::deleteLater);
+#endif
+}
+
 void ApplicationManager::Implementation::showContent()
 {
     //
@@ -1804,16 +1853,9 @@ void ApplicationManager::Implementation::saveChanges()
         auto backupWatcher = new QFutureWatcher<BackupBuilder::BackupResult>(q);
         QObject::connect(
             backupWatcher, &QFutureWatcher<BackupBuilder::BackupResult>::finished, q,
-            [this, backupWatcher] {
+            [backupWatcher] {
                 const auto result = backupWatcher->result();
                 backupWatcher->deleteLater();
-                for (const auto& diagnostic : result.diagnostics) {
-                    if (result.success) {
-                        Log::info(diagnostic);
-                    } else {
-                        Log::warning(diagnostic);
-                    }
-                }
                 if (result.success) {
                     Log::info(QStringLiteral("[ApplicationManager] Backup creation succeded: %1")
                                   .arg(result.status));
@@ -1822,11 +1864,6 @@ void ApplicationManager::Implementation::saveChanges()
 
                 Log::warning(QStringLiteral("[ApplicationManager] Backup creation failed: %1")
                                  .arg(result.status));
-                const auto taskId = QUuid::createUuid().toString();
-                TaskBar::addTask(taskId);
-                TaskBar::setTaskTitle(taskId, result.status);
-                TaskBar::setTaskHasProgress(taskId, false);
-                QTimer::singleShot(15000, q, [taskId] { TaskBar::finishTask(taskId); });
             });
         backupWatcher->setFuture(QtConcurrent::run(
             BackupBuilder::save, projectsManager->currentProject()->path(),
@@ -3018,6 +3055,11 @@ void ApplicationManager::exec(const QString& _fileToOpenPath)
             // Настройка
             //
             d->configureAutoSave();
+
+            //
+            // Проверяем доступ к папке бекапов
+            //
+            d->checkBackupsFolderAccess();
 
             //
             // Отображение

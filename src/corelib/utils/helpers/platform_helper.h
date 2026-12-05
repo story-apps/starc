@@ -37,4 +37,9 @@ public:
      * @brief Нормализовать путь к файлу для дальнейшей работы со строками
      */
     static QString normalizePath(const QString& _path);
+
+    /**
+     * @brief Доступна ли заданная папка внутри операционной системы
+     */
+    static bool isFolderAccessible(const QString& _path, QString* _error = nullptr);
 };

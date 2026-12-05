@@ -45,6 +45,8 @@
     <string>public.app-category.productivity</string>
     <key>LSMinimumSystemVersion</key>
     <string>10.7</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>Story Architect needs access to Documents to save and manage project backups stored there.</string>
 	<key>NSHighResolutionCapable</key>
 	<string>True</string>
 	<key>NSPrincipalClass</key>
