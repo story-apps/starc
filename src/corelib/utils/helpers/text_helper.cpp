@@ -350,21 +350,8 @@ QString TextHelper::elidedText(const QString& _text, const QFont& _font, qreal _
 
 QString TextHelper::toHtmlEscaped(const QString& _text)
 {
-    const QHash<QChar, QString> map = { { QLatin1Char('<'), QLatin1String("&lt;") },
-                                        { QLatin1Char('>'), QLatin1String("&gt;") },
-                                        { QLatin1Char('&'), QLatin1String("&amp;") },
-                                        { QLatin1Char('"'), QLatin1String("&quot;") },
-                                        { QLatin1Char('\n'), QLatin1String("&#10;") } };
-
-    QString escaped;
-    const int textLength = _text.length();
-    escaped.reserve(static_cast<int>(textLength * 1.1));
-    for (int i = 0; i < textLength; ++i) {
-        const auto character = _text.at(i);
-        escaped += map.value(character, character);
-    }
-    escaped.squeeze();
-    return escaped;
+    auto escaped = _text.toHtmlEscaped();
+    return escaped.replace(QLatin1Char('\n'), QLatin1String("&#10;"));
 }
 
 QString TextHelper::toRxEscaped(const QString& _text)
@@ -374,11 +361,16 @@ QString TextHelper::toRxEscaped(const QString& _text)
 
 QString TextHelper::fromHtmlEscaped(const QString& _escaped)
 {
-    const QHash<QString, QString> map = { { QLatin1String("&lt;"), QLatin1String("<") },
-                                          { QLatin1String("&gt;"), QLatin1String(">") },
-                                          { QLatin1String("&amp;"), QLatin1String("&") },
-                                          { QLatin1String("&quot;"), QLatin1String("\"") },
-                                          { QLatin1String("&#10;"), QLatin1String("\n") } };
+    if (!_escaped.contains(QLatin1Char('&'))) {
+        return _escaped;
+    }
+    static const QHash<QString, QString> map = {
+        { QLatin1String("&lt;"), QLatin1String("<") },
+        { QLatin1String("&gt;"), QLatin1String(">") },
+        { QLatin1String("&amp;"), QLatin1String("&") },
+        { QLatin1String("&quot;"), QLatin1String("\"") },
+        { QLatin1String("&#10;"), QLatin1String("\n") },
+    };
 
     QString text;
     const int textLength = _escaped.length();

@@ -29,6 +29,13 @@ public:
      * @brief Восьмушки
      */
     qreal eighths = 0.0;
+
+    // Разметка страниц и смена оформления могут пометить абзац изменённым,
+    // хотя текст и параметры хронометража остались прежними.
+    std::optional<TextParagraphType> measuredType;
+    QString measuredText;
+    QString measuredTemplateId;
+    ChronometerOptions measuredOptions;
 };
 
 ScreenplayTextModelTextItem::ScreenplayTextModelTextItem(const ScreenplayTextModel* _model)
@@ -63,14 +70,17 @@ void ScreenplayTextModelTextItem::updateCounters(bool _force)
         return;
     }
 
-    //
-    // Если это не принудительное оновление счётчиков и элемент не менялся после последнего подсчёта
-    // счётчиков, не делаем лишнюю работу
-    //
-    if (!_force
-        && (wordsCount() != 0 || charactersCount() != QPair<int, int>()
-            || d->duration != std::chrono::milliseconds{ 0 })
-        && !isChanged()) {
+    if (!_force && d->measuredType.has_value() && !isChanged()) {
+        return;
+    }
+
+    const auto screenplayModel = qobject_cast<const ScreenplayTextModel*>(model());
+    Q_ASSERT(screenplayModel);
+    const auto information = screenplayModel->informationModel();
+    const auto templateId = information->templateId();
+    const auto options = information->chronometerOptions();
+    if (!_force && d->measuredType == paragraphType() && d->measuredText == text()
+        && d->measuredTemplateId == templateId && d->measuredOptions == options) {
         return;
     }
 
@@ -83,11 +93,12 @@ void ScreenplayTextModelTextItem::updateCounters(bool _force)
     const auto charactersCountSecond
         = text().length() + 1; // всегда добавляем единичку за перенос строки
     //
-    const auto screenplayModel = qobject_cast<const ScreenplayTextModel*>(model());
-    Q_ASSERT(screenplayModel);
-    const auto counters = ScreenplayChronometer::counters(
-        paragraphType(), text(), screenplayModel->informationModel()->templateId(),
-        screenplayModel->informationModel()->chronometerOptions());
+    const auto counters
+        = ScreenplayChronometer::counters(paragraphType(), text(), templateId, options);
+    d->measuredType = paragraphType();
+    d->measuredText = text();
+    d->measuredTemplateId = templateId;
+    d->measuredOptions = options;
     const auto duration = counters.duration;
     const auto eighths = counters.eighths;
 
