@@ -61,6 +61,11 @@ public:
     void planCorrection(int _position, int _charsRemoved, int _charsAdded);
 
     /**
+     * @brief Пересчитать весь документ, даже если его содержимое не менялось
+     */
+    void planFullCorrection();
+
+    /**
      * @brief Выполнить корректировку для документа с заданным хэшем
      */
     void makePlannedCorrection(const QByteArray& _contentHash);

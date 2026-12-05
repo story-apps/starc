@@ -176,6 +176,12 @@ void AbstractTextCorrector::planCorrection(int _position, int _charsRemoved, int
     }
 }
 
+void AbstractTextCorrector::planFullCorrection()
+{
+    d->lastContent = {};
+    d->plannedCorrection = { true, 0, d->document->characterCount() };
+}
+
 void AbstractTextCorrector::makePlannedCorrection(const QByteArray& _contentHash)
 {
     //

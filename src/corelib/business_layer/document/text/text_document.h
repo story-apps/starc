@@ -162,6 +162,11 @@ protected:
     void setCorrector(AbstractTextCorrector* _corrector);
 
     /**
+     * @brief Применить настройки корректировки ко всему документу
+     */
+    void correctEntireDocument();
+
+    /**
      * @brief Интерфейс для обработки сброса модели
      */
     virtual void processModelReset();

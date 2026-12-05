@@ -1285,10 +1285,7 @@ void TextDocument::setModel(BusinessLayer::TextModel* _model, bool _canChangeMod
     //
     // Корректируем документ после загрузки
     //
-    if (d->corrector != nullptr) {
-        d->corrector->planCorrection(0, 0, characterCount());
-        d->tryToCorrectDocument();
-    }
+    correctEntireDocument();
 }
 
 TextModel* TextDocument::model() const
@@ -2210,6 +2207,14 @@ void TextDocument::setCorrector(AbstractTextCorrector* _corrector)
     d->corrector.reset(_corrector);
     connect(this, &TextDocument::contentsChange, d->corrector.data(),
             &AbstractTextCorrector::planCorrection);
+}
+
+void TextDocument::correctEntireDocument()
+{
+    if (d->corrector != nullptr) {
+        d->corrector->planFullCorrection();
+        d->tryToCorrectDocument();
+    }
 }
 
 void TextDocument::processModelReset()
