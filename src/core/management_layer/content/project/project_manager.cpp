@@ -1216,7 +1216,14 @@ BusinessLayer::StructureModelItem* ProjectManager::Implementation::aliasedItemFo
 
 void ProjectManager::Implementation::createNewDraft(const QModelIndex& _itemIndex)
 {
+    if (!_itemIndex.isValid()) {
+        return;
+    }
+
     const auto item = aliasedItemForIndex(_itemIndex);
+    if (item == nullptr) {
+        return;
+    }
 
     auto dialog = new Ui::CreateDraftDialog(topLevelWidget);
     dialog->setDrafts(
