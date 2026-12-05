@@ -1,5 +1,6 @@
 #include "comic_book_text_structure_manager.h"
 
+#include "../temporary_text_navigator.h"
 #include "business_layer/comic_book_text_structure_model.h"
 #include "ui/comic_book_text_structure_view.h"
 
@@ -279,6 +280,12 @@ Ui::IDocumentView* ComicBookTextStructureManager::createView(BusinessLayer::Abst
 {
     Q_UNUSED(_model);
     return nullptr;
+}
+
+Ui::IDocumentView* ComicBookTextStructureManager::createTemporaryNavigator(
+    BusinessLayer::AbstractModel* _model, Ui::IDocumentView* _editor)
+{
+    return createTextSnapshotNavigator<ComicBookTextStructureManager>(_model, _editor);
 }
 
 void ComicBookTextStructureManager::resetModels()

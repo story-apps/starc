@@ -138,6 +138,12 @@ public:
     }
 
 
+    virtual Ui::IDocumentView* createTemporaryNavigator(BusinessLayer::AbstractModel*,
+                                                        Ui::IDocumentView*)
+    {
+        return nullptr;
+    }
+
     //
     // Сигналы
     //

@@ -37,9 +37,10 @@ public:
     TabBar* documentDrafts = nullptr;
     QVariantAnimation documentDraftsHeightAnimation;
     StackWidget* documentEditor = nullptr;
-    QPointer<QWidget> comparisonEditor;
-    QPointer<QWidget> editorBeforeComparison;
-    QPointer<QWidget> pageBeforeComparison;
+    QPointer<QWidget> temporaryEditor;
+    QPointer<QWidget> temporaryNavigator;
+    QPointer<QWidget> editorBeforePreview;
+    QPointer<QWidget> pageBeforePreview;
 
     Widget* overlay = nullptr;
     QVariantAnimation overlayOpacityAnimation;
@@ -185,19 +186,19 @@ ProjectView::~ProjectView() = default;
 
 void ProjectView::showDefaultPage()
 {
-    closeComparison();
+    closeTemporaryEditor();
     setCurrentWidget(d->defaultPage);
 }
 
 void ProjectView::showDocumentLoadingPage()
 {
-    closeComparison();
+    closeTemporaryEditor();
     setCurrentWidget(d->documentLoadingPage);
 }
 
 void ProjectView::showNotImplementedPage()
 {
-    closeComparison();
+    closeTemporaryEditor();
     setCurrentWidget(d->notImplementedPage);
 }
 
@@ -212,7 +213,7 @@ QWidget* ProjectView::currentEditor() const
 
 void ProjectView::showEditor(QWidget* _widget)
 {
-    closeComparison();
+    closeTemporaryEditor();
     setFocus();
     d->documentEditor->setCurrentWidget(_widget);
     setCurrentWidget(d->documentEditorPage);
@@ -223,45 +224,55 @@ void ProjectView::addEditor(QWidget* _widget)
     d->documentEditor->addWidget(_widget);
 }
 
-void ProjectView::showComparisonEditor(QWidget* _widget)
+void ProjectView::showTemporaryEditor(QWidget* _widget, QWidget* _navigator)
 {
-    closeComparison();
-    d->pageBeforeComparison = currentWidget();
+    closeTemporaryEditor();
+    d->pageBeforePreview = currentWidget();
     if (d->documentEditor->currentWidget() == nullptr) {
         d->documentEditor->setCurrentWidget(new Widget(d->documentEditor));
     }
-    d->editorBeforeComparison = d->documentEditor->currentWidget();
-    d->comparisonEditor = _widget;
+    d->editorBeforePreview = d->documentEditor->currentWidget();
+    d->temporaryEditor = _widget;
+    d->temporaryNavigator = _navigator;
     d->documentEditor->addWidget(_widget);
     d->documentEditor->setCurrentWidget(_widget);
     setCurrentWidget(d->documentEditorPage);
     _widget->setFocus();
 }
 
-void ProjectView::closeComparison()
+void ProjectView::closeTemporaryEditor()
 {
-    if (d->comparisonEditor == nullptr) {
+    if (d->temporaryEditor == nullptr) {
         return;
     }
 
-    auto editor = d->comparisonEditor.data();
-    d->comparisonEditor.clear();
-    d->documentEditor->setCurrentWidget(d->editorBeforeComparison);
+    auto editor = d->temporaryEditor.data();
+    d->temporaryEditor.clear();
+    if (d->temporaryNavigator) {
+        emit temporaryNavigatorClosing(d->temporaryNavigator, editor);
+        d->temporaryNavigator.clear();
+    }
+    d->documentEditor->setCurrentWidget(d->editorBeforePreview);
     d->documentEditor->takeWidget(editor);
     editor->setParent(this);
-    setCurrentWidget(d->pageBeforeComparison);
+    setCurrentWidget(d->pageBeforePreview);
     editor->hide();
     editor->deleteLater();
-    if (d->editorBeforeComparison != nullptr) {
-        d->editorBeforeComparison->setFocus();
+    if (d->editorBeforePreview != nullptr) {
+        d->editorBeforePreview->setFocus();
     }
-    d->editorBeforeComparison.clear();
-    d->pageBeforeComparison.clear();
+    d->editorBeforePreview.clear();
+    d->pageBeforePreview.clear();
 }
 
-QWidget* ProjectView::comparisonEditor() const
+QWidget* ProjectView::temporaryEditor() const
 {
-    return d->comparisonEditor;
+    return d->temporaryEditor;
+}
+
+QWidget* ProjectView::temporaryNavigator() const
+{
+    return d->temporaryNavigator;
 }
 
 void ProjectView::setActive(bool _active)

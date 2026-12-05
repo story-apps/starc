@@ -128,8 +128,8 @@ void ProjectModelsFacade::clear()
     d->documentsToModels.clear();
 }
 
-BusinessLayer::TextModel* ProjectModelsFacade::createComparisonModel(
-    BusinessLayer::TextModel* _source)
+BusinessLayer::TextModel* ProjectModelsFacade::createTemporaryTextModel(
+    BusinessLayer::TextModel* _source, const QByteArray& _content)
 {
     if (_source == nullptr || _source->document() == nullptr) {
         return nullptr;
@@ -308,11 +308,9 @@ BusinessLayer::TextModel* ProjectModelsFacade::createComparisonModel(
         script->setLocationsModel(source->locationsModel());
     }
 
-    // У исходного редактора ещё могут быть отложенные изменения.
-    _source->saveChanges();
-    const auto document = std::shared_ptr<Domain::DocumentObject>(
-        Domain::ObjectsBuilder::createDocument({}, QUuid::createUuid(), _source->document()->type(),
-                                               _source->document()->content(), {}));
+    const auto document
+        = std::shared_ptr<Domain::DocumentObject>(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), _source->document()->type(), _content, {}));
     connect(model, &QObject::destroyed, [document] { });
     model->setDocument(document.get());
     return model;

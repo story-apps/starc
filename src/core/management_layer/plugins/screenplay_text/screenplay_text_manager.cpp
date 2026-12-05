@@ -650,7 +650,7 @@ void ScreenplayTextManager::Implementation::loadModelAndViewSettings(
 void ScreenplayTextManager::Implementation::saveModelAndViewSettings(
     BusinessLayer::AbstractModel* _model, Ui::ScreenplayTextView* _view)
 {
-    if (_view->isComparison()) {
+    if (_view->isTemporaryDocument()) {
         return;
     }
 

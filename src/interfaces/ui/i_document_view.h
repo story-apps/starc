@@ -131,14 +131,15 @@ public:
 
 
     /**
-     * @brief Показать временное сравнение с возможностью вернуться к исходному редактору
+     * @brief Режим просмотра временного документа
      */
-    virtual bool isComparison() const
+    virtual bool isTemporaryDocument() const
     {
         return false;
     }
 
-    virtual void showComparison(const QString& /*_title*/, const std::function<void()>& /*_close*/)
+    virtual void showTemporaryDocument(const QString& /*_title*/, const QVector<QAction*>&,
+                                       const std::function<void()>& /*_close*/)
     {
     }
 

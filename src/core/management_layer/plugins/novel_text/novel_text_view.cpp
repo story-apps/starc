@@ -28,8 +28,8 @@
 #include <ui/modules/comments/comments_view.h>
 #include <ui/modules/fast_format_widget/fast_format_widget.h>
 #include <ui/modules/search_toolbar/search_manager.h>
-#include <ui/widgets/floating_tool_bar/comparison_toolbar.h>
 #include <ui/widgets/floating_tool_bar/floating_toolbar_animator.h>
+#include <ui/widgets/floating_tool_bar/temporary_document_toolbar.h>
 #include <ui/widgets/scroll_bar/scroll_bar.h>
 #include <ui/widgets/shadow/shadow.h>
 #include <ui/widgets/splitter/splitter.h>
@@ -166,7 +166,7 @@ public:
     NovelTextEditToolbar* toolbar = nullptr;
     BusinessLayer::SearchManager* searchManager = nullptr;
     FloatingToolbarAnimator* toolbarAnimation = nullptr;
-    bool comparisonMode = false;
+    bool temporaryMode = false;
     BusinessLayer::TextParagraphType currentParagraphType
         = BusinessLayer::TextParagraphType::Undefined;
     QStandardItemModel* paragraphTypesModel = nullptr;
@@ -854,7 +854,7 @@ NovelTextView::NovelTextView(QWidget* _parent)
         // Уведомим навигатор клиентов, о смене текущего элемента
         //
         const auto novelModelIndex = d->textEdit->currentModelIndex();
-        if (hasFocus() || d->searchManager->toolbar()->hasFocus()) {
+        if (d->temporaryMode || hasFocus() || d->searchManager->toolbar()->hasFocus()) {
             emit currentModelIndexChanged(novelModelIndex);
         }
 
@@ -1379,28 +1379,32 @@ QWidget* NovelTextView::asQWidget()
 
 void NovelTextView::toggleFullScreen(bool _isFullScreen)
 {
-    d->toolbar->setVisible(!_isFullScreen && !d->comparisonMode);
+    d->toolbar->setVisible(!_isFullScreen && !d->temporaryMode);
 }
 
-bool NovelTextView::isComparison() const
+bool NovelTextView::isTemporaryDocument() const
 {
-    return d->comparisonMode;
+    return d->temporaryMode;
 }
 
-void NovelTextView::showComparison(const QString& _title, const std::function<void()>& _close)
+void NovelTextView::showTemporaryDocument(const QString& _title, const QVector<QAction*>& _actions,
+                                          const std::function<void()>& _close)
 {
-    d->comparisonMode = true;
+    d->temporaryMode = true;
     setEditingMode(ManagementLayer::DocumentEditingMode::Read);
     d->toolbar->setFastFormatPanelVisible(false);
     d->toolbar->setAiAssistantEnabled(false);
     d->toolbar->setItemIsolationEnabled(false);
     d->toolbar->setCommentsModeEnabled(true);
-    new ComparisonToolbar(d->toolbar, d->toolbarAnimation, _title, _close);
+    auto actions = _actions;
+    actions.prepend(d->showBookmarksAction);
+    new TemporaryDocumentToolbar(d->toolbar, d->toolbarAnimation, _title, actions, _close);
+    emit currentModelIndexChanged(currentModelIndex());
 }
 
 void NovelTextView::setEditingMode(ManagementLayer::DocumentEditingMode _mode)
 {
-    if (d->comparisonMode) {
+    if (d->temporaryMode) {
         _mode = ManagementLayer::DocumentEditingMode::Read;
     }
     const auto readOnly = _mode != ManagementLayer::DocumentEditingMode::Edit;

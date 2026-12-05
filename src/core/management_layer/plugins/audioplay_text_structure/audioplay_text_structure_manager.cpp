@@ -1,5 +1,6 @@
 #include "audioplay_text_structure_manager.h"
 
+#include "../temporary_text_navigator.h"
 #include "business_layer/audioplay_text_structure_model.h"
 #include "ui/audioplay_text_structure_view.h"
 
@@ -269,6 +270,12 @@ Ui::IDocumentView* AudioplayTextStructureManager::createView(BusinessLayer::Abst
 {
     Q_UNUSED(_model);
     return nullptr;
+}
+
+Ui::IDocumentView* AudioplayTextStructureManager::createTemporaryNavigator(
+    BusinessLayer::AbstractModel* _model, Ui::IDocumentView* _editor)
+{
+    return createTextSnapshotNavigator<AudioplayTextStructureManager>(_model, _editor);
 }
 
 void AudioplayTextStructureManager::resetModels()

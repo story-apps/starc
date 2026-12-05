@@ -5,6 +5,8 @@
 #include <QObject>
 
 
+class QAction;
+
 namespace BusinessLayer {
 class AbstractModel;
 class ProjectsModelProjectItem;
@@ -34,6 +36,13 @@ class ProjectManager : public QObject
 public:
     ProjectManager(QObject* _parent, QWidget* _parentWidget, const PluginsBuilder& _pluginsBuilder);
     ~ProjectManager() override;
+
+    /**
+     * @brief Открыть XML-снимок в активной панели с редактором исходного документа.
+     * @param _actions Дополнительные действия панели просмотра.
+     */
+    bool showTemporaryTextDocument(const QUuid& _sourceUuid, const QByteArray& _content,
+                                   const QString& _title, const QVector<QAction*>& _actions = {});
 
     QWidget* toolBar() const;
     QWidget* navigator() const;

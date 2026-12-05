@@ -54,7 +54,6 @@
 #include <ui/widgets/context_menu/context_menu.h>
 #include <ui/widgets/dialog/dialog.h>
 #include <ui/widgets/dialog/standard_dialog.h>
-#include <ui/widgets/floating_tool_bar/comparison_toolbar.h>
 #include <ui/widgets/splitter/splitter.h>
 #include <utils/logging.h>
 #include <utils/shugar.h>
@@ -320,6 +319,10 @@ public:
      * @brief Очистить корзину
      */
     void emptyRecycleBin();
+
+    bool openTemporaryDocument(std::unique_ptr<BusinessLayer::TextModel> _model,
+                               Domain::DocumentObjectType _editorType, const QString& _title,
+                               const QVector<QAction*>& _actions = {});
 
     /**
      * @brief Находится ли итем в корзине
@@ -618,8 +621,13 @@ void ProjectManager::Implementation::switchViews(bool _withActivation)
     // Прежде чем выбрать нужный элемент в навигаторе, заблокируем сигналы, чтобы не было ложных
     // срабатываний и повторной установки плагина редактора
     //
-    QSignalBlocker signalBlocker(navigator);
-    navigator->setCurrentIndex(activeIndex);
+    {
+        QSignalBlocker signalBlocker(navigator);
+        navigator->setCurrentIndex(activeIndex);
+    }
+    if (_withActivation && !navigator->isProjectNavigatorShown()) {
+        q->showNavigator(activeIndex, view.activeViewMimeType);
+    }
 }
 
 void ProjectManager::Implementation::updateNavigatorContextMenu(const QModelIndex& _index)
@@ -2120,46 +2128,22 @@ void ProjectManager::Implementation::compareTextDocumentsItems(
 
     // Сравнение живёт только в памяти и не участвует в сохранении/синхронизации проекта.
     std::unique_ptr<BusinessLayer::TextModel> comparison(
-        modelsFacade.createComparisonModel(lhsModel));
+        modelsFacade.createTemporaryTextModel(lhsModel, lhsModel->toXml()));
     if (comparison == nullptr) {
         return;
     }
-    rhsModel->saveChanges();
-    comparison->compareWith(rhsModel->document()->content(), lhsName, rhsName);
-
-    // Для титульных страниц тоже нужен текстовый редактор с панелью добавлений/удалений.
-    const auto editorType
-        = qobject_cast<BusinessLayer::TitlePageModel*>(comparison.get()) != nullptr
-        ? Domain::DocumentObjectType::SimpleText
-        : _rhsItem->type();
-    const auto editors
-        = pluginsBuilder.editorsInfoFor(Domain::mimeTypeFor(editorType), isProjectRemote);
-    if (editors.isEmpty()) {
-        return;
-    }
-    auto comparisonView
-        = pluginsBuilder.activateWindowView(editors.first().mimeType, comparison.get());
-    if (comparisonView == nullptr) {
-        return;
-    }
+    comparison->compareWith(rhsModel->toXml(), lhsName, rhsName);
 
     if (view.active->currentEditor() == nullptr) {
         setCurrentItem(rhsHost);
     }
     auto projectView = view.active;
-    auto widget = comparisonView->asQWidget();
-    // Модель уничтожается после дочерних виджетов редактора, которые её используют.
-    comparison->setParent(widget);
-    const auto comparisonModel = comparison.release();
+    auto comparisonModel = comparison.get();
     const auto comparisonName = tr("%1 vs %2").arg(lhsName, rhsName);
-    comparisonView->showComparison(comparisonName, [this, projectView] {
-        projectView->closeComparison();
-        updateViewsEditingMode();
-    });
-    auto comparisonToolbar = widget->findChild<Ui::ComparisonToolbar*>();
-    Q_ASSERT(comparisonToolbar);
-    comparisonToolbar->setSavingEnabled(documentEditingMode(rhsHost) == DocumentEditingMode::Edit);
-    connect(comparisonToolbar, &Ui::ComparisonToolbar::saveRequested, widget,
+    auto save = new QAction(tr("Save comparison as a new draft"), comparisonModel);
+    save->setIconText(u8"\U000F0193");
+    save->setEnabled(documentEditingMode(rhsHost) == DocumentEditingMode::Edit);
+    connect(save, &QAction::triggered, comparisonModel,
             [this, projectView, comparisonModel, comparisonName, hostUuid = rhsHost->uuid()] {
                 // За время просмотра документ могли удалить или изменить права доступа к нему.
                 const auto host = projectStructureModel->itemForUuid(hostUuid);
@@ -2173,7 +2157,7 @@ void ProjectManager::Implementation::compareTextDocumentsItems(
                 if (view.active != projectView) {
                     switchViews();
                 }
-                projectView->closeComparison();
+                projectView->closeTemporaryEditor();
                 setCurrentItem(host);
 
                 // Сохраняем обычный редактируемый драфт последним, не меняя исходные драфты.
@@ -2181,7 +2165,60 @@ void ProjectManager::Implementation::compareTextDocumentsItems(
                 projectView->setDocumentDrafts(host);
                 projectView->setCurrentDraft(host->drafts().size());
             });
-    projectView->showComparisonEditor(widget);
+    openTemporaryDocument(std::move(comparison), _rhsItem->type(), comparisonName, { save });
+}
+
+bool ProjectManager::Implementation::openTemporaryDocument(
+    std::unique_ptr<BusinessLayer::TextModel> _model, Domain::DocumentObjectType _editorType,
+    const QString& _title, const QVector<QAction*>& _actions)
+{
+    if (!_model) {
+        return false;
+    }
+    if (qobject_cast<BusinessLayer::SimpleTextModel*>(_model.get())) {
+        _editorType = Domain::DocumentObjectType::SimpleText;
+    }
+    const auto editors
+        = pluginsBuilder.editorsInfoFor(Domain::mimeTypeFor(_editorType), isProjectRemote);
+    if (editors.isEmpty()) {
+        return false;
+    }
+    const auto mime = editors.first().mimeType;
+    auto editor = pluginsBuilder.activateWindowView(mime, _model.get());
+    if (!editor) {
+        return false;
+    }
+    auto pane = view.active;
+    auto widget = editor->asQWidget();
+    _model->setParent(widget);
+    auto model = _model.release();
+    Ui::AbstractNavigator* outline = nullptr;
+    const auto navigatorMime = pluginsBuilder.navigatorMimeTypeFor(mime);
+    if (!navigatorMime.isEmpty() && pluginsBuilder.initPlugin(navigatorMime)) {
+        auto manager = pluginsBuilder.plugin(navigatorMime);
+        if (auto nav = manager->createTemporaryNavigator(model, editor)) {
+            outline = qobject_cast<Ui::AbstractNavigator*>(nav->asQWidget());
+        }
+        if (outline) {
+            outline->setTitle(_title);
+            connect(outline, &Ui::AbstractNavigator::backPressed, navigator,
+                    &Ui::ProjectNavigator::showProjectNavigator);
+        }
+    }
+    editor->showTemporaryDocument(_title, _actions, [this, pane] {
+        pane->closeTemporaryEditor();
+        updateViewsEditingMode();
+    });
+    if (!editor->isTemporaryDocument()) {
+        widget->deleteLater();
+        return false;
+    }
+    const bool outlineVisible = !navigator->isProjectNavigatorShown();
+    pane->showTemporaryEditor(widget, outline);
+    if (outlineVisible) {
+        q->showNavigator(navigator->currentIndex());
+    }
+    return true;
 }
 
 void ProjectManager::Implementation::emptyRecycleBin()
@@ -2260,8 +2297,8 @@ void ProjectManager::Implementation::sortChildrenAlphabetically()
 
 Ui::IDocumentView* ProjectManager::Implementation::activeDocumentView() const
 {
-    if (auto comparison = view.active->comparisonEditor()) {
-        return dynamic_cast<Ui::IDocumentView*>(comparison);
+    if (auto temporary = view.active->temporaryEditor()) {
+        return dynamic_cast<Ui::IDocumentView*>(temporary);
     }
 
     Ui::IDocumentView* documentView = nullptr;
@@ -2278,8 +2315,8 @@ Ui::IDocumentView* ProjectManager::Implementation::activeDocumentView() const
 
 Ui::IDocumentView* ProjectManager::Implementation::inactiveDocumentView() const
 {
-    if (auto comparison = view.inactive->comparisonEditor()) {
-        return dynamic_cast<Ui::IDocumentView*>(comparison);
+    if (auto temporary = view.inactive->temporaryEditor()) {
+        return dynamic_cast<Ui::IDocumentView*>(temporary);
     }
 
     Ui::IDocumentView* documentView = nullptr;
@@ -2875,7 +2912,24 @@ ProjectManager::ProjectManager(QObject* _parent, QWidget* _parentWidget,
     //
     // Соединения представления
     //
+    connect(d->navigator, &StackWidget::currentWidgetChanged, this, [this] {
+        auto current = d->navigator->currentWidget();
+        d->navigator->setAcceptDrops(current != d->view.left->temporaryNavigator()
+                                     && current != d->view.right->temporaryNavigator());
+    });
     for (auto view : { d->view.left, d->view.right }) {
+        connect(view, &Ui::ProjectView::temporaryNavigatorClosing, this,
+                [this](QWidget* outline, QWidget* editor) {
+                    if (d->navigator->currentWidget() == outline) {
+                        d->navigator->showProjectNavigator();
+                        showNavigator(d->navigator->currentIndex());
+                    }
+                    if (d->navigator->containsWidget(outline)) {
+                        d->navigator->takeWidget(outline);
+                        outline->setParent(editor);
+                        outline->hide();
+                    }
+                });
         connect(view, &Ui::ProjectView::createNewItemPressed, this, [this] { d->addDocument(); });
         connect(view, &Ui::ProjectView::showDraftPressed, this, [this](int _draftIndex) {
             const auto currentItemIndex
@@ -3815,6 +3869,20 @@ void ProjectManager::restoreCurrentProjectState(const QString& _path)
     if (isProjectStructureVisible.isValid() && !isProjectStructureVisible.toBool()) {
         showNavigator(d->navigator->currentIndex());
     }
+}
+
+bool ProjectManager::showTemporaryTextDocument(const QUuid& _sourceUuid, const QByteArray& _content,
+                                               const QString& _title,
+                                               const QVector<QAction*>& _actions)
+{
+    auto item = d->projectStructureModel->itemForUuid(_sourceUuid);
+    if (!item) {
+        return false;
+    }
+    auto source = qobject_cast<BusinessLayer::TextModel*>(d->modelsFacade.modelFor(_sourceUuid));
+    return d->openTemporaryDocument(std::unique_ptr<BusinessLayer::TextModel>(
+                                        d->modelsFacade.createTemporaryTextModel(source, _content)),
+                                    item->type(), _title, _actions);
 }
 
 void ProjectManager::closeCurrentProject(const QString& _path)
@@ -5960,6 +6028,16 @@ void ProjectManager::activateView(const QModelIndex& _itemIndex, const QString& 
 
 void ProjectManager::showNavigator(const QModelIndex& _itemIndex, const QString& _viewMimeType)
 {
+    if (d->view.active->temporaryEditor()) {
+        d->toolBar->clearNavigatorOptions();
+        if (auto navigator = d->view.active->temporaryNavigator()) {
+            d->navigator->setCurrentWidget(navigator);
+        } else {
+            d->navigator->showProjectNavigator();
+        }
+        return;
+    }
+
     const auto sourceItemIndex = d->projectStructureProxyModel->mapToSource(_itemIndex);
     if (!sourceItemIndex.isValid()) {
         d->navigator->showProjectNavigator();

@@ -1,6 +1,7 @@
 #include <business_layer/model/simple_text/simple_text_model.h>
 #include <business_layer/model/structure/structure_model.h>
 #include <business_layer/model/structure/structure_model_item.h>
+#include <business_layer/model/text/text_model_group_item.h>
 #include <business_layer/model/text/text_model_text_item.h>
 #include <business_layer/templates/text_template.h>
 #include <domain/document_object.h>
@@ -9,12 +10,17 @@
 #include <management_layer/content/project/project_models_facade.h>
 #include <management_layer/plugins/simple_text/simple_text_view.h>
 #include <management_layer/plugins/simple_text/text/simple_text_edit.h>
+#include <management_layer/plugins/simple_text_structure/simple_text_structure_manager.h>
+#include <ui/modules/bookmarks/bookmarks_model.h>
+#include <ui/modules/bookmarks/bookmarks_view.h>
 #include <ui/modules/comments/comments_model.h>
 #include <ui/modules/comments/comments_view.h>
 #include <ui/project/project_view.h>
-#include <ui/widgets/floating_tool_bar/comparison_toolbar.h>
+#include <ui/widgets/floating_tool_bar/temporary_document_toolbar.h>
 #include <ui/widgets/text_edit/scalable_wrapper/scalable_wrapper.h>
+#include <ui/widgets/tree/tree.h>
 
+#include <QAbstractProxyModel>
 #include <QAction>
 #include <QGraphicsProxyWidget>
 #include <QLoggingCategory>
@@ -72,15 +78,24 @@ private slots:
         source.setDocument(data.get());
         appendText(source, QStringLiteral("Original draft"));
         const auto original = data->content();
+        auto pending = source.createTextItem();
+        pending->setParagraphType(TextParagraphType::Text);
+        pending->setText("Pending edit");
+        source.appendItem(pending);
+        const auto snapshot = source.toXml();
+        QVERIFY(snapshot != original);
+        QSignalSpy writes(&source, &AbstractModel::contentsChanged);
         StructureModel structure;
         ManagementLayer::ProjectModelsFacade facade(&structure, nullptr, nullptr);
         QSignalSpy changes(&facade, &ManagementLayer::ProjectModelsFacade::modelContentChanged);
         QSignalSpy rows(&structure, &StructureModel::rowsInserted);
         const auto sourceRows = source.rowCount();
-        std::unique_ptr<TextModel> comparison(facade.createComparisonModel(&source));
+        std::unique_ptr<TextModel> comparison(
+            facade.createTemporaryTextModel(&source, snapshot));
         QVERIFY(comparison != nullptr);
         QVERIFY(comparison->document()->uuid() != data->uuid());
-        comparison->compareWith(QByteArray(original).replace("Original draft", "Changed draft"),
+        QVERIFY(comparison->toXml().contains("Pending edit"));
+        comparison->compareWith(QByteArray(snapshot).replace("Original draft", "Changed draft"),
                                 "Draft A", "Draft B");
         CommentsModel comments;
         comments.setTextModel(comparison.get());
@@ -96,6 +111,8 @@ private slots:
         comparison->saveChanges();
         QCOMPARE(data->content(), original);
         QCOMPARE(source.rowCount(), sourceRows);
+        QCOMPARE(source.toXml(), snapshot);
+        QCOMPARE(writes.count(), 0);
         QVERIFY(facade.loadedModels().isEmpty());
         QVERIFY(facade.loadedDocuments().isEmpty());
         QCOMPARE(changes.count(), 0);
@@ -124,7 +141,8 @@ private slots:
         const auto hostUuid = host->uuid();
 
         ManagementLayer::ProjectModelsFacade facade(&structure, nullptr, nullptr);
-        std::unique_ptr<TextModel> comparison(facade.createComparisonModel(&source));
+        std::unique_ptr<TextModel> comparison(
+            facade.createTemporaryTextModel(&source, source.toXml()));
         comparison->compareWith(QByteArray(original).replace("Original draft", "Changed draft"),
                                 "Draft A", "Draft B");
         comparison->saveChanges();
@@ -209,7 +227,7 @@ private slots:
         const auto scroll = original->verticalScroll();
         const auto content = data->content();
 
-        auto model = facade.createComparisonModel(&source);
+        auto model = facade.createTemporaryTextModel(&source, source.toXml());
         model->compareWith(
             QByteArray(content).replace("Original paragraph 10", "Changed paragraph 10"), "Draft A",
             "Draft B");
@@ -218,8 +236,10 @@ private slots:
         model->setParent(comparison);
         QPointer<TextModel> guardedModel(model);
         QPointer<Ui::SimpleTextView> guardedView(comparison);
-        comparison->showComparison("Draft A vs Draft B", [&project] { project.closeComparison(); });
-        project.showComparisonEditor(comparison);
+        QAction save;
+        comparison->showTemporaryDocument("Draft A vs Draft B", { &save },
+                                          [&project] { project.closeTemporaryEditor(); });
+        project.showTemporaryEditor(comparison);
         QTest::qWait(350);
         QCOMPARE(project.currentEditor(), comparison);
         auto editor = textEdit(comparison);
@@ -237,14 +257,12 @@ private slots:
         const auto beforeTyping = editor->toPlainText();
         QTest::keyClicks(editor, "must not be inserted");
         QCOMPARE(editor->toPlainText(), beforeTyping);
-        auto toolbar = comparison->findChild<Ui::ComparisonToolbar*>();
+        auto toolbar = comparison->findChild<Ui::TemporaryDocumentToolbar*>();
         QVERIFY(toolbar != nullptr);
         QVERIFY(toolbar->isVisible());
         QCOMPARE(toolbar->actions().at(1)->toolTip(), QString("Draft A vs Draft B"));
-        QSignalSpy saveRequested(toolbar, &Ui::ComparisonToolbar::saveRequested);
-        toolbar->setSavingEnabled(false);
-        QVERIFY(!toolbar->actions().last()->isEnabled());
-        toolbar->setSavingEnabled(true);
+        QSignalSpy saveRequested(&save, &QAction::triggered);
+        QCOMPARE(toolbar->actions().last(), &save);
         toolbar->actions().last()->trigger();
         QCOMPARE(saveRequested.count(), 1);
         QCOMPARE(project.currentEditor(), comparison);
@@ -262,6 +280,89 @@ private slots:
         QCOMPARE(data->content(), content);
     }
 
+    void snapshotPanelsFollowOnlyTheTemporaryDocument()
+    {
+        auto data = makeDocument();
+        SimpleTextModel source;
+        source.setDocument(data.get());
+        appendText(source, "Current draft");
+        const auto persisted = data->content();
+        QSignalSpy writes(&source, &AbstractModel::contentsChanged);
+
+        auto historyData = makeDocument();
+        SimpleTextModel history;
+        history.setDocument(historyData.get());
+        auto chapter = history.createGroupItem(TextGroupType::Chapter1);
+        history.appendItem(chapter);
+        auto heading = history.createTextItem();
+        heading->setParagraphType(TextParagraphType::ChapterHeading1);
+        heading->setText("Historical chapter");
+        history.appendItem(heading, chapter);
+        auto paragraph = history.createTextItem();
+        paragraph->setParagraphType(TextParagraphType::Text);
+        paragraph->setText("A bookmarked passage");
+        paragraph->setBookmark({ Qt::blue, "Historical bookmark" });
+        TextModelTextItem::ReviewMark mark;
+        mark.length = 5;
+        mark.backgroundColor = Qt::yellow;
+        mark.comments.append({ "Reader", {}, {}, "Historical comment" });
+        paragraph->setReviewMarks(QVector<TextModelTextItem::ReviewMark>{ mark });
+        history.appendItem(paragraph, chapter);
+
+        StructureModel structure;
+        ManagementLayer::ProjectModelsFacade facade(&structure, nullptr, nullptr);
+        Ui::ProjectView pane;
+        auto original = new Ui::SimpleTextView;
+        original->setModel(&source);
+        pane.showEditor(original);
+        const auto cursor = original->cursorPosition();
+        auto model = facade.createTemporaryTextModel(&source, history.toXml());
+        auto editor = new Ui::SimpleTextView;
+        editor->setModel(qobject_cast<SimpleTextModel*>(model));
+        model->setParent(editor);
+        ManagementLayer::SimpleTextStructureManager factory;
+        factory.view()->asQWidget()->setParent(&pane);
+        auto outline = factory.createTemporaryNavigator(model, editor)->asQWidget();
+        editor->showTemporaryDocument("Historical version", {},
+                                      [&pane] { pane.closeTemporaryEditor(); });
+        pane.showTemporaryEditor(editor, outline);
+        QPointer<QWidget> guardedOutline(outline);
+        auto tree = outline->findChild<Tree*>();
+        QVERIFY(tree);
+        QCOMPARE(tree->contextMenuPolicy(), Qt::NoContextMenu);
+        auto proxy = qobject_cast<QAbstractProxyModel*>(tree->model());
+        QVERIFY(proxy);
+        QCOMPARE(proxy->sourceModel(), model);
+        QCOMPARE(proxy->rowCount(), 1);
+        auto bookmarks = editor->findChild<BookmarksModel*>();
+        auto comments = editor->findChild<CommentsModel*>();
+        QVERIFY(bookmarks);
+        QVERIFY(comments);
+        QCOMPARE(bookmarks->rowCount(), 1);
+        QCOMPARE(comments->rowCount(), 1);
+        const auto passage = bookmarks->mapToModel(bookmarks->index(0, 0));
+        QCOMPARE(passage.model(), model);
+        QCOMPARE(comments->mapToModel(comments->index(0, 0)).index, passage);
+        editor->setCurrentModelIndex(passage);
+        tree->clicked(proxy->index(0, 0), true);
+        QCOMPARE(editor->currentModelIndex(), model->index(0, 0, passage.parent()));
+        editor->findChild<Ui::BookmarksView*>()->bookmarkSelected(bookmarks->index(0, 0));
+        QCOMPARE(editor->currentModelIndex(), passage);
+        editor->setCursorPosition(0);
+        editor->findChild<Ui::CommentsView*>()->commentSelected(comments->index(0, 0));
+        QCOMPARE(editor->currentModelIndex(), passage);
+        QCOMPARE(tree->currentIndex(), proxy->index(0, 0));
+        pane.closeTemporaryEditor();
+        QCOMPARE(pane.currentEditor(), original);
+        QCOMPARE(original->cursorPosition(), cursor);
+        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+        QVERIFY(guardedOutline.isNull());
+        QCOMPARE(source.toXml(), persisted);
+        QCOMPARE(data->content(), persisted);
+        QCOMPARE(writes.count(), 0);
+        QVERIFY(facade.loadedDocuments().isEmpty());
+    }
+
     void navigationAndRepeatedComparisonReleaseTemporaryViews()
     {
         Ui::ProjectView left;
@@ -273,24 +374,24 @@ private slots:
         QPointer<QWidget> first = new QWidget;
         QPointer<QWidget> second = new QWidget;
         QPointer<QWidget> other = new QWidget;
-        left.showComparisonEditor(first);
-        right.showComparisonEditor(other);
-        left.showComparisonEditor(second);
+        left.showTemporaryEditor(first);
+        right.showTemporaryEditor(other);
+        left.showTemporaryEditor(second);
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         QVERIFY(first.isNull());
-        QCOMPARE(left.comparisonEditor(), second.data());
-        QCOMPARE(right.comparisonEditor(), other.data());
-        left.closeComparison();
+        QCOMPARE(left.temporaryEditor(), second.data());
+        QCOMPARE(right.temporaryEditor(), other.data());
+        left.closeTemporaryEditor();
         QCOMPARE(left.currentEditor(), original);
         QCOMPARE(right.currentEditor(), other.data());
         right.showDefaultPage();
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
         QVERIFY(second.isNull());
         QVERIFY(other.isNull());
-        QVERIFY(right.comparisonEditor() == nullptr);
+        QVERIFY(right.temporaryEditor() == nullptr);
         right.showEditor(otherOriginal);
         QPointer<QWidget> temporary = new QWidget;
-        right.showComparisonEditor(temporary);
+        right.showTemporaryEditor(temporary);
         auto nextDocument = new QWidget;
         right.showEditor(nextDocument);
         QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);

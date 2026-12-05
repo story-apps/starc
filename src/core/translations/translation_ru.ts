@@ -2,14 +2,10 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru">
 <context>
-    <name>Ui::ComparisonToolbar</name>
+    <name>Ui::TemporaryDocumentToolbar</name>
     <message>
-        <source>Back to draft</source>
-        <translation>Вернуться к драфту</translation>
-    </message>
-    <message>
-        <source>Save comparison as a new draft</source>
-        <translation>Сохранить сравнение как новый драфт</translation>
+        <source>Back</source>
+        <translation>Назад</translation>
     </message>
 </context>
 <context>
@@ -4472,6 +4468,10 @@ The following files will not be imported:
 </context>
 <context>
     <name>ManagementLayer::ProjectManager</name>
+    <message>
+        <source>Save comparison as a new draft</source>
+        <translation>Сохранить сравнение как новый драфт</translation>
+    </message>
     <message>
         <location filename="../management_layer/content/project/project_manager.cpp" line="724"/>
         <source>Find all characters</source>

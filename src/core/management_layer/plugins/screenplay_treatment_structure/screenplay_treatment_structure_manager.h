@@ -34,6 +34,8 @@ public:
     Ui::IDocumentView* secondaryView() override;
     Ui::IDocumentView* secondaryView(BusinessLayer::AbstractModel* _model) override;
     Ui::IDocumentView* createView(BusinessLayer::AbstractModel* _model) override;
+    Ui::IDocumentView* createTemporaryNavigator(BusinessLayer::AbstractModel* _model,
+                                                Ui::IDocumentView* _editor) override;
     void resetModels() override;
     void reconfigure(const QStringList& _changedSettingsKeys) override;
     void bind(IDocumentManager* _manager) override;

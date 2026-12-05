@@ -1,4 +1,4 @@
-#include "comparison_toolbar.h"
+#include "temporary_document_toolbar.h"
 
 #include "floating_toolbar_animator.h"
 
@@ -12,23 +12,25 @@
 
 namespace Ui {
 
-ComparisonToolbar::ComparisonToolbar(FloatingToolBar* _toolbar, FloatingToolbarAnimator* _animator,
-                                     const QString& _title, const std::function<void()>& _close)
+TemporaryDocumentToolbar::TemporaryDocumentToolbar(FloatingToolBar* _toolbar,
+                                                   FloatingToolbarAnimator* _animator,
+                                                   const QString& _title,
+                                                   const QVector<QAction*>& _actions,
+                                                   const std::function<void()>& _close)
     : FloatingToolBar(_toolbar->parentWidget())
     , m_toolbar(_toolbar)
     , m_back(new QAction(this))
     , m_title(new QAction(this))
-    , m_save(new QAction(this))
     , m_fullTitle(_title)
 {
-    setObjectName(QStringLiteral("comparisonToolbar"));
+    setObjectName(QStringLiteral("temporaryToolbar"));
     setCurtain(true);
     m_back->setIconText(u8"\U000F004D");
     addAction(m_back);
     addAction(m_title);
-    m_save->setIconText(u8"\U000F0193");
-    addAction(m_save);
-    connect(m_save, &QAction::triggered, this, &ComparisonToolbar::saveRequested);
+    for (auto action : _actions) {
+        addAction(action);
+    }
     connect(m_back, &QAction::triggered, this, _close);
     m_toolbar->installEventFilter(this);
     parentWidget()->installEventFilter(this);
@@ -40,16 +42,11 @@ ComparisonToolbar::ComparisonToolbar(FloatingToolBar* _toolbar, FloatingToolbarA
         updateGeometryAndTitle();
         setBackgroundColor(ColorHelper::nearby(DesignSystem::color().background()));
         setTextColor(DesignSystem::color().onBackground());
-        _animator->switchToolbars(u8"\U000F1492", {}, m_toolbar, this);
+        _animator->switchToolbars(m_back->iconText(), {}, m_toolbar, this);
     });
 }
 
-void ComparisonToolbar::setSavingEnabled(bool _enabled)
-{
-    m_save->setEnabled(_enabled);
-}
-
-bool ComparisonToolbar::eventFilter(QObject* _watched, QEvent* _event)
+bool TemporaryDocumentToolbar::eventFilter(QObject* _watched, QEvent* _event)
 {
     if (_event->type() == QEvent::Resize || _event->type() == QEvent::Move) {
         updateGeometryAndTitle();
@@ -59,14 +56,14 @@ bool ComparisonToolbar::eventFilter(QObject* _watched, QEvent* _event)
     return FloatingToolBar::eventFilter(_watched, _event);
 }
 
-void ComparisonToolbar::updateGeometryAndTitle()
+void TemporaryDocumentToolbar::updateGeometryAndTitle()
 {
     const auto& style = DesignSystem::floatingToolBar();
     const int availableWidth = qMax(0, parentWidget()->width());
     const QFontMetrics metrics(DesignSystem::font().subtitle2());
     const int padding = style.shadowMargins().left() + style.shadowMargins().right()
-        + style.margins().left() + style.margins().right() + style.iconSize().width() * 2
-        + style.spacing() * 3;
+        + style.margins().left() + style.margins().right()
+        + style.iconSize().width() * (actions().size() - 1) + style.spacing() * actions().size();
     const int textWidth
         = qMax(0, qMin(metrics.horizontalAdvance(m_fullTitle), availableWidth - padding));
     m_title->setText(metrics.elidedText(m_fullTitle, Qt::ElideMiddle, textWidth));
@@ -76,13 +73,12 @@ void ComparisonToolbar::updateGeometryAndTitle()
     move(qMax(0, m_toolbar->geometry().center().x() - width() / 2), m_toolbar->y());
 }
 
-void ComparisonToolbar::updateTranslations()
+void TemporaryDocumentToolbar::updateTranslations()
 {
-    m_back->setText(tr("Back to draft"));
-    m_save->setText(tr("Save comparison as a new draft"));
+    m_back->setText(tr("Back"));
 }
 
-void ComparisonToolbar::designSystemChangeEvent(DesignSystemChangeEvent* _event)
+void TemporaryDocumentToolbar::designSystemChangeEvent(DesignSystemChangeEvent* _event)
 {
     FloatingToolBar::designSystemChangeEvent(_event);
     setBackgroundColor(ColorHelper::nearby(DesignSystem::color().background()));

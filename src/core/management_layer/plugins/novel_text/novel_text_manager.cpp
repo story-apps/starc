@@ -383,7 +383,7 @@ void NovelTextManager::Implementation::loadModelAndViewSettings(
 void NovelTextManager::Implementation::saveModelAndViewSettings(
     BusinessLayer::AbstractModel* _model, Ui::NovelTextView* _view)
 {
-    if (_view->isComparison()) {
+    if (_view->isTemporaryDocument()) {
         return;
     }
 

@@ -1,5 +1,6 @@
 #include "screenplay_treatment_structure_manager.h"
 
+#include "../temporary_text_navigator.h"
 #include "business_layer/screenplay_treatment_structure_model.h"
 #include "ui/screenplay_treatment_structure_view.h"
 
@@ -288,6 +289,12 @@ Ui::IDocumentView* ScreenplayTreatmentStructureManager::createView(
 {
     Q_UNUSED(_model);
     return nullptr;
+}
+
+Ui::IDocumentView* ScreenplayTreatmentStructureManager::createTemporaryNavigator(
+    BusinessLayer::AbstractModel* _model, Ui::IDocumentView* _editor)
+{
+    return createTextSnapshotNavigator<ScreenplayTreatmentStructureManager>(_model, _editor);
 }
 
 void ScreenplayTreatmentStructureManager::resetModels()

@@ -1,5 +1,6 @@
 #include "simple_text_structure_manager.h"
 
+#include "../temporary_text_navigator.h"
 #include "business_layer/simple_text_structure_model.h"
 #include "ui/simple_text_structure_view.h"
 
@@ -261,6 +262,12 @@ Ui::IDocumentView* SimpleTextStructureManager::createView(BusinessLayer::Abstrac
 {
     Q_UNUSED(_model);
     return nullptr;
+}
+
+Ui::IDocumentView* SimpleTextStructureManager::createTemporaryNavigator(
+    BusinessLayer::AbstractModel* _model, Ui::IDocumentView* _editor)
+{
+    return createTextSnapshotNavigator<SimpleTextStructureManager>(_model, _editor);
 }
 
 void SimpleTextStructureManager::resetModels()

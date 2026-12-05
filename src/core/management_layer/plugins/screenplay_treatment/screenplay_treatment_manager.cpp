@@ -260,7 +260,7 @@ void ScreenplayTreatmentManager::Implementation::loadModelAndViewSettings(
 void ScreenplayTreatmentManager::Implementation::saveModelAndViewSettings(
     BusinessLayer::AbstractModel* _model, Ui::ScreenplayTreatmentView* _view)
 {
-    if (_view->isComparison()) {
+    if (_view->isTemporaryDocument()) {
         return;
     }
 
