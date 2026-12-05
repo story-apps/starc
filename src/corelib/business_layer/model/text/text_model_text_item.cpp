@@ -13,6 +13,7 @@
 
 #include <QColor>
 #include <QLocale>
+#include <QScopedValueRollback>
 #include <QVariant>
 #include <QXmlStreamReader>
 
@@ -48,6 +49,9 @@ public:
      * @brief Запущена ли транзакция изменения блока
      */
     bool isChangeTransactionStarted = false;
+
+    // setChanged() сам уведомит родителя после пересчёта счётчиков абзаца.
+    bool isHandlingChange = false;
 
     /**
      * @brief Номер блока
@@ -1401,7 +1405,7 @@ void TextModelTextItem::updateCounters(bool _force)
 
 void TextModelTextItem::markChanged()
 {
-    if (isCorrection()) {
+    if (isCorrection() || d->isHandlingChange) {
         return;
     }
 
@@ -1415,6 +1419,7 @@ QString TextModelTextItem::textToSave() const
 
 void TextModelTextItem::handleChange()
 {
+    QScopedValueRollback<bool> handlingChange(d->isHandlingChange, true);
     updateCounters();
 }
 

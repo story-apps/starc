@@ -240,6 +240,7 @@ void TextModelFolderItem::readContent(QXmlStreamReader& _contentReader)
         //
         if (!children.isEmpty()) {
             appendItems(children);
+            return; // appendItems уже вызвал handleChange()
         }
     }
 

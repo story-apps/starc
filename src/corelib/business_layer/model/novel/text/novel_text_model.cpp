@@ -166,7 +166,9 @@ NovelTextModel::NovelTextModel(QObject* _parent)
     , d(new Implementation(this))
 {
     auto updateCounters = [this](const QModelIndex& _index = {}) {
-        if (const auto hash = contentHash(); d->lastContentHash != hash) {
+        if (d->isUpdateNumberingPlanned) {
+            d->lastContentHash.clear();
+        } else if (const auto hash = contentHash(); d->lastContentHash != hash) {
             d->updateNumbering();
             d->lastContentHash = hash;
         }
@@ -189,6 +191,9 @@ NovelTextModel::NovelTextModel(QObject* _parent)
     connect(this, &NovelTextModel::rowsChanged, this, [this] {
         if (d->isUpdateNumberingPlanned) {
             d->isUpdateNumberingPlanned = false;
+            if (d->lastContentHash.isEmpty()) {
+                d->lastContentHash = contentHash();
+            }
             d->updateNumbering();
         }
     });

@@ -2858,9 +2858,10 @@ void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, 
                 textItem->clearAlignment();
             }
             textItem->setText(block.text());
-            textItem->setFormats(block.textFormats());
-            textItem->setReviewMarks(block.textFormats());
-            textItem->setResourceMarks(block.textFormats());
+            const auto formats = block.textFormats();
+            textItem->setFormats(formats);
+            textItem->setReviewMarks(formats);
+            textItem->setResourceMarks(formats);
             textItem->finishChangeTransaction();
 
             //
@@ -3195,9 +3196,10 @@ void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, 
                 textItem->setText(block.charFormat().fontCapitalization() == QFont::AllUppercase
                                       ? TextHelper::smartToUpper(block.text())
                                       : block.text());
-                textItem->setFormats(block.textFormats());
-                textItem->setReviewMarks(block.textFormats());
-                textItem->setResourceMarks(block.textFormats());
+                const auto formats = block.textFormats();
+                textItem->setFormats(formats);
+                textItem->setReviewMarks(formats);
+                textItem->setResourceMarks(formats);
             }
 
             d->model->updateItem(item);

@@ -10,6 +10,7 @@
 #include <ui/widgets/text_edit/scalable_wrapper/scalable_wrapper.h>
 #include <utils/diff_match_patch/diff_match_patch_controller.h>
 
+#include <QCryptographicHash>
 #include <QGraphicsProxyWidget>
 #include <QLoggingCategory>
 #include <QTextBlock>
@@ -91,7 +92,7 @@ private slots:
         }
         QVERIFY(editor != nullptr);
         editor->setUsePageMode(true);
-        editor->setCorrectionOptions(false, correctBreaks);
+        editor->setCorrectionOptions(false, false, correctBreaks);
         wrapper->setZoomRange(zoom);
         view.show();
         QTest::qWait(50);
@@ -129,8 +130,9 @@ private slots:
         const auto after = remote.toXml();
         QSignalSpy resets(&model, &ScreenplayTextModel::modelReset);
         model.applyDocumentChanges({ model.makePatch(before, after) });
-        QVERIFY(!resets.isEmpty());
+        QCOMPARE(resets.count(), 1);
         QCOMPARE(model.toXml(), after);
+        QCOMPARE(model.contentHash(), QCryptographicHash::hash(after, QCryptographicHash::Md5));
         QCOMPARE(editor->textCursor().position(),
                  editor->document()->find("TARGET-END").selectionEnd());
         QCOMPARE(editor->cursorRect().top(), oldTop);
@@ -188,7 +190,7 @@ private slots:
         Ui::ScreenplayTextEdit editor;
         editor.resize(900, 600);
         editor.setUsePageMode(pageMode);
-        editor.setCorrectionOptions(false, pageMode);
+        editor.setCorrectionOptions(false, false, pageMode);
         editor.initWithModel(&model);
         editor.show();
         QTest::qWait(20);

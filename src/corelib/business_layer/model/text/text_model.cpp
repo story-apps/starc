@@ -49,6 +49,11 @@ public:
     void buildModel(Domain::DocumentObject* _document);
 
     /**
+     * @brief Заменить текст одним сбросом модели, чтобы редактор не создавал промежуточный абзац
+     */
+    void replaceContent(const QByteArray& _content);
+
+    /**
      * @brief Сформировать xml из данных модели
      */
     QByteArray toXml(Domain::DocumentObject* _document) const;
@@ -134,7 +139,15 @@ void TextModel::Implementation::buildModel(Domain::DocumentObject* _document)
     //
     if (!children.isEmpty()) {
         rootItem->appendItems(children);
+        contentHash.clear();
     }
+}
+
+void TextModel::Implementation::replaceContent(const QByteArray& _content)
+{
+    q->beginResetModelTransaction();
+    q->setDocumentContent(_content);
+    q->endResetModelTransaction();
 }
 
 QByteArray TextModel::Implementation::toXml(Domain::DocumentObject* _document) const
@@ -2110,9 +2123,7 @@ void TextModel::compareWith(const QByteArray& _modelContent, const QString& _rhs
     //
     // Устанавливаем дифф в качестве контента модели и перечитываем его
     //
-    clearDocument();
-    document()->setContent(resultScript.toUtf8());
-    initDocument();
+    d->replaceContent(resultScript.toUtf8());
 }
 
 void TextModel::initDocument()
@@ -2147,6 +2158,7 @@ void TextModel::clearDocument()
     beginResetModelTransaction();
     if (d->rootItem->hasChildren()) {
         d->rootItem->removeItems(0, d->rootItem->childCount() - 1);
+        d->contentHash.clear();
     }
     endResetModelTransaction();
 
@@ -2267,12 +2279,8 @@ ChangeCursor TextModel::applyPatch(const QByteArray& _patch)
         // Сперва загружаем содержимое из нового XML в модель через документ
         //
         const auto oldContent = document()->content();
-        qDebug(oldContent);
         const auto newContent = dmpController().applyPatch(toXml(), _patch);
-        qDebug(newContent);
-        clearDocument();
-        document()->setContent(newContent);
-        initDocument();
+        d->replaceContent(newContent);
         //
         // ... но затем возвращаем предыдущее состояние в документ, чтобы модель могла сформировать
         //     патч осуществлённого измененеия сравним собственное состояние с состоянием документа

@@ -173,7 +173,9 @@ SimpleTextModel::SimpleTextModel(QObject* _parent)
             [this](const QModelIndex& _index) { updateDisplayName(_index); });
 
     auto updateCounters = [this](const QModelIndex& _index = {}) {
-        if (const auto hash = contentHash(); d->lastContentHash != hash) {
+        if (d->isUpdateNumberingPlanned) {
+            d->lastContentHash.clear();
+        } else if (const auto hash = contentHash(); d->lastContentHash != hash) {
             d->updateNumbering();
             d->lastContentHash = hash;
         }
@@ -197,6 +199,9 @@ SimpleTextModel::SimpleTextModel(QObject* _parent)
     connect(this, &SimpleTextModel::rowsChanged, this, [this] {
         if (d->isUpdateNumberingPlanned) {
             d->isUpdateNumberingPlanned = false;
+            if (d->lastContentHash.isEmpty()) {
+                d->lastContentHash = contentHash();
+            }
             d->updateNumbering();
         }
     });

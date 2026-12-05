@@ -259,16 +259,16 @@ int AbstractModelItem::childCount() const
 
 bool AbstractModelItem::hasChild(AbstractModelItem* _child, bool _recursively) const
 {
-    if (!_recursively) {
-        return d->children.contains(_child);
+    if (_child == nullptr) {
+        return false;
     }
 
-    //
-    // Рекурсивный поиск
-    //
-
-    if (d->children.contains(_child)) {
+    if (rowOfChild(_child) != kInvalidIndex) {
         return true;
+    }
+
+    if (!_recursively) {
+        return false;
     }
 
     for (auto child : std::as_const(d->children)) {
