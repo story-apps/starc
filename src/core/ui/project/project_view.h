@@ -51,11 +51,6 @@ public:
     void addEditor(QWidget* _widget);
 
     /**
-     * @brief Активно ли представление в данный момент
-     */
-    void setActive(bool _active);
-
-    /**
      * @brief Задать драфты документа для отображения
      */
     void setDocumentDrafts(const BusinessLayer::StructureModelItem* _item);
@@ -89,11 +84,6 @@ signals:
     void showDraftContextMenuPressed(int _versionIndex);
 
 protected:
-    /**
-     * @brief Отслеживаем изменение размера, чтобы скорректировать размер оверлея
-     */
-    void resizeEvent(QResizeEvent* _event) override;
-
     /**
      * @brief Обновить переводы
      */

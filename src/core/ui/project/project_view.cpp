@@ -36,9 +36,6 @@ public:
     TabBar* documentDrafts = nullptr;
     QVariantAnimation documentDraftsHeightAnimation;
     StackWidget* documentEditor = nullptr;
-
-    Widget* overlay = nullptr;
-    QVariantAnimation overlayOpacityAnimation;
 };
 
 ProjectView::Implementation::Implementation(QWidget* _parent)
@@ -55,7 +52,6 @@ ProjectView::Implementation::Implementation(QWidget* _parent)
     , documentEditorPage(new Widget(_parent))
     , documentDrafts(new TabBar(documentEditorPage))
     , documentEditor(new StackWidget(documentEditorPage))
-    , overlay(new Widget(_parent))
 {
     defaultPage->setFocusPolicy(Qt::StrongFocus);
     defaultPageBodyLabel->setAlignment(Qt::AlignCenter);
@@ -66,12 +62,6 @@ ProjectView::Implementation::Implementation(QWidget* _parent)
     documentDrafts->hide();
     documentDrafts->setContextMenuPolicy(Qt::CustomContextMenu);
     documentEditor->setAnimationType(AnimationType::FadeThrough);
-    overlay->setAttribute(Qt::WA_TransparentForMouseEvents);
-    overlay->hide();
-    overlayOpacityAnimation.setDuration(180);
-    overlayOpacityAnimation.setEasingCurve(QEasingCurve::OutQuad);
-    overlayOpacityAnimation.setStartValue(0.0);
-    overlayOpacityAnimation.setEndValue(1.0);
 
     {
         QVBoxLayout* layout = new QVBoxLayout(defaultPage);
@@ -168,13 +158,6 @@ ProjectView::ProjectView(QWidget* _parent)
         d->documentDrafts->setMinimumHeight(0);
         d->documentDrafts->setMaximumHeight(QWIDGETSIZE_MAX);
     });
-    connect(&d->overlayOpacityAnimation, &QVariantAnimation::valueChanged, this,
-            [this](const QVariant& _value) { d->overlay->setOpacity(_value.toReal()); });
-    connect(&d->overlayOpacityAnimation, &QVariantAnimation::finished, this, [this] {
-        if (d->overlayOpacityAnimation.direction() == QVariantAnimation::Backward) {
-            d->overlay->hide();
-        }
-    });
 }
 
 ProjectView::~ProjectView() = default;
@@ -213,18 +196,6 @@ void ProjectView::showEditor(QWidget* _widget)
 void ProjectView::addEditor(QWidget* _widget)
 {
     d->documentEditor->addWidget(_widget);
-}
-
-void ProjectView::setActive(bool _active)
-{
-    d->overlayOpacityAnimation.stop();
-    d->overlayOpacityAnimation.setDirection(_active ? QVariantAnimation::Backward
-                                                    : QVariantAnimation::Forward);
-    d->overlayOpacityAnimation.start();
-    if (!_active) {
-        d->overlay->raise();
-        d->overlay->show();
-    }
 }
 
 void ProjectView::setDocumentDrafts(const BusinessLayer::StructureModelItem* _item)
@@ -293,13 +264,6 @@ void ProjectView::setCurrentDraft(int _index)
     d->documentDrafts->setCurrentTab(_index);
 }
 
-void ProjectView::resizeEvent(QResizeEvent* _event)
-{
-    StackWidget::resizeEvent(_event);
-
-    d->overlay->resize(size());
-}
-
 void ProjectView::updateTranslations()
 {
     d->defaultPageTitleLabel->setText(
@@ -366,9 +330,6 @@ void ProjectView::designSystemChangeEvent(DesignSystemChangeEvent* _event)
     d->documentDrafts->setBackgroundColor(ColorHelper::nearby(DesignSystem::color().background()));
     d->documentDrafts->setTextColor(DesignSystem::color().onBackground());
     d->documentEditor->setBackgroundColor(DesignSystem::color().surface());
-
-    d->overlay->setBackgroundColor(backgroundColor());
-    d->overlayOpacityAnimation.setEndValue(DesignSystem::focusBackgroundOpacity());
 }
 
 void ProjectView::setCurrentWidget(QWidget* _widget)

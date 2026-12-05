@@ -596,11 +596,6 @@ void ProjectManager::Implementation::updateOptionsText()
 void ProjectManager::Implementation::switchViews(bool _withActivation)
 {
     std::swap(view.active, view.inactive);
-    if (_withActivation) {
-        view.active->setActive(true);
-        view.inactive->setActive(false);
-    }
-
     std::swap(view.activeIndex, view.inactiveIndex);
     std::swap(view.activeModel, view.inactiveModel);
     std::swap(view.activeViewMimeType, view.inactiveViewMimeType);
