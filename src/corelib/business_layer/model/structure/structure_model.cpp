@@ -1282,6 +1282,23 @@ void StructureModel::addItemDraft(StructureModelItem* _item, const QString& _nam
     emit draftAdded(_item->uuid());
 }
 
+void StructureModel::startItemDraft(StructureModelItem* _item, const QString& _name,
+                                    const QColor& _color, bool _lockPrevious,
+                                    const QByteArray& _content)
+{
+    if (_item == nullptr) {
+        return;
+    }
+
+    const auto previous = _item->uuid();
+    _item->startDraft(_name, _color, _lockPrevious);
+    updateItem(_item);
+    emit documentAdded(_item->uuid(), _item->parent()->uuid(), _item->type(), _item->name(),
+                       _content);
+    emit currentDraftChanged(previous, _item->uuid());
+    emit draftAdded(_item->uuid());
+}
+
 void StructureModel::updateItemDraft(StructureModelItem* _item, int _draftIndex,
                                      const QString& _name, const QColor& _color, bool _readOnly)
 {
@@ -1304,8 +1321,14 @@ void StructureModel::removeItemDraft(StructureModelItem* _item, int _draftIndex)
     }
 
     const auto itemIndex = indexForItem(_item);
-    _item->removeDraft(_draftIndex);
+    const auto previous = _item->uuid();
+    if (!_item->removeDraft(_draftIndex)) {
+        return;
+    }
     emit dataChanged(itemIndex, itemIndex);
+    if (_draftIndex == -1) {
+        emit currentDraftChanged(previous, _item->uuid());
+    }
     emit draftRemoved(_item->uuid());
 }
 
