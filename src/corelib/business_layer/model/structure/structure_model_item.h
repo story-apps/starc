@@ -86,7 +86,8 @@ public:
     StructureModelItem* addDraft(StructureModelItem* _draft);
     StructureModelItem* addDraft(const QString& _name, const QColor& _color, bool _readOnly,
                                  bool _comparison);
-    void removeDraft(int _draftIndex);
+    void startDraft(const QString& _name, const QColor& _color, bool _lockPrevious);
+    bool removeDraft(int _draftIndex);
 
     /**
      * @brief Переопределяем интерфейс для получения данных модели по роли
