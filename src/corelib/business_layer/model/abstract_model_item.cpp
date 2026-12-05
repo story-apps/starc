@@ -7,19 +7,59 @@
 
 namespace BusinessLayer {
 
+namespace {
+constexpr int kInvalidIndex = -1;
+}
+
 class AbstractModelItem::Implementation
 {
 public:
     ~Implementation();
 
+    /**
+     * @brief Обновить индекты детей начиная с заданного
+     */
+    void updateChildRows(int _from);
+
+
+    /**
+     * @brief Родительский элемент
+     */
     AbstractModelItem* parent = nullptr;
+
+    /**
+     * @brief Индекс в родителе
+     * @note Используется для кратного ускорения получения индекса элемента, т.к. вместо перебора
+     *       всех элементов, будет использоваться сразу же его индекс
+     */
+    int rowInParent = kInvalidIndex;
+
+    /**
+     * @brief Список элементов детей
+     */
     QVector<AbstractModelItem*> children;
+
+    /**
+     * @brief Изменён ли элемент
+     */
     bool changed = false;
 };
 
 AbstractModelItem::Implementation::~Implementation()
 {
     qDeleteAll(children);
+}
+
+void AbstractModelItem::Implementation::updateChildRows(int _from)
+{
+    for (int row = _from; row < children.size(); ++row) {
+        //
+        // Элемент может уже принадлежать новому дереву в то время, как старое дерево обновляется
+        //
+        if (children[row]->d->parent && children[row]->d->parent->d.data() == this) {
+            children[row]->d->rowInParent = row;
+        }
+    }
 }
 
 
@@ -44,16 +84,7 @@ void AbstractModelItem::prependItem(AbstractModelItem* _item)
 
 void AbstractModelItem::prependItems(const QVector<AbstractModelItem*>& _items)
 {
-    for (auto item : reversed(_items)) {
-        if (item->parent() == this) {
-            continue;
-        }
-
-        item->d->parent = this;
-        d->children.prepend(item);
-    }
-
-    setChanged(true);
+    insertItems(0, _items);
 }
 
 void AbstractModelItem::appendItem(AbstractModelItem* _item)
@@ -63,16 +94,7 @@ void AbstractModelItem::appendItem(AbstractModelItem* _item)
 
 void AbstractModelItem::appendItems(const QVector<AbstractModelItem*>& _items)
 {
-    for (auto item : _items) {
-        if (item->parent() == this) {
-            continue;
-        }
-
-        item->d->parent = this;
-        d->children.append(item);
-    }
-
-    setChanged(true);
+    insertItems(d->children.size(), _items);
 }
 
 void AbstractModelItem::insertItem(int _index, AbstractModelItem* _item)
@@ -82,16 +104,42 @@ void AbstractModelItem::insertItem(int _index, AbstractModelItem* _item)
 
 void AbstractModelItem::insertItems(int _index, const QVector<AbstractModelItem*>& _items)
 {
-    for (auto item : reversed(_items)) {
+    QVector<AbstractModelItem*> inserted;
+    inserted.reserve(_items.size());
+
+    //
+    // Формируем список элементов для вставки
+    //
+    for (auto item : _items) {
         if (item->parent() == this) {
             continue;
         }
 
         item->d->parent = this;
-        d->children.insert(_index, item);
+        inserted.append(item);
     }
+    //
+    // Если есть что вставить
+    //
+    if (!inserted.isEmpty()) {
+        //
+        // ... сдвигаем все последующие элементы разом, формируя окно для вставки новых элементов
+        //
+        d->children.insert(_index, inserted.size(), nullptr);
+        //
+        // ... вкладываем новые дочерние элементы по местам
+        //
+        int insertionIndex = _index;
+        for (auto item : inserted) {
+            d->children[insertionIndex++] = item;
+        }
+        //
+        // ... обновим индексы новых детей
+        //
+        d->updateChildRows(_index);
 
-    setChanged(true);
+        setChanged(true);
+    }
 }
 
 void AbstractModelItem::removeItem(AbstractModelItem* _item)
@@ -114,6 +162,7 @@ void AbstractModelItem::removeItems(int _fromIndex, int _toIndex)
         item = nullptr;
     }
 
+    d->updateChildRows(_fromIndex);
     setChanged(true);
 }
 
@@ -134,6 +183,7 @@ void AbstractModelItem::takeItems(int _fromIndex, int _toIndex)
         d->children.removeAt(index);
     }
 
+    d->updateChildRows(_fromIndex);
     setChanged(true);
 }
 
@@ -150,6 +200,7 @@ AbstractModelItem* AbstractModelItem::parent() const
 void AbstractModelItem::setParent(AbstractModelItem* _parent)
 {
     d->parent = _parent;
+    d->rowInParent = kInvalidIndex;
 }
 
 bool AbstractModelItem::isChildOf(AbstractModelItem* _parent) const
@@ -200,13 +251,35 @@ bool AbstractModelItem::hasChild(AbstractModelItem* _child, bool _recursively) c
 
 int AbstractModelItem::rowOfChild(AbstractModelItem* _child) const
 {
-    return d->children.indexOf(_child);
+    if (_child == nullptr) {
+        return kInvalidIndex;
+    }
+
+    const auto row = _child->d->rowInParent;
+    if (row >= 0 && row < d->children.size() && d->children.at(row) == _child) {
+        return row;
+    }
+
+    //
+    // setParent() может сбросить индекс элемент при временной смене родительского элемента без
+    // изменения списка дочерних элементов, в таких случаях ищем индекс напрямую в списке
+    //
+    const auto actualRow = d->children.indexOf(_child);
+    if (_child->d->parent == this) {
+        _child->d->rowInParent = actualRow;
+    }
+    return actualRow;
 }
 
 void AbstractModelItem::sortChildren(
     const std::function<bool(AbstractModelItem*, AbstractModelItem*)>& _sorter)
 {
     std::sort(d->children.begin(), d->children.end(), _sorter);
+
+    //
+    // Пересчитываем индексы элементов после сортировки
+    //
+    d->updateChildRows(0);
 }
 
 AbstractModelItem* AbstractModelItem::childAt(int _index) const
