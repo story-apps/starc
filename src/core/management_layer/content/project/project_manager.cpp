@@ -320,6 +320,9 @@ public:
      */
     void emptyRecycleBin();
 
+    void saveComparisonAsDraft(Ui::ProjectView* _pane, BusinessLayer::TextModel* _comparison,
+                               const QUuid& _hostUuid, const QString& _defaultName);
+
     bool openTemporaryDocument(std::unique_ptr<BusinessLayer::TextModel> _model,
                                Domain::DocumentObjectType _editorType, const QString& _title,
                                const QVector<QAction*>& _actions = {});
@@ -1254,16 +1257,25 @@ void ProjectManager::Implementation::createNewDraft(const QModelIndex& _itemInde
             dialog->hideDialog();
 
             //
-            // Если новый драфт создаётся на базе одного из существущих
+            // Определим документ, которому назначается новый рабочий драфт
             //
+            auto currentDraftModel = modelsFacade.modelFor(item->uuid());
+            if (!currentDraftModel) {
+                return;
+            }
             QByteArray itemContent;
             const auto isDraftFromFile = !dialog->importFilePath().isEmpty();
             if (!isDraftFromFile) {
                 //
                 // ... возьмём его содержимое из модели
                 //
-                const auto model = modelsFacade.modelFor(
-                    _draftIndex == 0 ? item->uuid() : item->drafts().at(_draftIndex - 1)->uuid());
+                const auto model = _draftIndex == 0
+                    ? currentDraftModel
+                    : modelsFacade.modelFor(item->drafts().at(_draftIndex - 1)->uuid());
+                if (!model) {
+                    return;
+                }
+                model->saveChanges();
                 itemContent = model->document()->content();
             }
             //
@@ -1286,35 +1298,8 @@ void ProjectManager::Implementation::createNewDraft(const QModelIndex& _itemInde
                                                        draft->color(), _lockEditing);
             }
 
-            //
-            // Переносим текущий драфт в дополнительный
-            //
-            auto currentDraftModel = modelsFacade.modelFor(item->uuid());
-            const auto currentDraftContent = currentDraftModel->document()->content();
-            const auto comparison = false;
-            projectStructureModel->addItemDraft(item, item->draftName(), item->draftColor(),
-                                                (_draftIndex == 0 ? _lockEditing : false),
-                                                currentDraftContent, comparison);
-            //
-            // ... а в текущий устанавливаем целевое название, цвет
-            //
-            item->setDraftName(_name);
-            item->setDraftColor(_color);
-            projectStructureModel->updateItem(item);
-            //
-            // ... и содержимое
-            //
-            currentDraftModel->setDocumentContent(itemContent);
-            //
-            // ... переназначим содержимое, т.к. если новый драфт, создаётся на базе импортируемого
-            //     документа, то оно может несколько отличаться от эталонного
-            //
-            currentDraftModel->reassignContent();
-            //
-            // ... но при этом установим в документ старое содержимое, чтобы модель создала патч
-            //
-            currentDraftModel->document()->setContent(currentDraftContent);
-            currentDraftModel->saveChanges();
+            modelsFacade.createCurrentDraft(item, currentDraftModel, _name, _color, itemContent,
+                                            _draftIndex == 0 && _lockEditing);
 
             view.active->setDocumentDrafts(item);
 
@@ -2145,27 +2130,54 @@ void ProjectManager::Implementation::compareTextDocumentsItems(
     save->setEnabled(documentEditingMode(rhsHost) == DocumentEditingMode::Edit);
     connect(save, &QAction::triggered, comparisonModel,
             [this, projectView, comparisonModel, comparisonName, hostUuid = rhsHost->uuid()] {
-                // За время просмотра документ могли удалить или изменить права доступа к нему.
-                const auto host = projectStructureModel->itemForUuid(hostUuid);
-                if (host == nullptr || documentEditingMode(host) != DocumentEditingMode::Edit) {
+                saveComparisonAsDraft(projectView, comparisonModel, hostUuid, comparisonName);
+            });
+    openTemporaryDocument(std::move(comparison), _rhsItem->type(), comparisonName, { save });
+}
+
+void ProjectManager::Implementation::saveComparisonAsDraft(Ui::ProjectView* _pane,
+                                                           BusinessLayer::TextModel* _comparison,
+                                                           const QUuid& _hostUuid,
+                                                           const QString& _defaultName)
+{
+    auto dialog = new Ui::CreateDraftDialog(topLevelWidget);
+    dialog->setSnapshotName(_defaultName);
+    connect(dialog, &Ui::CreateDraftDialog::savePressed, _comparison,
+            [this, dialog, _pane, _comparison, _hostUuid,
+             preview = _pane->temporaryEditor()](const QString& name) {
+                dialog->hideDialog();
+                const auto host = projectStructureModel->itemForUuid(_hostUuid);
+                if (!host || documentEditingMode(host) != DocumentEditingMode::Edit
+                    || _pane->temporaryEditor() != preview) {
+                    return;
+                }
+                auto current = modelsFacade.modelFor(host->uuid());
+                if (!current) {
                     return;
                 }
 
-                comparisonModel->setDocumentName(comparisonName);
-                comparisonModel->saveChanges();
-                const auto content = comparisonModel->document()->content();
-                if (view.active != projectView) {
+                const auto content = _comparison->toXml();
+                if (view.active != _pane) {
                     switchViews();
                 }
-                projectView->closeTemporaryEditor();
+                _pane->closeTemporaryEditor();
                 setCurrentItem(host);
-
-                // Сохраняем обычный редактируемый драфт последним, не меняя исходные драфты.
-                projectStructureModel->appendItemDraft(host, comparisonName, {}, content);
-                projectView->setDocumentDrafts(host);
-                projectView->setCurrentDraft(host->drafts().size());
+                modelsFacade.createCurrentDraft(host, current, name, {}, content, false);
+                _pane->setDocumentDrafts(host);
+                _pane->setCurrentDraft(0);
+                if (view.inactiveIndex.isValid()
+                    && aliasedItemForIndex(view.inactiveIndex) == host) {
+                    const auto previousIndex = view.inactive->currentDraft();
+                    QSignalBlocker blocker(view.inactive);
+                    view.inactive->setDocumentDrafts(host);
+                    if (previousIndex > 0) {
+                        view.inactive->setCurrentDraft(previousIndex + 1);
+                    }
+                }
             });
-    openTemporaryDocument(std::move(comparison), _rhsItem->type(), comparisonName, { save });
+    connect(dialog, &Ui::CreateDraftDialog::disappeared, dialog, &QObject::deleteLater);
+    connect(_comparison, &QObject::destroyed, dialog, &QObject::deleteLater);
+    dialog->showDialog();
 }
 
 bool ProjectManager::Implementation::openTemporaryDocument(

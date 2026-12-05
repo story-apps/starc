@@ -15,9 +15,11 @@
 #include <ui/modules/bookmarks/bookmarks_view.h>
 #include <ui/modules/comments/comments_model.h>
 #include <ui/modules/comments/comments_view.h>
+#include <ui/project/create_draft_dialog.h>
 #include <ui/project/project_view.h>
 #include <ui/widgets/floating_tool_bar/temporary_document_toolbar.h>
 #include <ui/widgets/text_edit/scalable_wrapper/scalable_wrapper.h>
+#include <ui/widgets/text_field/text_field.h>
 #include <ui/widgets/tree/tree.h>
 
 #include <QAbstractProxyModel>
@@ -68,6 +70,7 @@ private slots:
     void initTestCase()
     {
         QLoggingCategory::setFilterRules("*.debug=false");
+        qRegisterMetaType<Domain::DocumentObjectType>("Domain::DocumentObjectType");
         qRegisterMetaType<BusinessLayer::AbstractModel*>("BusinessLayer::AbstractModel*");
     }
 
@@ -119,7 +122,54 @@ private slots:
         QCOMPARE(rows.count(), 0);
     }
 
-    void savedComparisonIsAnEditableLastDraft()
+    void comparisonDraftNameDialog_data()
+    {
+        QTest::addColumn<QString>("input");
+        QTest::addColumn<bool>("cancel");
+        QTest::newRow("default name") << QString() << false;
+        QTest::newRow("custom name") << QString("  Revised scene  ") << false;
+        QTest::newRow("cancel") << QString("Discarded name") << true;
+    }
+
+    void comparisonDraftNameDialog()
+    {
+        QFETCH(QString, input);
+        QFETCH(bool, cancel);
+        QWidget parent;
+        Ui::CreateDraftDialog dialog(&parent);
+        const QString defaultName = "Draft A vs Draft B";
+        dialog.setSnapshotName(defaultName);
+        TextField* name = nullptr;
+        for (auto field : dialog.findChildren<TextField*>()) {
+            if (field->text() == defaultName) {
+                name = field;
+            }
+        }
+        QVERIFY(name);
+        parent.show();
+        dialog.showDialog();
+        QTRY_VERIFY(name->hasFocus());
+        QCOMPARE(name->textCursor().selectedText(), defaultName);
+        QSignalSpy saved(&dialog, &Ui::CreateDraftDialog::savePressed);
+        if (!input.isNull()) {
+            name->setText("   ");
+            QTest::keyClick(name, Qt::Key_Return);
+            QCOMPARE(saved.count(), 0);
+            name->setText(input);
+        }
+        if (cancel) {
+            QTest::keyClick(name, Qt::Key_Escape);
+            QTRY_VERIFY(!dialog.isVisible());
+            QCOMPARE(saved.count(), 0);
+        } else {
+            QTest::keyClick(name, Qt::Key_Return);
+            QCOMPARE(saved.count(), 1);
+            QCOMPARE(saved.takeFirst().first().toString(),
+                     input.isNull() ? defaultName : input.trimmed());
+        }
+    }
+
+    void savedComparisonBecomesTheEditableWorkingDraft()
     {
         auto sourceData = makeDocument();
         SimpleTextModel source;
@@ -133,6 +183,7 @@ private slots:
         const auto hostIndex = structure.addDocument(Domain::DocumentObjectType::SimpleText,
                                                      "Document", {}, original);
         auto host = structure.itemForIndex(hostIndex);
+        sourceData->setUuid(host->uuid());
         structure.addItemDraft(host, "Older draft", {}, false, original, false);
         structure.addItemDraft(host, "Locked draft", {}, true, original, false);
         structure.addItemDraft(host, "Legacy comparison", {}, true, original, true);
@@ -145,48 +196,35 @@ private slots:
             facade.createTemporaryTextModel(&source, source.toXml()));
         comparison->compareWith(QByteArray(original).replace("Original draft", "Changed draft"),
                                 "Draft A", "Draft B");
-        comparison->saveChanges();
-        const auto content = comparison->document()->content();
-        QByteArray savedContent;
-        QUuid savedUuid;
-        int documentsAdded = 0;
-        connect(&structure, &StructureModel::documentAdded, this,
-                [&](const QUuid& uuid, const QUuid&, Domain::DocumentObjectType, const QString&,
-                    const QByteArray& data) {
-                    savedUuid = uuid;
-                    savedContent = data;
-                    ++documentsAdded;
-                });
-        structure.appendItemDraft(host, "Draft A vs Draft B", {}, content);
-        QCOMPARE(documentsAdded, 1);
-        QCOMPARE(savedContent, content);
+        const auto content = comparison->toXml();
+        auto pending = source.createTextItem();
+        pending->setParagraphType(TextParagraphType::Text);
+        pending->setText("Unsaved work");
+        source.appendItem(pending);
+        const auto previousContent = source.toXml();
+        QCOMPARE(sourceData->content(), original);
+        QSignalSpy documentsAdded(&structure, &StructureModel::documentAdded);
+        const QString name = "Reviewed version";
+        facade.createCurrentDraft(host, &source, name, {}, content, false);
+        QCOMPARE(documentsAdded.count(), 1);
+        const auto archived = documentsAdded.takeFirst();
+        QCOMPARE(archived.last().toByteArray(), previousContent);
+        QCOMPARE(host->draftName(), name);
         QCOMPARE(host->drafts().size(), previousDrafts.size() + 1);
-        for (int index = 0; index < previousDrafts.size(); ++index) {
-            QCOMPARE(host->drafts().at(index), previousDrafts.at(index));
-        }
-        const auto saved = host->drafts().constLast();
-        QCOMPARE(saved->uuid(), savedUuid);
-        QVERIFY(savedUuid != comparison->document()->uuid());
-        QVERIFY(!saved->isReadOnly());
-        QVERIFY(!saved->isComparison());
-        QCOMPARE(saved->name(), QString("Draft A vs Draft B"));
-        QCOMPARE(host->draftName(), mainDraftName);
-
-        // The ordering and ordinary-draft flags must survive reopening the
-        // project.
+        QCOMPARE(host->drafts().first()->name(), mainDraftName);
+        QCOMPARE(host->drafts().first()->uuid(), archived.first().toUuid());
+        QCOMPARE(host->drafts().mid(1), previousDrafts);
+        QCOMPARE(sourceData->content(), content);
         structure.saveChanges();
         StructureModel reopened;
         reopened.setDocument(structureData.get());
-        const auto restored = reopened.itemForUuid(hostUuid)->drafts().constLast();
-        QCOMPARE(restored->uuid(), savedUuid);
+        const auto restored = reopened.itemForUuid(hostUuid);
+        QCOMPARE(restored->draftName(), name);
+        QCOMPARE(restored->drafts().first()->uuid(), archived.first().toUuid());
         QVERIFY(!restored->isReadOnly());
         QVERIFY(!restored->isComparison());
-
-        auto savedData = makeDocument();
-        savedData->setUuid(savedUuid);
-        savedData->setContent(savedContent);
         SimpleTextModel savedModel;
-        savedModel.setDocument(savedData.get());
+        savedModel.setDocument(sourceData.get());
         CommentsModel savedComments;
         savedComments.setTextModel(&savedModel);
         QVERIFY(savedComments.rowCount() > 0);
@@ -194,14 +232,11 @@ private slots:
         savedView.setModel(&savedModel);
         savedView.setEditingMode(ManagementLayer::DocumentEditingMode::Edit);
         auto editor = textEdit(&savedView);
-        QVERIFY(editor != nullptr);
+        QVERIFY(editor);
         QVERIFY(!editor->isReadOnly());
         const auto before = editor->toPlainText();
         QTest::keyClicks(editor, "Editable ");
         QVERIFY(editor->toPlainText() != before);
-        savedModel.saveChanges();
-        QVERIFY(savedData->content() != savedContent);
-        QCOMPARE(sourceData->content(), original);
     }
 
     void comparisonIsReadOnlyAndBackRestoresDraft()
