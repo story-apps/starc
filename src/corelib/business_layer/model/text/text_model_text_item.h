@@ -240,6 +240,9 @@ public:
     virtual void updateCounters(bool _force = false);
 
 protected:
+    /** @brief Обновить количество слов и символов и вернуть, изменились ли значения. */
+    bool updateTextCounts(bool _force);
+
     /**
      * @brief Пометить блок изменённым
      */

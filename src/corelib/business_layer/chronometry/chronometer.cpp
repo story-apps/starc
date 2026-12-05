@@ -140,29 +140,6 @@ public:
 };
 
 /**
- * @brief Расчёт хронометража по количеству слов
- */
-class WordsChronometer : public AbstractChronometer
-{
-public:
-    explicit WordsChronometer(const ChronometerOptions& _options)
-        : AbstractChronometer(_options)
-    {
-    }
-    std::chrono::milliseconds duration(TextParagraphType _type, const QString& _text,
-                                       const TextTemplate& _textTemplate) const override
-    {
-        Q_UNUSED(_type)
-        Q_UNUSED(_textTemplate)
-
-        const int milliseconds = m_options.words.seconds * 1000;
-        const auto characterDuration = static_cast<qreal>(milliseconds) / m_options.words.words;
-        return std::chrono::milliseconds{ qCeil(TextHelper::wordsCount(_text)
-                                                * characterDuration) };
-    }
-};
-
-/**
  * @brief Расчёт хронометража а-ля Софокл
  */
 class SophoclesChronometer : public AbstractChronometer
@@ -266,8 +243,17 @@ std::chrono::milliseconds AudioplayChronometer::duration(TextParagraphType _type
                                                          const QString& _templateId,
                                                          const ChronometerOptions& _options)
 {
-    const auto& audioplayTemplate = TemplatesFacade::audioplayTemplate(_templateId);
-    return WordsChronometer(_options).duration(_type, _text, audioplayTemplate);
+    Q_UNUSED(_type)
+    Q_UNUSED(_templateId)
+    return durationForWords(TextHelper::wordsCount(_text), _options);
+}
+
+std::chrono::milliseconds AudioplayChronometer::durationForWords(int _wordCount,
+                                                                 const ChronometerOptions& _options)
+{
+    const int milliseconds = _options.words.seconds * 1000;
+    const auto wordDuration = static_cast<qreal>(milliseconds) / _options.words.words;
+    return std::chrono::milliseconds{ qCeil(_wordCount * wordDuration) };
 }
 
 } // namespace BusinessLayer
