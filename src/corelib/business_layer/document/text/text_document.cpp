@@ -36,6 +36,28 @@ namespace BusinessLayer {
 
 namespace {
 
+// Model ranges use QString offsets, measured in UTF-16 code units.
+void applyInlineFormats(TextCursor _cursor, const TextModelTextItem* _item)
+{
+    const auto block = _cursor.block();
+    const int blockLength = block.length() - 1;
+    auto apply = [&](const auto& ranges) {
+        for (const auto& range : ranges) {
+            if (range.from < 0 || range.from >= blockLength || range.length <= 0) {
+                continue;
+            }
+            const int start = block.position() + range.from;
+            const int length = std::min(range.length, blockLength - range.from);
+            _cursor.setPosition(start);
+            _cursor.setPosition(start + length, QTextCursor::KeepAnchor);
+            _cursor.mergeCharFormat(range.charFormat());
+        }
+    };
+    apply(_item->formats());
+    apply(_item->reviewMarks());
+    apply(_item->resourceMarks());
+}
+
 /**
  * @brief Направление удаления блока
  */
@@ -467,35 +489,7 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
         //
         // Вставим форматирование
         //
-        auto formatCursor = _cursor;
-        for (const auto& format : textItem->formats()) {
-            formatCursor.setPosition(formatCursor.block().position() + format.from);
-            formatCursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                      format.length);
-            formatCursor.mergeCharFormat(format.charFormat());
-        }
-
-        //
-        // Вставим редакторские заметки
-        //
-        auto reviewCursor = _cursor;
-        for (const auto& reviewMark : textItem->reviewMarks()) {
-            reviewCursor.setPosition(reviewCursor.block().position() + reviewMark.from);
-            reviewCursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                      reviewMark.length);
-            reviewCursor.mergeCharFormat(reviewMark.charFormat());
-        }
-
-        //
-        // Вставим ресурсные заметки
-        //
-        auto resourceCursor = _cursor;
-        for (const auto& resourceMark : textItem->resourceMarks()) {
-            resourceCursor.setPosition(reviewCursor.block().position() + resourceMark.from);
-            resourceCursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                        resourceMark.length);
-            resourceCursor.mergeCharFormat(resourceMark.charFormat());
-        }
+        applyInlineFormats(_cursor, textItem);
 
         //
         // Настроим видимость блока
@@ -781,30 +775,7 @@ void TextDocument::setModel(BusinessLayer::TextModel* _model, bool _canChangeMod
                     //
                     // Применяем форматирование из форматов и редакторских заметок элемента
                     //
-                    for (const auto& format : textItem->formats()) {
-                        cursor.movePosition(QTextCursor::StartOfBlock);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::MoveAnchor,
-                                            format.from);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                            format.length);
-                        cursor.mergeCharFormat(format.charFormat());
-                    }
-                    for (const auto& reviewMark : textItem->reviewMarks()) {
-                        cursor.movePosition(QTextCursor::StartOfBlock);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::MoveAnchor,
-                                            reviewMark.from);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                            reviewMark.length);
-                        cursor.mergeCharFormat(reviewMark.charFormat());
-                    }
-                    for (const auto& resourceMark : textItem->resourceMarks()) {
-                        cursor.movePosition(QTextCursor::StartOfBlock);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::MoveAnchor,
-                                            resourceMark.from);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                            resourceMark.length);
-                        cursor.mergeCharFormat(resourceMark.charFormat());
-                    }
+                    applyInlineFormats(cursor, textItem);
                 }
                 //
                 // ... разрыв
