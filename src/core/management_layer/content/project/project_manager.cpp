@@ -288,6 +288,7 @@ public:
     /**
      * @brief Удалить драфт
      */
+    void refreshDraftViews(BusinessLayer::StructureModelItem* _item, int _removedTab = -1);
     void removeDraft(const QModelIndex& _itemIndex, int _draftIndex);
 
     /**
@@ -1219,21 +1220,24 @@ void ProjectManager::Implementation::createNewDraft(const QModelIndex& _itemInde
     const auto item = aliasedItemForIndex(_itemIndex);
 
     auto dialog = new Ui::CreateDraftDialog(topLevelWidget);
-    dialog->setDrafts(
-        [item] {
-            QStringList drafts = { item->draftName() };
-            for (const auto draft : item->drafts()) {
-                drafts.append(draft->name());
-            }
-            return drafts;
-        }(),
-        view.active->currentDraft(), item->type());
+    QStringList names = { item->draftName() };
+    QVector<QUuid> sourceIds = { item->uuid() };
+    for (const auto draft : item->drafts()) {
+        names.append(draft->name());
+        sourceIds.append(draft->uuid());
+    }
+    dialog->setDrafts(names, view.active->currentDraft(), item->type());
     dialog->setImportFolder(settingsValue(DataStorageLayer::kProjectImportFolderKey).toString());
     connect(
         dialog, &Ui::CreateDraftDialog::savePressed, view.active,
-        [this, item, dialog](const QString& _name, const QColor& _color, int _draftIndex,
-                             bool _lockEditing) {
+        [this, index = QPersistentModelIndex(_itemIndex), sourceIds, dialog](
+            const QString& _name, const QColor& _color, int _draftIndex, bool _lockEditing) {
             dialog->hideDialog();
+            if (!index.isValid()) {
+                return;
+            }
+            const auto item = aliasedItemForIndex(index);
+            bool lockPrevious = false;
 
             //
             // Если новый драфт создаётся на базе одного из существущих
@@ -1244,9 +1248,23 @@ void ProjectManager::Implementation::createNewDraft(const QModelIndex& _itemInde
                 //
                 // ... возьмём его содержимое из модели
                 //
-                const auto model = modelsFacade.modelFor(
-                    _draftIndex == 0 ? item->uuid() : item->drafts().at(_draftIndex - 1)->uuid());
+                const auto source = projectStructureModel->itemForUuid(sourceIds.value(_draftIndex));
+                const int archivedIndex = item->drafts().indexOf(source);
+                if (source == nullptr || (source != item && archivedIndex < 0)) {
+                    return;
+                }
+                const auto model = modelsFacade.modelFor(source->uuid());
+                if (model == nullptr) {
+                    return;
+                }
+                model->saveChanges();
                 itemContent = model->document()->content();
+                if (source == item) {
+                    lockPrevious = _lockEditing;
+                } else {
+                    projectStructureModel->updateItemDraft(item, archivedIndex, source->name(),
+                                                           source->color(), _lockEditing);
+                }
             }
             //
             // ... в противном случае импортируем из заданного файла
@@ -1259,59 +1277,42 @@ void ProjectManager::Implementation::createNewDraft(const QModelIndex& _itemInde
                 documentImportingContainer = {};
             }
 
-            //
-            // При необходимости настраиваем возможность редактирования базового драфт
-            //
-            if (_draftIndex > 0 && !isDraftFromFile) {
-                const auto draft = item->drafts().at(_draftIndex - 1);
-                projectStructureModel->updateItemDraft(item, _draftIndex - 1, draft->name(),
-                                                       draft->color(), _lockEditing);
-            }
-
-            //
-            // Переносим текущий драфт в дополнительный
-            //
-            auto currentDraftModel = modelsFacade.modelFor(item->uuid());
-            const auto currentDraftContent = currentDraftModel->document()->content();
-            const auto comparison = false;
-            projectStructureModel->addItemDraft(item, item->draftName(), item->draftColor(),
-                                                (_draftIndex == 0 ? _lockEditing : false),
-                                                currentDraftContent, comparison);
-            //
-            // ... а в текущий устанавливаем целевое название, цвет
-            //
-            item->setDraftName(_name);
-            item->setDraftColor(_color);
-            projectStructureModel->updateItem(item);
-            //
-            // ... и содержимое
-            //
-            currentDraftModel->setDocumentContent(itemContent);
-            //
-            // ... переназначим содержимое, т.к. если новый драфт, создаётся на базе импортируемого
-            //     документа, то оно может несколько отличаться от эталонного
-            //
-            currentDraftModel->reassignContent();
-            //
-            // ... но при этом установим в документ старое содержимое, чтобы модель создала патч
-            //
-            currentDraftModel->document()->setContent(currentDraftContent);
-            currentDraftModel->saveChanges();
-
-            view.active->setDocumentDrafts(item);
-
-            //
-            // Если в данный момент открыт не текущий драфт, то нужно сместить индекс выделенной
-            // вкладки драфта на 1, т.к. новые драфты добавляются после текущего
-            //
-            if (const int currentDraftIndex = view.active->currentDraft(); currentDraftIndex > 0) {
-                view.active->setCurrentDraft(currentDraftIndex + 1);
-            }
+            projectStructureModel->startItemDraft(item, _name, _color, lockPrevious, itemContent);
+            refreshDraftViews(item);
         });
     connect(dialog, &Ui::CreateDraftDialog::disappeared, dialog,
             &Ui::CreateDraftDialog::deleteLater);
 
     dialog->showDialog();
+}
+
+void ProjectManager::Implementation::refreshDraftViews(BusinessLayer::StructureModelItem* _item,
+                                                      int _removedTab)
+{
+    auto refresh = [&] {
+        int tab = view.active->currentDraft();
+        if (_removedTab < 0 && tab > 0) {
+            ++tab;
+        } else if (_removedTab >= 0 && tab >= _removedTab) {
+            tab = std::max(0, tab - 1);
+        }
+        tab = qBound(0, tab, static_cast<int>(_item->drafts().size()));
+        {
+            QSignalBlocker blocker(view.active);
+            view.active->setDocumentDrafts(_item);
+            view.active->setCurrentDraft(tab);
+        }
+        q->showViewForDraft(tab == 0 ? _item : _item->drafts().at(tab - 1));
+    };
+
+    if (view.inactiveIndex.isValid() && aliasedItemForIndex(view.inactiveIndex) == _item) {
+        switchViews(false);
+        refresh();
+        switchViews(false);
+    }
+    if (view.activeIndex.isValid() && aliasedItemForIndex(view.activeIndex) == _item) {
+        refresh();
+    }
 }
 
 void ProjectManager::Implementation::editDraft(const QModelIndex& _itemIndex, int _draftIndex)
@@ -1366,10 +1367,12 @@ void ProjectManager::Implementation::removeDraft(const QModelIndex& _itemIndex, 
 {
     auto dialog = new Dialog(view.active->topLevelWidget());
     const auto item = aliasedItemForIndex(_itemIndex);
+    auto targetUuid = item->uuid();
     auto isComparison = false;
     auto draftName = item->draftName();
     if (_draftIndex != -1) {
         const auto draft = item->drafts().at(_draftIndex);
+        targetUuid = draft->uuid();
         isComparison = draft->isComparison();
         draftName = draft->name();
     }
@@ -1384,7 +1387,7 @@ void ProjectManager::Implementation::removeDraft(const QModelIndex& _itemIndex, 
                          { removeButtonId, removeButtonText, Dialog::AcceptCriticalButton } });
     connect(
         dialog, &Dialog::finished, view.active,
-        [this, item, _draftIndex, cancelButtonId, dialog](const Dialog::ButtonInfo& _buttonInfo) {
+        [this, index = QPersistentModelIndex(_itemIndex), targetUuid, cancelButtonId, dialog](const Dialog::ButtonInfo& _buttonInfo) {
             dialog->hideDialog();
 
             //
@@ -1394,92 +1397,35 @@ void ProjectManager::Implementation::removeDraft(const QModelIndex& _itemIndex, 
                 return;
             }
 
-            //
-            // Если таки хочет, то сперва выберем другой документ для редактирования,
-            // если текущий не основной драфт и выбран тот драфт, который будет удалён
-            //
-            if (_draftIndex != -1 && (view.active->currentDraft() - 1) == _draftIndex) {
-                //
-                // ... если будет удалён последний драфт, то покажем текущий
-                //
-                if (_draftIndex == 0) {
-                    q->showViewForDraft(item);
+            if (!index.isValid()) {
+                return;
+            }
+            const auto item = aliasedItemForIndex(index);
+            int removedTab = 0;
+            if (item->uuid() == targetUuid) {
+                if (item->drafts().isEmpty() || item->drafts().first()->isComparison()) {
+                    return;
                 }
-                //
-                // ... если не последний, то покажем предыдущий от удаляемого
-                //
-                else {
-                    q->showViewForDraft(item->drafts().at(_draftIndex - 1));
+            } else {
+                const auto& drafts = item->drafts();
+                const auto target = std::find_if(drafts.begin(), drafts.end(), [&](const auto draft) {
+                    return draft->uuid() == targetUuid;
+                });
+                if (target == drafts.end()) {
+                    return;
                 }
-                //
-                // ... уменьшим на один индекс вкладки выбранного драфта
-                //
-                view.active->setCurrentDraft(_draftIndex);
+                removedTab = 1 + (target - drafts.begin());
             }
-            //
-            // ... а потом собственно удалим заданный драфт
-            //
-            QUuid documentToRemoveUuid;
-            //
-            // ... если пользоватеь хочет удалить драфт, который является текущим
-            //     по факту удалим самый последний драфт, а в текущий поместим его содержимое
-            //
-            if (_draftIndex == -1) {
-                const auto draftToRemoveIndex = 0;
-                const auto draftToRemove = item->drafts().at(draftToRemoveIndex);
-                documentToRemoveUuid = draftToRemove->uuid();
-                //
-                // ... а в текущий поместим название, цвет
-                //
-                item->setDraftName(draftToRemove->name());
-                item->setDraftColor(draftToRemove->color());
-                projectStructureModel->updateItem(item);
-                //
-                // ... и содержимое удаляемого драфта
-                //
-                auto currentDraftModel = modelsFacade.modelFor(item->uuid());
-                const auto currentDraftContent = currentDraftModel->document()->content();
-                auto document = DataStorageLayer::StorageFacade::documentStorage()->document(
-                    documentToRemoveUuid);
-                currentDraftModel->setDocumentContent(document->content());
-                currentDraftModel->reassignContent();
-                //
-                // ... но при этом установим в документ старое содержимое, чтобы модель создала патч
-                //
-                currentDraftModel->document()->setContent(currentDraftContent);
-                currentDraftModel->saveChanges();
 
-                //
-                // Собственно удаляем драфт
-                //
+            projectStructureModel->removeItemDraft(item, removedTab - 1);
+            refreshDraftViews(item, removedTab);
+
+            auto storage = DataStorageLayer::StorageFacade::documentStorage();
+            if (auto document = storage->document(targetUuid)) {
                 modelsFacade.removeModelFor(document);
-                DataStorageLayer::StorageFacade::documentStorage()->removeDocument(document);
-                projectStructureModel->removeItemDraft(item, draftToRemoveIndex);
+                storage->removeDocument(document);
             }
-            //
-            // ... в противном случае просто удаляем конкретный драфт
-            //
-            else {
-                documentToRemoveUuid = item->drafts().at(_draftIndex)->uuid();
-                auto document = DataStorageLayer::StorageFacade::documentStorage()->document(
-                    documentToRemoveUuid);
-                modelsFacade.removeModelFor(document);
-                DataStorageLayer::StorageFacade::documentStorage()->removeDocument(document);
-                projectStructureModel->removeItemDraft(item, _draftIndex);
-            }
-            view.active->setDocumentDrafts(item);
-
-            //
-            // Если в данный момент открыт драфт, который находится после удаляемого, то нужно
-            // сместить индекс выделенной вкладки драфта на -1, т.к. в текущем индексе после
-            // удаления будет уже другой драфт
-            //
-            if (const int currentDraftIndex = view.active->currentDraft();
-                currentDraftIndex > _draftIndex) {
-                view.active->setCurrentDraft(currentDraftIndex - 1);
-            }
-
-            emit q->documentRemoved(documentToRemoveUuid);
+            emit q->documentRemoved(targetUuid);
         });
     connect(dialog, &Dialog::disappeared, dialog, &Dialog::deleteLater);
 }
@@ -2905,7 +2851,7 @@ ProjectManager::ProjectManager(QObject* _parent, QWidget* _parentWidget,
                 auto removeAction = new QAction;
                 removeAction->setIconText(u8"\U000F01B4");
                 removeAction->setText(tr("Remove"));
-                removeAction->setEnabled(enabled);
+                removeAction->setEnabled(enabled && (!isCurrentDraft || hasActualDrafts));
                 connect(removeAction, &QAction::triggered, this,
                         [this, currentItemIndex, realDraftIndex] {
                             d->removeDraft(currentItemIndex, realDraftIndex);

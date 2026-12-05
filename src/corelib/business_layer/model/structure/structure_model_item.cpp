@@ -191,18 +191,34 @@ StructureModelItem* StructureModelItem::addDraft(const QString& _name, const QCo
     return draft;
 }
 
-void StructureModelItem::removeDraft(int _draftIndex)
+void StructureModelItem::startDraft(const QString& _name, const QColor& _color, bool _lockPrevious)
 {
-    if (d->drafts.isEmpty()) {
-        return;
+    auto previous = addDraft(d->draftName, d->draftColor, _lockPrevious, false);
+    std::swap(d->uuid, previous->d->uuid);
+    setDraftName(_name);
+    setDraftColor(_color);
+}
+
+bool StructureModelItem::removeDraft(int _draftIndex)
+{
+    if (_draftIndex == -1) {
+        if (d->drafts.isEmpty() || d->drafts.first()->isComparison()) {
+            return false;
+        }
+
+        const auto previous = d->drafts.first();
+        d->uuid = previous->uuid();
+        setDraftName(previous->name());
+        setDraftColor(previous->color());
+        _draftIndex = 0;
     }
 
-    if (_draftIndex < 0 || _draftIndex > d->drafts.size()) {
-        return;
+    if (_draftIndex < 0 || _draftIndex >= d->drafts.size()) {
+        return false;
     }
 
-    auto draft = d->drafts.takeAt(_draftIndex);
-    delete draft;
+    delete d->drafts.takeAt(_draftIndex);
+    return true;
 }
 
 QVariant StructureModelItem::data(int _role) const
