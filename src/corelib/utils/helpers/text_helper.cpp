@@ -542,8 +542,35 @@ int TextHelper::wordsCount(const QString& _text)
     //        - слова разделённые знаками препинания без пробелов
     //        - не учитывать знаки препинания окружённые пробелами, типа " - "
     //
-    static QRegularExpression wordCountExpression("[\\s.,!():;]+");
-    return _text.split(wordCountExpression, Qt::SkipEmptyParts).count();
+
+    int count = 0;
+    bool inWord = false;
+    for (const auto character : _text) {
+        const auto value = character.unicode();
+        if (QChar::isSurrogate(value)) {
+            //
+            // Сохраняем особенности обработки регулярным выражением суррогатных элементов
+            // и некорректно сформированных последовательностей UTF-16 (которые могут возникать в
+            // процессе редактирования)
+            //
+            static const QRegularExpression wordCountExpression("[\\s.,!():;]+");
+            return _text.split(wordCountExpression, Qt::SkipEmptyParts).count();
+        }
+
+        //
+        // Сопоставление [\s.,!():;]+ без использования опции UseUnicodePropertiesOption: пробельные
+        // символы Unicode, находящиеся за пределами диапазона ASCII, должны сохранять прежнюю
+        // семантику
+        //
+        const bool separator = (value >= '\t' && value <= '\r') || value == ' ' || value == '.'
+            || value == ',' || value == '!' || value == '(' || value == ')' || value == ':'
+            || value == ';';
+        if (!separator && !inWord) {
+            ++count;
+        }
+        inWord = !separator;
+    }
+    return count;
 }
 
 void TextHelper::clearSelectionFormatting(QTextCursor& _cursor)
