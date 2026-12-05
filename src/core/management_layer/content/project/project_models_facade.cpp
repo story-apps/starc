@@ -158,15 +158,45 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
         return nullptr;
     }
 
+    // Алиас всегда открывает текущий драфт текста, чей UUID может измениться.
+    const auto type = _document->type();
+    if (type == Domain::DocumentObjectType::ScreenplayTreatment
+        || type == Domain::DocumentObjectType::NovelOutline) {
+        const auto item = d->projectStructureModel->itemForUuid(_document->uuid());
+        if (item == nullptr || item->parent() == nullptr) {
+            return nullptr;
+        }
+        const auto textType = type == Domain::DocumentObjectType::ScreenplayTreatment
+            ? Domain::DocumentObjectType::ScreenplayText
+            : Domain::DocumentObjectType::NovelText;
+        for (int i = 0; i < item->parent()->childCount(); ++i) {
+            const auto sibling = item->parent()->childAt(i);
+            if (sibling->type() == textType) {
+                return modelFor(sibling->uuid());
+            }
+        }
+        return nullptr;
+    }
+
+    auto bindStatistics = [this](auto statistics, auto text, auto setter) {
+        (statistics->*setter)(text);
+        connect(d->projectStructureModel, &BusinessLayer::StructureModel::currentDraftChanged,
+                statistics, [this, statistics, setter, id = text->document()->uuid()](
+                                const QUuid& previous, const QUuid& current) mutable {
+                    if (id == previous) {
+                        id = current;
+                        auto model = qobject_cast<decltype(text)>(modelFor(current));
+                        if (model != nullptr) {
+                            (statistics->*setter)(model);
+                        }
+                    }
+                });
+    };
+
     QVector<Domain::DocumentObject*> documentsToLoad = { _document };
 
     while (!documentsToLoad.isEmpty()) {
         auto documentToLoad = documentsToLoad.takeFirst();
-        //
-        // Является ли документы алиасом к другому, если да, то не исопльзуем его контент
-        //
-        bool isDocumentAlias = false;
-
         if (!d->documentsToModels.contains(documentToLoad)) {
             Log::debug("[ProjectModelsFacade] Creating model: document=%1, document_type=%2",
                        documentToLoad->uuid().toString(),
@@ -395,44 +425,6 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
                 break;
             }
 
-            case Domain::DocumentObjectType::ScreenplayTreatment: {
-                //
-                // Модель по сути является алиасом к тексту сценария, поэтому используем модель
-                // сценария
-                //
-                isDocumentAlias = true;
-
-                const auto treatmentItem
-                    = d->projectStructureModel->itemForUuid(documentToLoad->uuid());
-                if (treatmentItem == nullptr) {
-                    return nullptr;
-                }
-                Q_ASSERT(treatmentItem->parent());
-
-                //
-                // ... модель сценария
-                //
-                BusinessLayer::StructureModelItem* screenplayItem = nullptr;
-                for (int index = 0; index < treatmentItem->parent()->childCount(); ++index) {
-                    auto childItem = treatmentItem->parent()->childAt(index);
-                    if (childItem->type() == Domain::DocumentObjectType::ScreenplayText) {
-                        screenplayItem = childItem;
-                        break;
-                    }
-                }
-                Q_ASSERT(screenplayItem);
-                model = modelFor(screenplayItem->uuid());
-                //
-                // ... если не удалось получить модель сценария, то значит она ещё не была загружена
-                //     из облака, возвращаем тут пустую модель, т.к. это нормальная штатная ситуация
-                //
-                if (model == nullptr) {
-                    return nullptr;
-                }
-
-                break;
-            }
-
             case Domain::DocumentObjectType::ScreenplayText: {
                 const auto screenplayItem
                     = d->projectStructureModel->itemForUuid(documentToLoad->uuid());
@@ -558,7 +550,8 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
                     statisticsModel->deleteLater();
                     return nullptr;
                 }
-                statisticsModel->setScreenplayTextModel(screenplayModel);
+                bindStatistics(statisticsModel, screenplayModel,
+                               &BusinessLayer::ScreenplayStatisticsModel::setScreenplayTextModel);
 
                 model = statisticsModel;
                 break;
@@ -655,6 +648,8 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
                 };
                 connect(d->projectStructureModel, &BusinessLayer::StructureModel::rowsInserted,
                         episodesModel, updateEpisodes, Qt::QueuedConnection);
+                connect(d->projectStructureModel, &BusinessLayer::StructureModel::currentDraftChanged,
+                        episodesModel, updateEpisodes);
                 connect(d->projectStructureModel, &BusinessLayer::StructureModel::rowsMoved,
                         episodesModel, updateEpisodes);
                 connect(d->projectStructureModel, &BusinessLayer::StructureModel::rowsRemoved,
@@ -909,7 +904,8 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
                     statisticsModel->deleteLater();
                     return nullptr;
                 }
-                statisticsModel->setComicBookTextModel(comicBookModel);
+                bindStatistics(statisticsModel, comicBookModel,
+                               &BusinessLayer::ComicBookStatisticsModel::setComicBookTextModel);
 
                 model = statisticsModel;
                 break;
@@ -1113,7 +1109,8 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
                     statisticsModel->deleteLater();
                     return nullptr;
                 }
-                statisticsModel->setAudioplayTextModel(audioplayModel);
+                bindStatistics(statisticsModel, audioplayModel,
+                               &BusinessLayer::AudioplayStatisticsModel::setAudioplayTextModel);
 
                 model = statisticsModel;
                 break;
@@ -1317,7 +1314,8 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
                     statisticsModel->deleteLater();
                     return nullptr;
                 }
-                statisticsModel->setStageplayTextModel(stageplayModel);
+                bindStatistics(statisticsModel, stageplayModel,
+                               &BusinessLayer::StageplayStatisticsModel::setStageplayTextModel);
 
                 model = statisticsModel;
                 break;
@@ -1408,44 +1406,6 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
                 synopsisModel->setInformationModel(informationModel);
 
                 model = synopsisModel;
-                break;
-            }
-
-            case Domain::DocumentObjectType::NovelOutline: {
-                //
-                // Модель по сути является алиасом к тексту сценария, поэтому используем модель
-                // сценария
-                //
-                isDocumentAlias = true;
-
-                const auto treatmentItem
-                    = d->projectStructureModel->itemForUuid(documentToLoad->uuid());
-                if (treatmentItem == nullptr) {
-                    return nullptr;
-                }
-                Q_ASSERT(treatmentItem->parent());
-
-                //
-                // ... модель сценария
-                //
-                BusinessLayer::StructureModelItem* novelItem = nullptr;
-                for (int index = 0; index < treatmentItem->parent()->childCount(); ++index) {
-                    auto childItem = treatmentItem->parent()->childAt(index);
-                    if (childItem->type() == Domain::DocumentObjectType::NovelText) {
-                        novelItem = childItem;
-                        break;
-                    }
-                }
-                Q_ASSERT(novelItem);
-                model = modelFor(novelItem->uuid());
-                //
-                // ... если не удалось получить модель романа, то значит она ещё не была загружена
-                //     из облака, возвращаем тут пустую модель, т.к. это нормальная штатная ситуация
-                //
-                if (model == nullptr) {
-                    return nullptr;
-                }
-
                 break;
             }
 
@@ -1566,7 +1526,8 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
                     statisticsModel->deleteLater();
                     return nullptr;
                 }
-                statisticsModel->setNovelTextModel(novelModel);
+                bindStatistics(statisticsModel, novelModel,
+                               &BusinessLayer::NovelStatisticsModel::setNovelTextModel);
 
                 model = statisticsModel;
                 break;
@@ -1721,36 +1682,29 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
             model->setImageWrapper(d->imageWrapper);
             model->setRawDataWrapper(d->rawDataWrapper);
 
-            //
-            // Если документ не является алиасом, то загрузим из него модели и соединим модель со
-            // всеми необходимыми обработчиками событий модели
-            //
-            if (!isDocumentAlias) {
-                model->setDocument(documentToLoad);
+            model->setDocument(documentToLoad);
 
-                connect(
-                    model, &BusinessLayer::AbstractModel::documentNameChanged, this,
-                    [this, model](const QString& _name) { emit modelNameChanged(model, _name); });
-                connect(
-                    model, &BusinessLayer::AbstractModel::documentColorChanged, this,
-                    [this, model](const QColor& _color) { emit modelColorChanged(model, _color); });
-                connect(model, &BusinessLayer::AbstractModel::contentsChanged, this,
-                        [this, model](const QByteArray& _undo, const QByteArray& _redo) {
-                            emit modelContentChanged(model, _undo, _redo);
-                        });
-                connect(
-                    model, &BusinessLayer::AbstractModel::undoRequested, this,
-                    [this, model](int _undoStep) { emit modelUndoRequested(model, _undoStep); });
-                connect(model, &BusinessLayer::AbstractModel::removeRequested, this,
-                        [this, model] { emit modelRemoveRequested(model); });
-            }
+            connect(
+                model, &BusinessLayer::AbstractModel::documentNameChanged, this,
+                [this, model](const QString& _name) { emit modelNameChanged(model, _name); });
+            connect(
+                model, &BusinessLayer::AbstractModel::documentColorChanged, this,
+                [this, model](const QColor& _color) { emit modelColorChanged(model, _color); });
+            connect(model, &BusinessLayer::AbstractModel::contentsChanged, this,
+                    [this, model](const QByteArray& _undo, const QByteArray& _redo) {
+                        emit modelContentChanged(model, _undo, _redo);
+                    });
+            connect(
+                model, &BusinessLayer::AbstractModel::undoRequested, this,
+                [this, model](int _undoStep) { emit modelUndoRequested(model, _undoStep); });
+            connect(model, &BusinessLayer::AbstractModel::removeRequested, this,
+                    [this, model] { emit modelRemoveRequested(model); });
 
             d->documentsToModels.insert(documentToLoad, model);
 
-            Log::debug("[ProjectModelsFacade] Model cached: document=%1, model=%2, alias=%3",
+            Log::debug("[ProjectModelsFacade] Model cached: document=%1, model=%2",
                        documentToLoad->uuid().toString(),
-                       QString::fromLatin1(model->metaObject()->className()),
-                       QString::number(isDocumentAlias));
+                       QString::fromLatin1(model->metaObject()->className()));
         }
     }
 
