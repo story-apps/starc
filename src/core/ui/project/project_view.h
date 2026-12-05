@@ -51,11 +51,12 @@ public:
     void addEditor(QWidget* _widget);
 
     /**
-     * @brief Временно показать сравнение поверх текущего редактора, сохранив его состояние
+     * @brief Временно показать документ поверх текущего редактора, сохранив его состояние
      */
-    void showComparisonEditor(QWidget* _widget);
-    void closeComparison();
-    QWidget* comparisonEditor() const;
+    void showTemporaryEditor(QWidget* _widget, QWidget* _navigator = nullptr);
+    QWidget* temporaryNavigator() const;
+    void closeTemporaryEditor();
+    QWidget* temporaryEditor() const;
 
     /**
      * @brief Задать драфты документа для отображения
@@ -74,6 +75,7 @@ public:
     void setCurrentDraft(int _index);
 
 signals:
+    void temporaryNavigatorClosing(QWidget* _navigator, QWidget* _editor);
     /**
      * @brief Пользователь нажал кнопку создания нового проекта
      */

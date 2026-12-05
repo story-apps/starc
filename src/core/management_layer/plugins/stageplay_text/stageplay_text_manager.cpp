@@ -313,7 +313,7 @@ void StageplayTextManager::Implementation::loadModelAndViewSettings(
 void StageplayTextManager::Implementation::saveModelAndViewSettings(
     BusinessLayer::AbstractModel* _model, Ui::StageplayTextView* _view)
 {
-    if (_view->isComparison()) {
+    if (_view->isTemporaryDocument()) {
         return;
     }
 

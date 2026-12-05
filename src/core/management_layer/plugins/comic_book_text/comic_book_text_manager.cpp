@@ -313,7 +313,7 @@ void ComicBookTextManager::Implementation::loadModelAndViewSettings(
 void ComicBookTextManager::Implementation::saveModelAndViewSettings(
     BusinessLayer::AbstractModel* _model, Ui::ComicBookTextView* _view)
 {
-    if (_view->isComparison()) {
+    if (_view->isTemporaryDocument()) {
         return;
     }
 

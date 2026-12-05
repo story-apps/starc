@@ -259,7 +259,7 @@ void NovelOutlineManager::Implementation::loadModelAndViewSettings(
 void NovelOutlineManager::Implementation::saveModelAndViewSettings(
     BusinessLayer::AbstractModel* _model, Ui::NovelOutlineView* _view)
 {
-    if (_view->isComparison()) {
+    if (_view->isTemporaryDocument()) {
         return;
     }
 

@@ -39,10 +39,12 @@ public:
     void clear();
 
     /**
-     * @brief Создать независимую модель сравнения вне структуры, хранилища и синхронизации проекта
+     * @brief Создать независимую модель из XML-снимка вне структуры, хранилища и синхронизации
+     * проекта
      * @note Владение моделью передаётся вызывающему; документ удаляется вместе с моделью
      */
-    BusinessLayer::TextModel* createComparisonModel(BusinessLayer::TextModel* _source);
+    BusinessLayer::TextModel* createTemporaryTextModel(BusinessLayer::TextModel* _source,
+                                                       const QByteArray& _content);
 
 
     /**

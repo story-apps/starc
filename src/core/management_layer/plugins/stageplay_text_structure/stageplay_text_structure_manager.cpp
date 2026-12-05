@@ -1,5 +1,6 @@
 #include "stageplay_text_structure_manager.h"
 
+#include "../temporary_text_navigator.h"
 #include "business_layer/stageplay_text_structure_model.h"
 #include "ui/stageplay_text_structure_view.h"
 
@@ -280,6 +281,12 @@ Ui::IDocumentView* StageplayTextStructureManager::createView(BusinessLayer::Abst
 {
     Q_UNUSED(_model);
     return nullptr;
+}
+
+Ui::IDocumentView* StageplayTextStructureManager::createTemporaryNavigator(
+    BusinessLayer::AbstractModel* _model, Ui::IDocumentView* _editor)
+{
+    return createTextSnapshotNavigator<StageplayTextStructureManager>(_model, _editor);
 }
 
 void StageplayTextStructureManager::resetModels()

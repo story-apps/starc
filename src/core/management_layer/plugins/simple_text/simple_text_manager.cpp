@@ -310,7 +310,7 @@ void SimpleTextManager::Implementation::loadModelAndViewSettings(
 void SimpleTextManager::Implementation::saveModelAndViewSettings(
     BusinessLayer::AbstractModel* _model, Ui::SimpleTextView* _view)
 {
-    if (_view->isComparison()) {
+    if (_view->isTemporaryDocument()) {
         return;
     }
 

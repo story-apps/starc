@@ -1,7 +1,7 @@
 # Temporary draft comparisons
 
 QtTest regressions for the in-memory comparison model and the actual simple-text
-editor inside `ProjectView`. Build corelib and the simple-text plugin first.
+editor inside `ProjectView`. Build corelib and the simple-text editor and structure plugins first.
 
 From the repository root, with Qt's qmake and libraries available:
 
@@ -24,3 +24,7 @@ of the temporary editor/model while the outgoing animation is still running.
 Saving tests verify that the snapshot is appended after every existing draft
 (including legacy comparisons), remains an ordinary editable draft after reopening,
 retains the change annotations, and can be edited without modifying its source.
+
+The snapshot test opens historical XML with its own chapter, comment and bookmark.
+It uses the actual navigator and editor to check index mapping in both directions,
+read-only navigation, restoration of the original cursor, and source document writes.

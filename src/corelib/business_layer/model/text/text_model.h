@@ -164,6 +164,8 @@ public:
     void updateNumbering();
     /** @} */
 
+    QByteArray toXml() const override;
+
     /**
      * @brief Сравнить модель с заданной и отобразить все изменения
      */
@@ -177,7 +179,6 @@ protected:
     /** @{ */
     void initDocument() override;
     void clearDocument() override;
-    QByteArray toXml() const override;
     ChangeCursor applyPatch(const QByteArray& _patch) override;
     /** @} */
 

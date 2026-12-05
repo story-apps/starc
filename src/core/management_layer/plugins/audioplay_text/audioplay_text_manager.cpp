@@ -316,7 +316,7 @@ void AudioplayTextManager::Implementation::loadModelAndViewSettings(
 void AudioplayTextManager::Implementation::saveModelAndViewSettings(
     BusinessLayer::AbstractModel* _model, Ui::AudioplayTextView* _view)
 {
-    if (_view->isComparison()) {
+    if (_view->isTemporaryDocument()) {
         return;
     }
 
