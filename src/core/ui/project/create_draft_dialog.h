@@ -24,6 +24,8 @@ public:
     void setDrafts(const QStringList& _drafts, int _selectDraftIndex,
                    Domain::DocumentObjectType _documentType);
 
+    void setSnapshotName(const QString& _defaultName);
+
     /**
      * @brief Папка, из которой будут выбираться проекты для импорта
      */

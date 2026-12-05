@@ -8,6 +8,7 @@ class AbstractImageWrapper;
 class AbstractRawDataWrapper;
 class AbstractModel;
 class StructureModel;
+class StructureModelItem;
 class TextModel;
 } // namespace BusinessLayer
 
@@ -46,6 +47,13 @@ public:
     BusinessLayer::TextModel* createTemporaryTextModel(BusinessLayer::TextModel* _source,
                                                        const QByteArray& _content);
 
+
+    /**
+     * @brief Сохранить прежний рабочий драфт и сделать новый текст текущим
+     */
+    void createCurrentDraft(BusinessLayer::StructureModelItem* _item,
+                            BusinessLayer::AbstractModel* _currentModel, const QString& _name,
+                            const QColor& _color, const QByteArray& _content, bool _lockPrevious);
 
     /**
      * @brief Получить модель для заданного документа

@@ -316,6 +316,25 @@ BusinessLayer::TextModel* ProjectModelsFacade::createTemporaryTextModel(
     return model;
 }
 
+void ProjectModelsFacade::createCurrentDraft(BusinessLayer::StructureModelItem* _item,
+                                             BusinessLayer::AbstractModel* _currentModel,
+                                             const QString& _name, const QColor& _color,
+                                             const QByteArray& _content, bool _lockPrevious)
+{
+    _currentModel->saveChanges();
+    const auto previous = _currentModel->document()->content();
+    d->projectStructureModel->addItemDraft(_item, _item->draftName(), _item->draftColor(),
+                                           _lockPrevious, previous, false);
+    _item->setDraftName(_name);
+    _item->setDraftColor(_color);
+    d->projectStructureModel->updateItem(_item);
+
+    // Формируем патч от прежнего рабочего текста к содержимому нового драфта.
+    _currentModel->setDocumentContent(_content);
+    _currentModel->document()->setContent(previous);
+    _currentModel->saveChanges();
+}
+
 BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(const QUuid& _uuid)
 {
     Log::trace("[ProjectModelsFacade] Resolving document: document=%1", _uuid.toString());

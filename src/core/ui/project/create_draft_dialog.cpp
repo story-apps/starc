@@ -27,6 +27,7 @@ namespace {
  */
 enum State {
     AddNew,
+    FromSnapshot,
     Edit,
 };
 
@@ -36,6 +37,12 @@ class CreateDraftDialog::Implementation
 {
 public:
     explicit Implementation(CreateDraftDialog* _q);
+
+    QString draftNameForSaving() const
+    {
+        const auto name = draftName->text();
+        return state == FromSnapshot ? name.trimmed() : name;
+    }
 
     /**
      * @brief Можно ли импортировать драфт для документа
@@ -136,7 +143,7 @@ CreateDraftDialog::CreateDraftDialog(QWidget* _parent)
     contentsLayout()->addLayout(d->buttonsLayout, row++, 0);
 
     auto updateCreateButtonAvailability = [this] {
-        d->createButton->setEnabled(!d->draftName->text().isEmpty()
+        d->createButton->setEnabled(!d->draftNameForSaving().isEmpty()
                                     && (d->sourceFileForImport->isHidden()
                                         || (d->sourceFileForImport->isVisible()
                                             && QFile::exists(d->sourceFileForImport->text()))));
@@ -197,7 +204,7 @@ CreateDraftDialog::CreateDraftDialog(QWidget* _parent)
     connect(d->draftColorPopup, &ColorPickerPopup::selectedColorChanged, this,
             [this](const QColor& _color) { d->draftName->setTrailingIconColor(_color); });
     connect(d->createButton, &Button::clicked, this, [this] {
-        emit savePressed(d->draftName->text(), d->draftColorPopup->selectedColor(),
+        emit savePressed(d->draftNameForSaving(), d->draftColorPopup->selectedColor(),
                          d->sourceDraft->currentIndex().row(), d->lockEditingDraft->isChecked());
     });
     connect(d->cancelButton, &Button::clicked, this, &CreateDraftDialog::hideDialog);
@@ -244,6 +251,18 @@ void CreateDraftDialog::setDrafts(const QStringList& _drafts, int _selectDraftIn
     d->sourceDraftModel->setStringList(drafts);
     d->sourceDraft->setCurrentText(drafts.at(_selectDraftIndex));
     d->updateTranslationForLockOption();
+}
+
+void CreateDraftDialog::setSnapshotName(const QString& _defaultName)
+{
+    d->state = FromSnapshot;
+    d->draftHint->hide();
+    d->sourceDraft->hide();
+    d->lockEditingDraft->hide();
+    d->draftName->setTrailingIcon({});
+    d->draftName->setText(_defaultName);
+    d->draftName->selectAll();
+    updateTranslations();
 }
 
 QString CreateDraftDialog::importFilePath() const
@@ -299,7 +318,7 @@ QWidget* CreateDraftDialog::lastFocusableWidget() const
 
 void CreateDraftDialog::updateTranslations()
 {
-    setTitle(d->state == AddNew ? tr("Create document draft") : tr("Edit document draft"));
+    setTitle(d->state == Edit ? tr("Edit document draft") : tr("Create document draft"));
 
     d->draftHint->setText(tr("Store actual draft as a separate document to keep your progress."));
     d->draftName->setLabel(tr("Draft name"));

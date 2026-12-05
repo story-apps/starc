@@ -21,9 +21,10 @@ cursor and scroll position. They also cover Back, replacement by another
 comparison, navigation to another document, independent split panes, and deletion
 of the temporary editor/model while the outgoing animation is still running.
 
-Saving tests verify that the snapshot is appended after every existing draft
-(including legacy comparisons), remains an ordinary editable draft after reopening,
-retains the change annotations, and can be edited without modifying its source.
+Saving tests cover the suggested name, entering a different name, and cancellation.
+They verify that the comparison becomes the editable working draft with its annotations,
+that the previous working text (including pending edits) becomes the next draft, and
+that existing drafts keep their order after reopening.
 
 The snapshot test opens historical XML with its own chapter, comment and bookmark.
 It uses the actual navigator and editor to check index mapping in both directions,
