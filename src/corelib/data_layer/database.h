@@ -103,6 +103,7 @@ private:
      */
     static void open(QSqlDatabase& _database, const QString& _connectionName,
                      const QString& _databaseName);
+    static void configurePragmas(QSqlDatabase& _database);
     static Database::States checkState(QSqlDatabase& _database);
     static void createTables(QSqlDatabase& _database);
     static void createIndexes(QSqlDatabase& _database);
