@@ -3571,6 +3571,14 @@ void ProjectManager::reconfigureSimpleTextNavigator()
 
 void ProjectManager::reconfigureScreenplayEditor(const QStringList& _changedSettingsKeys)
 {
+    //
+    // Если меняется шаблон, то нужно также обновить вычисление хронометража
+    //
+    if (_changedSettingsKeys.contains(
+            DataStorageLayer::kComponentsScreenplayEditorDefaultTemplateKey)) {
+        reconfigureScreenplayDuration();
+    }
+
     d->pluginsBuilder.reconfigureScreenplayEditor(_changedSettingsKeys);
 }
 
@@ -3581,7 +3589,8 @@ void ProjectManager::reconfigureScreenplayNavigator()
 
 void ProjectManager::reconfigureScreenplayDuration()
 {
-    for (auto model : d->modelsFacade.loadedModels()) {
+    const auto models = d->modelsFacade.loadedModelsFor(Domain::DocumentObjectType::ScreenplayText);
+    for (auto model : models) {
         auto screenplayModel = qobject_cast<BusinessLayer::ScreenplayTextModel*>(model);
         if (screenplayModel == nullptr) {
             continue;
@@ -3603,6 +3612,14 @@ void ProjectManager::reconfigureComicBookNavigator()
 
 void ProjectManager::reconfigureAudioplayEditor(const QStringList& _changedSettingsKeys)
 {
+    //
+    // Если меняется шаблон, то нужно также обновить вычисление хронометража
+    //
+    if (_changedSettingsKeys.contains(
+            DataStorageLayer::kComponentsAudioplayEditorDefaultTemplateKey)) {
+        reconfigureAudioplayDuration();
+    }
+
     d->pluginsBuilder.reconfigureAudioplayEditor(_changedSettingsKeys);
 }
 
@@ -3613,7 +3630,8 @@ void ProjectManager::reconfigureAudioplayNavigator()
 
 void ProjectManager::reconfigureAudioplayDuration()
 {
-    for (auto model : d->modelsFacade.loadedModels()) {
+    const auto models = d->modelsFacade.loadedModelsFor(Domain::DocumentObjectType::AudioplayText);
+    for (auto model : models) {
         auto audioplayModel = qobject_cast<BusinessLayer::AudioplayTextModel*>(model);
         if (audioplayModel == nullptr) {
             continue;

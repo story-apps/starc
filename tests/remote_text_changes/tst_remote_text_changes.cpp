@@ -1,7 +1,14 @@
+#include <business_layer/chronometry/chronometer.h>
 #include <business_layer/model/screenplay/screenplay_dictionaries_model.h>
 #include <business_layer/model/screenplay/screenplay_information_model.h>
 #include <business_layer/model/screenplay/text/screenplay_text_model.h>
+#include <business_layer/model/screenplay/text/screenplay_text_model_text_item.h>
+#include <business_layer/model/simple_text/simple_text_model.h>
+#include <business_layer/model/stageplay/stageplay_information_model.h>
+#include <business_layer/model/stageplay/text/stageplay_text_model.h>
+#include <business_layer/model/text/text_model_group_item.h>
 #include <business_layer/model/text/text_model_text_item.h>
+#include <business_layer/templates/templates_facade.h>
 #include <business_layer/templates/text_template.h>
 #include <domain/document_object.h>
 #include <domain/objects_builder.h>
@@ -9,9 +16,10 @@
 #include <management_layer/plugins/screenplay_text/text/screenplay_text_edit.h>
 #include <ui/widgets/text_edit/scalable_wrapper/scalable_wrapper.h>
 #include <utils/diff_match_patch/diff_match_patch_controller.h>
-
+#include <QCryptographicHash>
 #include <QGraphicsProxyWidget>
 #include <QLoggingCategory>
+#include <QScopeGuard>
 #include <QTextBlock>
 #include <QtTest>
 
@@ -37,6 +45,112 @@ private slots:
     void initTestCase()
     {
         QLoggingCategory::setFilterRules("*.debug=false");
+    }
+
+    void screenplayTimingAfterTemplateChange()
+    {
+        ScreenplayInformationModel information;
+        const auto initialTemplate = information.templateId();
+        const auto restoreTemplate = qScopeGuard([&] {
+            TemplatesFacade::setDefaultScreenplayTemplate(initialTemplate);
+        });
+        TemplatesFacade::setDefaultScreenplayTemplate("world_cp");
+
+        std::unique_ptr<Domain::DocumentObject> document(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::ScreenplayText, {}, {}));
+        ScreenplayTextModel model;
+        model.setInformationModel(&information);
+        model.setDocument(document.get());
+        auto scene = model.itemForIndex(model.index(0, 0));
+        auto action = static_cast<ScreenplayTextModelTextItem*>(model.createTextItem());
+        action->setParagraphType(TextParagraphType::Action);
+        action->setText(QString("A line of action. ").repeated(20));
+        model.appendItem(action, scene);
+
+        const auto initialEighths = action->eighths();
+        TemplatesFacade::setDefaultScreenplayTemplate("us");
+        const auto expected = [&] {
+            return ScreenplayChronometer::counters(action->paragraphType(), action->text(),
+                                                   information.templateId(),
+                                                   information.chronometerOptions());
+        };
+        QVERIFY(!qFuzzyCompare(initialEighths, expected().eighths));
+
+        action->setAlignment(Qt::AlignRight);
+        QCOMPARE(action->eighths(), initialEighths);
+
+        model.recalculateCounters();
+        QCOMPARE(action->eighths(), expected().eighths);
+        QCOMPARE(action->duration().count(), expected().duration.count());
+
+        const auto longActionEighths = action->eighths();
+        action->setText(QString("A shorter line. ").repeated(9));
+        QVERIFY(!qFuzzyCompare(expected().eighths, longActionEighths));
+        QCOMPARE(action->eighths(), expected().eighths);
+
+        const auto shortActionEighths = action->eighths();
+        action->setParagraphType(TextParagraphType::Dialogue);
+        QVERIFY(!qFuzzyCompare(expected().eighths, shortActionEighths));
+        QCOMPARE(action->eighths(), expected().eighths);
+    }
+
+    void sequentialNumbersSurviveCorrectionRows_data()
+    {
+        QTest::addColumn<bool>("stageplay");
+        QTest::newRow("chapters") << false;
+        QTest::newRow("scenes") << true;
+    }
+
+    void sequentialNumbersSurviveCorrectionRows()
+    {
+        QFETCH(bool, stageplay);
+        const auto documentType = stageplay ? Domain::DocumentObjectType::StageplayText
+                                            : Domain::DocumentObjectType::SimpleText;
+        std::unique_ptr<Domain::DocumentObject> document(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), documentType, "<document/>", {}));
+        StageplayInformationModel information;
+        StageplayTextModel play;
+        play.setInformationModel(&information);
+        SimpleTextModel plain;
+        TextModel& model = stageplay ? static_cast<TextModel&>(play) : static_cast<TextModel&>(plain);
+        model.setDocument(document.get());
+
+        const auto groupType = stageplay ? TextGroupType::Scene : TextGroupType::Chapter1;
+        const auto headingType = stageplay ? TextParagraphType::SceneHeading
+                                           : TextParagraphType::ChapterHeading1;
+        QVector<TextModelGroupItem*> groups;
+        for (int i = 0; i < 3; ++i) {
+            auto group = model.createGroupItem(groupType);
+            auto heading = model.createTextItem();
+            heading->setParagraphType(headingType);
+            group->appendItem(heading);
+            groups.append(group);
+        }
+        auto middleGroup = model.createGroupItem(groupType);
+        model.appendItems({ groups[0], middleGroup, groups[1], groups[2] });
+
+        const auto numbers = [&] {
+            QStringList result;
+            for (const auto group : groups) {
+                result.append(group->number() ? group->number()->value : QString());
+            }
+            return result;
+        };
+        const QStringList expected{ "1", "3", "4" };
+        QVERIFY(!middleGroup->number().has_value());
+        QCOMPARE(numbers(), expected);
+
+        auto correction = model.createTextItem();
+        correction->setParagraphType(headingType);
+        correction->setCorrection(true);
+        model.appendItem(correction, middleGroup);
+        QCOMPARE(numbers(), expected);
+        QVERIFY(!middleGroup->number().has_value());
+        model.removeItem(correction);
+        QCOMPARE(numbers(), expected);
+
+        model.removeItem(middleGroup);
+        QCOMPARE(numbers(), (QStringList{ "1", "2", "3" }));
     }
 
     void queuedResetDoesNotOverridePosition_data()
@@ -91,7 +205,7 @@ private slots:
         }
         QVERIFY(editor != nullptr);
         editor->setUsePageMode(true);
-        editor->setCorrectionOptions(false, correctBreaks);
+        editor->setCorrectionOptions(false, false, correctBreaks);
         wrapper->setZoomRange(zoom);
         view.show();
         QTest::qWait(50);
@@ -129,8 +243,9 @@ private slots:
         const auto after = remote.toXml();
         QSignalSpy resets(&model, &ScreenplayTextModel::modelReset);
         model.applyDocumentChanges({ model.makePatch(before, after) });
-        QVERIFY(!resets.isEmpty());
+        QCOMPARE(resets.count(), 1);
         QCOMPARE(model.toXml(), after);
+        QCOMPARE(model.contentHash(), QCryptographicHash::hash(after, QCryptographicHash::Md5));
         QCOMPARE(editor->textCursor().position(),
                  editor->document()->find("TARGET-END").selectionEnd());
         QCOMPARE(editor->cursorRect().top(), oldTop);
@@ -188,7 +303,7 @@ private slots:
         Ui::ScreenplayTextEdit editor;
         editor.resize(900, 600);
         editor.setUsePageMode(pageMode);
-        editor.setCorrectionOptions(false, pageMode);
+        editor.setCorrectionOptions(false, false, pageMode);
         editor.initWithModel(&model);
         editor.show();
         QTest::qWait(20);

@@ -163,24 +163,7 @@ void TextModelGroupItem::resetNumber()
 
 bool TextModelGroupItem::setNumber(int _number, const QString& _followNumber)
 {
-    if (childCount() == 0) {
-        return false;
-    }
-
-    bool hasContent = false;
-    for (int childIndex = 0; childIndex < childCount(); ++childIndex) {
-        const auto child = childAt(childIndex);
-        if (child->type() != TextModelItemType::Text) {
-            continue;
-        }
-
-        const auto textItemChild = static_cast<const TextModelTextItem*>(child);
-        if (!textItemChild->isCorrection()) {
-            hasContent = true;
-            break;
-        }
-    }
-    if (!hasContent) {
+    if (!hasNumberableContent()) {
         return false;
     }
 
@@ -217,24 +200,7 @@ bool TextModelGroupItem::setNumber(int _number, const QString& _followNumber)
 
 void TextModelGroupItem::setCustomNumber(const QString& _customNumber, bool _isEatNumber)
 {
-    if (childCount() == 0) {
-        return;
-    }
-
-    bool hasContent = false;
-    for (int childIndex = 0; childIndex < childCount(); ++childIndex) {
-        const auto child = childAt(childIndex);
-        if (child->type() != TextModelItemType::Text) {
-            continue;
-        }
-
-        const auto textItemChild = static_cast<const TextModelTextItem*>(child);
-        if (!textItemChild->isCorrection()) {
-            hasContent = true;
-            break;
-        }
-    }
-    if (!hasContent) {
+    if (!hasNumberableContent()) {
         return;
     }
 
@@ -761,6 +727,18 @@ void TextModelGroupItem::setInlineNotesSize(int _size)
 void TextModelGroupItem::setReviewMarksSize(int _size)
 {
     d->reviewMarksSize = _size;
+}
+
+bool TextModelGroupItem::hasNumberableContent() const
+{
+    for (int row = 0; row < childCount(); ++row) {
+        const auto child = childAt(row);
+        if (child->type() == TextModelItemType::Text
+            && !static_cast<const TextModelTextItem*>(child)->isCorrection()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace BusinessLayer

@@ -155,10 +155,13 @@ public:
         Q_UNUSED(_type)
         Q_UNUSED(_textTemplate)
 
+        return duration(TextHelper::wordsCount(_text));
+    }
+    std::chrono::milliseconds duration(int _wordsCount) const
+    {
         const int milliseconds = m_options.words.seconds * 1000;
-        const auto characterDuration = static_cast<qreal>(milliseconds) / m_options.words.words;
-        return std::chrono::milliseconds{ qCeil(TextHelper::wordsCount(_text)
-                                                * characterDuration) };
+        const auto wordDuration = static_cast<qreal>(milliseconds) / m_options.words.words;
+        return std::chrono::milliseconds{ qCeil(_wordsCount * wordDuration) };
     }
 };
 
@@ -268,6 +271,12 @@ std::chrono::milliseconds AudioplayChronometer::duration(TextParagraphType _type
 {
     const auto& audioplayTemplate = TemplatesFacade::audioplayTemplate(_templateId);
     return WordsChronometer(_options).duration(_type, _text, audioplayTemplate);
+}
+
+std::chrono::milliseconds AudioplayChronometer::duration(int _wordsCount,
+                                                         const ChronometerOptions& _options)
+{
+    return WordsChronometer(_options).duration(_wordsCount);
 }
 
 } // namespace BusinessLayer

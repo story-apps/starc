@@ -4,8 +4,6 @@
 
 #include <business_layer/templates/novel_template.h>
 #include <domain/document_object.h>
-#include <utils/helpers/text_helper.h>
-#include <utils/tools/run_once.h>
 
 
 namespace BusinessLayer {
@@ -19,13 +17,6 @@ NovelTextModelTextItem::~NovelTextModelTextItem() = default;
 
 void NovelTextModelTextItem::updateCounters(bool _force)
 {
-    Q_UNUSED(_force)
-
-    auto canRun = RunOnce::tryRun(Q_FUNC_INFO);
-    if (!canRun) {
-        return;
-    }
-
     //
     // Не учитываем биты
     //
@@ -33,37 +24,7 @@ void NovelTextModelTextItem::updateCounters(bool _force)
         return;
     }
 
-    //
-    // Если элемент не менялся после последнего подсчёта счётчиков, не делаем лишнюю работу
-    //
-    if ((wordsCount() != 0 || charactersCount() != QPair<int, int>()) && !isChanged()) {
-        return;
-    }
-
-    //
-    // Считаем
-    //
-    const auto currentWordsCount = TextHelper::wordsCount(text());
-    //
-    const auto charactersCountFirst = text().length() - text().count(' ');
-    const auto charactersCountSecond
-        = text().length() + 1; // всегда добавляем единичку за перенос строки
-
-    //
-    // Если не было изменений, то и ладно, выходим тогда
-    //
-    if (wordsCount() == currentWordsCount
-        && charactersCount() == QPair<int, int>(charactersCountFirst, charactersCountSecond)) {
-        return;
-    }
-
-    setWordsCount(currentWordsCount);
-    setCharactersCount({ charactersCountFirst, charactersCountSecond });
-
-    //
-    // Помечаем изменённым для пересчёта счетчиков в родительском элементе
-    //
-    markChanged();
+    TextModelTextItem::updateCounters(_force);
 }
 
 QVariant NovelTextModelTextItem::data(int _role) const

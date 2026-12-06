@@ -133,6 +133,7 @@ public:
     static std::chrono::milliseconds duration(TextParagraphType _type, const QString& _text,
                                               const QString& _templateId,
                                               const ChronometerOptions& _options);
+    static std::chrono::milliseconds duration(int _wordsCount, const ChronometerOptions& _options);
 };
 
 } // namespace BusinessLayer

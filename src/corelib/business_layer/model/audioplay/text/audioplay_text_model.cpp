@@ -67,11 +67,6 @@ public:
     int textPageCount = 0;
 
     /**
-     * @brief Последний сохранённый хэш документа
-     */
-    QByteArray lastContentHash;
-
-    /**
      * @brief Запланировано ли обновление нумерации
      */
     bool isUpdateNumberingPlanned = false;
@@ -188,11 +183,7 @@ AudioplayTextModel::AudioplayTextModel(QObject* _parent)
     , d(new Implementation(this))
 {
     auto updateCounters = [this](const QModelIndex& _index = {}) {
-        if (const auto hash = contentHash(); d->lastContentHash != hash) {
-            d->updateNumbering();
-            d->lastContentHash = hash;
-        }
-
+        d->updateNumbering();
         d->updateChildrenCounters(itemForIndex(_index));
     };
     //

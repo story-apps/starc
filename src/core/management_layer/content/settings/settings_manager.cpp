@@ -1377,22 +1377,29 @@ SettingsManager::SettingsManager(QObject* _parent, QWidget* _parentWidget,
             [](const QString& _templateId) {
                 BusinessLayer::TemplatesFacade::removeScreenplayTemplate(_templateId);
             });
-    connect(
-        d->view, &Ui::SettingsView::loadFromFileScreenplayEditorTemplateRequested, this, [this] {
-            const auto templateFilePath = QFileDialog::getOpenFileName(
-                d->view->topLevelWidget(), tr("Choose the file with template to load"),
-                QStandardPaths::writableLocation(QStandardPaths::DownloadLocation),
-                DialogHelper::starcTemplateFilter());
-            if (templateFilePath.isEmpty()) {
-                return;
-            }
+    connect(d->view, &Ui::SettingsView::loadFromFileScreenplayEditorTemplateRequested, this,
+            [this] {
+                const auto templateFilePath = QFileDialog::getOpenFileName(
+                    d->view->topLevelWidget(), tr("Choose the file with template to load"),
+                    QStandardPaths::writableLocation(QStandardPaths::DownloadLocation),
+                    DialogHelper::starcTemplateFilter());
+                if (templateFilePath.isEmpty()) {
+                    return;
+                }
 
-            const BusinessLayer::ScreenplayTemplate screenplayTemplate(templateFilePath);
-            BusinessLayer::TemplatesFacade::saveScreenplayTemplate(screenplayTemplate);
+                const BusinessLayer::ScreenplayTemplate screenplayTemplate(templateFilePath);
+                if (!screenplayTemplate.isValid()) {
+                    return;
+                }
 
-            BusinessLayer::TemplatesFacade::setDefaultScreenplayTemplate(screenplayTemplate.id());
-            d->view->setScreenplayEditorDefaultTemplate(screenplayTemplate.id());
-        });
+                {
+                    const QSignalBlocker blocker(d->view);
+                    BusinessLayer::TemplatesFacade::saveScreenplayTemplate(screenplayTemplate);
+                    d->view->setScreenplayEditorDefaultTemplate(screenplayTemplate.id());
+                }
+
+                setScreenplayEditorDefaultTemplate(screenplayTemplate.id());
+            });
     //
     // ... комикс
     //
@@ -1442,10 +1449,17 @@ SettingsManager::SettingsManager(QObject* _parent, QWidget* _parentWidget,
         }
 
         const BusinessLayer::ComicBookTemplate comicBookTemplate(templateFilePath);
-        BusinessLayer::TemplatesFacade::saveComicBookTemplate(comicBookTemplate);
+        if (!comicBookTemplate.isValid()) {
+            return;
+        }
 
-        BusinessLayer::TemplatesFacade::setDefaultComicBookTemplate(comicBookTemplate.id());
-        d->view->setComicBookEditorDefaultTemplate(comicBookTemplate.id());
+        {
+            const QSignalBlocker blocker(d->view);
+            BusinessLayer::TemplatesFacade::saveComicBookTemplate(comicBookTemplate);
+            d->view->setComicBookEditorDefaultTemplate(comicBookTemplate.id());
+        }
+
+        setComicBookEditorDefaultTemplate(comicBookTemplate.id());
     });
     //
     // ... аудиопостановка
@@ -1496,10 +1510,17 @@ SettingsManager::SettingsManager(QObject* _parent, QWidget* _parentWidget,
         }
 
         const BusinessLayer::AudioplayTemplate audioplayTemplate(templateFilePath);
-        BusinessLayer::TemplatesFacade::saveAudioplayTemplate(audioplayTemplate);
+        if (!audioplayTemplate.isValid()) {
+            return;
+        }
 
-        BusinessLayer::TemplatesFacade::setDefaultAudioplayTemplate(audioplayTemplate.id());
-        d->view->setAudioplayEditorDefaultTemplate(audioplayTemplate.id());
+        {
+            const QSignalBlocker blocker(d->view);
+            BusinessLayer::TemplatesFacade::saveAudioplayTemplate(audioplayTemplate);
+            d->view->setAudioplayEditorDefaultTemplate(audioplayTemplate.id());
+        }
+
+        setAudioplayEditorDefaultTemplate(audioplayTemplate.id());
     });
     //
     // ... пьеса
@@ -1550,10 +1571,17 @@ SettingsManager::SettingsManager(QObject* _parent, QWidget* _parentWidget,
         }
 
         const BusinessLayer::StageplayTemplate stageplayTemplate(templateFilePath);
-        BusinessLayer::TemplatesFacade::saveStageplayTemplate(stageplayTemplate);
+        if (!stageplayTemplate.isValid()) {
+            return;
+        }
 
-        BusinessLayer::TemplatesFacade::setDefaultStageplayTemplate(stageplayTemplate.id());
-        d->view->setStageplayEditorDefaultTemplate(stageplayTemplate.id());
+        {
+            const QSignalBlocker blocker(d->view);
+            BusinessLayer::TemplatesFacade::saveStageplayTemplate(stageplayTemplate);
+            d->view->setStageplayEditorDefaultTemplate(stageplayTemplate.id());
+        }
+
+        setStageplayEditorDefaultTemplate(stageplayTemplate.id());
     });
     //
     // ... роман
@@ -1604,10 +1632,17 @@ SettingsManager::SettingsManager(QObject* _parent, QWidget* _parentWidget,
         }
 
         const BusinessLayer::NovelTemplate novelTemplate(templateFilePath);
-        BusinessLayer::TemplatesFacade::saveNovelTemplate(novelTemplate);
+        if (!novelTemplate.isValid()) {
+            return;
+        }
 
-        BusinessLayer::TemplatesFacade::setDefaultNovelTemplate(novelTemplate.id());
-        d->view->setNovelEditorDefaultTemplate(novelTemplate.id());
+        {
+            const QSignalBlocker blocker(d->view);
+            BusinessLayer::TemplatesFacade::saveNovelTemplate(novelTemplate);
+            d->view->setNovelEditorDefaultTemplate(novelTemplate.id());
+        }
+
+        setNovelEditorDefaultTemplate(novelTemplate.id());
     });
     //
     // ... сам менеджер шаблона

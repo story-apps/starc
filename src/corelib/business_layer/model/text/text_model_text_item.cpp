@@ -50,6 +50,11 @@ public:
     bool isChangeTransactionStarted = false;
 
     /**
+     * @brief Необходимо ли пересчитать счётчики
+     */
+    bool isCountersDirty = true;
+
+    /**
      * @brief Номер блока
      */
     std::optional<Number> number;
@@ -712,6 +717,7 @@ void TextModelTextItem::setParagraphType(TextParagraphType _type)
     }
 
     d->paragraphType = _type;
+    d->isCountersDirty = true;
     d->updateXml();
     markChanged();
 }
@@ -890,6 +896,7 @@ void TextModelTextItem::setText(const QString& _text)
     //
 
     d->text = _text;
+    d->isCountersDirty = true;
     d->updateXml();
     markChanged();
 }
@@ -913,6 +920,7 @@ void TextModelTextItem::removeText(int _from, int _length)
     // ... текст
     //
     d->text = d->text.remove(_from, _length);
+    d->isCountersDirty = true;
     //
     // ... форматирование
     //
@@ -1242,6 +1250,7 @@ void TextModelTextItem::mergeWith(const TextModelTextItem* _other)
 
     const auto sourceTextLength = d->text.length();
     d->text += _other->text();
+    d->isCountersDirty = true;
     for (auto reviewMark : _other->reviewMarks()) {
         reviewMark.from += sourceTextLength;
         d->reviewMarks.append(reviewMark);
@@ -1289,6 +1298,7 @@ void TextModelTextItem::readContent(QXmlStreamReader& _contentReader)
     // Считываем контент
     //
     d->readXml(_contentReader);
+    d->isCountersDirty = true;
     //
     // и обновляем собственное представление в соответствии с обновлёнными данными
     //
@@ -1325,6 +1335,9 @@ void TextModelTextItem::copyFrom(TextModelItem* _item)
     }
 
     auto textItem = static_cast<TextModelTextItem*>(_item);
+    if (d->text != textItem->d->text || d->paragraphType != textItem->d->paragraphType) {
+        d->isCountersDirty = true;
+    }
     d->isInFirstColumn = textItem->d->isInFirstColumn;
     d->paragraphType = textItem->d->paragraphType;
     d->alignment = textItem->d->alignment;
@@ -1359,44 +1372,40 @@ bool TextModelTextItem::isEqual(TextModelItem* _item) const
 
 void TextModelTextItem::updateCounters(bool _force)
 {
-    Q_UNUSED(_force)
-
     auto canRun = RunOnce::tryRun(Q_FUNC_INFO);
     if (!canRun) {
         return;
     }
 
-    //
-    // Если элемент не менялся после последнего подсчёта счётчиков, не делаем лишнюю работу
-    //
-    if ((wordsCount() != 0 || charactersCount() != QPair<int, int>()) && !isChanged()) {
-        return;
+    const auto isCountsUpdated = updateTextCounts(_force);
+    if (isCountsUpdated) {
+        markChanged();
+    }
+}
+
+bool TextModelTextItem::isCountersDirty() const
+{
+    return d->isCountersDirty;
+}
+
+bool TextModelTextItem::updateTextCounts(bool _force)
+{
+    if (!_force && !d->isCountersDirty) {
+        return false;
     }
 
-    //
-    // Считаем
-    //
-    const auto currentWordsCount = TextHelper::wordsCount(text());
-    //
-    const auto charactersCountFirst = text().length() - text().count(' ');
-    const auto charactersCountSecond
-        = text().length() + 1; // всегда добавляем единичку за перенос строки
-
-    //
-    // Если не было изменений, то и ладно, выходим тогда
-    //
-    if (wordsCount() == currentWordsCount
-        && charactersCount() == QPair<int, int>(charactersCountFirst, charactersCountSecond)) {
-        return;
+    const int words = TextHelper::wordsCount(d->text);
+    const int length = d->text.length();
+    const QPair<int, int> characters(length - d->text.count(' '),
+                                     length + 1); // всегда добавляем единичку за перенос строки
+    d->isCountersDirty = false;
+    if (wordsCount() == words && charactersCount() == characters) {
+        return false;
     }
 
-    setWordsCount(currentWordsCount);
-    setCharactersCount({ charactersCountFirst, charactersCountSecond });
-
-    //
-    // Помечаем изменённым для пересчёта счетчиков в родительском элементе
-    //
-    markChanged();
+    setWordsCount(words);
+    setCharactersCount(characters);
+    return true;
 }
 
 void TextModelTextItem::markChanged()

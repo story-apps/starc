@@ -241,6 +241,16 @@ public:
 
 protected:
     /**
+     *  @brief Изменился ли текст или тип абзаца с момента подсчёта счётчиков
+     */
+    bool isCountersDirty() const;
+
+    /**
+     *  @brief Обновить количество слов и символов и вернуть, изменились ли значения
+     */
+    bool updateTextCounts(bool _force);
+
+    /**
      * @brief Пометить блок изменённым
      */
     void markChanged();

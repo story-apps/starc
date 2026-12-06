@@ -233,6 +233,12 @@ protected:
     void setReviewMarksSize(int _size);
 
 private:
+    /**
+     * @brief Есть ли в группе контент, который должен быть пронумерован
+     */
+    bool hasNumberableContent() const;
+
+private:
     class Implementation;
     QScopedPointer<Implementation> d;
 };

@@ -280,7 +280,6 @@ void AudioplayTextEdit::reinit()
     // Пересчитаем всё, что считается во время выполнения
     //
     if (d->model != nullptr) {
-        d->model->recalculateCounters();
         d->model->updateRuntimeDictionaries();
     }
 }
