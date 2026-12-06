@@ -2110,13 +2110,19 @@ void TextModel::compareWith(const QByteArray& _modelContent, const QString& _rhs
     //
     // Устанавливаем дифф в качестве контента модели и перечитываем его
     //
-    clearDocument();
     document()->setContent(resultScript.toUtf8());
     initDocument();
 }
 
 void TextModel::initDocument()
 {
+    //
+    // Редактор должен увидеть только готовую структуру: при сбросе на пустой
+    // модели он может добавить в неё абзац из своего QTextDocument, избегаем этого
+    //
+    beginResetModelTransaction();
+    clearDocument();
+
     //
     // Если документ пустой, создаём первоначальную структуру
     //
@@ -2127,10 +2133,11 @@ void TextModel::initDocument()
     // А если данные есть, то загрузим их из документа
     //
     else {
-        beginResetModelTransaction();
         d->buildModel(document());
-        endResetModelTransaction();
     }
+
+    d->contentHash.clear();
+    endResetModelTransaction();
 
     //
     // Исполним всё, что необходимо после инициализации
@@ -2149,12 +2156,6 @@ void TextModel::clearDocument()
         d->rootItem->removeItems(0, d->rootItem->childCount() - 1);
     }
     endResetModelTransaction();
-
-    //
-    // После того, как транзакция сброса модели завершена, будет создан один элемент внутри
-    // документа, т.к. в текстовом документе всегда имеется один абзац, имеем это в виду при
-    // загрузке нового документа
-    //
 }
 
 QByteArray TextModel::toXml() const
@@ -2270,7 +2271,6 @@ ChangeCursor TextModel::applyPatch(const QByteArray& _patch)
         qDebug(oldContent);
         const auto newContent = dmpController().applyPatch(toXml(), _patch);
         qDebug(newContent);
-        clearDocument();
         document()->setContent(newContent);
         initDocument();
         //
