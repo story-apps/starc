@@ -746,9 +746,9 @@ void ProjectInformationModel::initDocument()
         }
 
         case ChronometerType::Characters: {
-            d->screenplay.chronometerOptions.characters.seconds
+            d->screenplay.chronometerOptions.characters.characters
                 = node.attribute("characters").toInt();
-            d->screenplay.chronometerOptions.characters.seconds
+            d->screenplay.chronometerOptions.characters.considerSpaces
                 = node.attribute("consider_spaces") == "true";
             d->screenplay.chronometerOptions.characters.seconds = node.attribute("seconds").toInt();
             break;
@@ -885,41 +885,40 @@ ChangeCursor ProjectInformationModel::applyPatch(const QByteArray& _patch)
             _setter(node.text() == "true");
         }
     };
-    auto setChronometerOptions
-        = [&documentNode](const QString& _key,
-                          std::function<void(const ChronometerOptions&)> _setter) {
-              const auto node = documentNode.firstChildElement(_key);
-              if (!node.isNull()) {
-                  ChronometerOptions options;
-                  options.type = static_cast<ChronometerType>(node.attribute("type").toInt());
-                  switch (options.type) {
-                  default:
-                  case ChronometerType::Page: {
-                      options.page.seconds = node.attribute("seconds").toInt();
-                      break;
-                  }
+    auto setChronometerOptions = [&documentNode](
+                                     const QString& _key,
+                                     std::function<void(const ChronometerOptions&)> _setter) {
+        const auto node = documentNode.firstChildElement(_key);
+        if (!node.isNull()) {
+            ChronometerOptions options;
+            options.type = static_cast<ChronometerType>(node.attribute("type").toInt());
+            switch (options.type) {
+            default:
+            case ChronometerType::Page: {
+                options.page.seconds = node.attribute("seconds").toInt();
+                break;
+            }
 
-                  case ChronometerType::Characters: {
-                      options.characters.seconds = node.attribute("characters").toInt();
-                      options.characters.seconds = node.attribute("consider_spaces") == "true";
-                      options.characters.seconds = node.attribute("seconds").toInt();
-                      break;
-                  }
+            case ChronometerType::Characters: {
+                options.characters.characters = node.attribute("characters").toInt();
+                options.characters.considerSpaces = node.attribute("consider_spaces") == "true";
+                options.characters.seconds = node.attribute("seconds").toInt();
+                break;
+            }
 
-                  case ChronometerType::Sophocles: {
-                      options.sophocles.secsPerAction = node.attribute("spa").toDouble();
-                      options.sophocles.secsPerEvery50Action = node.attribute("sp50a").toDouble();
-                      options.sophocles.secsPerDialogue = node.attribute("spd").toDouble();
-                      options.sophocles.secsPerEvery50Dialogue = node.attribute("sp50d").toDouble();
-                      options.sophocles.secsPerSceneHeading = node.attribute("spsh").toDouble();
-                      options.sophocles.secsPerEvery50SceneHeading
-                          = node.attribute("sp50sh").toDouble();
-                      break;
-                  }
-                  }
-                  _setter(options);
-              }
-          };
+            case ChronometerType::Sophocles: {
+                options.sophocles.secsPerAction = node.attribute("spa").toDouble();
+                options.sophocles.secsPerEvery50Action = node.attribute("sp50a").toDouble();
+                options.sophocles.secsPerDialogue = node.attribute("spd").toDouble();
+                options.sophocles.secsPerEvery50Dialogue = node.attribute("sp50d").toDouble();
+                options.sophocles.secsPerSceneHeading = node.attribute("spsh").toDouble();
+                options.sophocles.secsPerEvery50SceneHeading = node.attribute("sp50sh").toDouble();
+                break;
+            }
+            }
+            _setter(options);
+        }
+    };
     if (auto nameNode = documentNode.firstChildElement(kNameKey); !nameNode.isNull()) {
         setName(nameNode.text());
     }
