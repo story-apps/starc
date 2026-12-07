@@ -156,6 +156,7 @@ public:
      */
     void addItemDraft(StructureModelItem* _item, const QString& _name, const QColor& _color,
                       bool _readOnly, const QByteArray& _content, bool _comparison);
+    bool moveItemDraft(StructureModelItem* _item, int _fromTab, int _toTab);
     void startItemDraft(StructureModelItem* _item, const QString& _name, const QColor& _color,
                         bool _lockPrevious, const QByteArray& _content);
     void updateItemDraft(StructureModelItem* _item, int _draftIndex, const QString& _name,

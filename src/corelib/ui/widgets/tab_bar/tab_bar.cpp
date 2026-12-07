@@ -103,6 +103,7 @@ public:
 
     bool isFixed = false;
     bool isMovable = false;
+    MoveMode moveMode = MoveMode::Immediate;
 
     QVector<Tab> tabs;
     int currentTabIndex = 0;
@@ -378,11 +379,17 @@ void TabBar::setFixed(bool fixed)
 
 void TabBar::setMovable(bool _movable)
 {
-    if (d->isMovable == _movable) {
+    setMovable(_movable, MoveMode::Immediate);
+}
+
+void TabBar::setMovable(bool _movable, MoveMode _mode)
+{
+    if (d->isMovable == _movable && d->moveMode == _mode) {
         return;
     }
 
     d->isMovable = _movable;
+    d->moveMode = _mode;
     d->cancelMouseGesture();
     QScroller::scroller(this)->stop();
 
@@ -948,6 +955,9 @@ void TabBar::mouseMoveEvent(QMouseEvent* _event)
 
         update();
 
+        if (d->moveMode == MoveMode::RequestOnDrop) {
+            return;
+        }
         const int from = d->dragState.draggedIndex;
         const auto target = d->tabAt(_event->pos());
         if (!target.isValid()) {
@@ -1055,6 +1065,13 @@ void TabBar::mouseReleaseEvent(QMouseEvent* _event)
         d->dragState.draggedTab = {};
         if (wasDragging) {
             update();
+            if (d->moveMode == MoveMode::RequestOnDrop) {
+                const int to = tabAt(_event->pos());
+                const int from = d->dragState.pressedIndex;
+                if (to >= 0 && to != from) {
+                    emit tabMoveRequested(from, to);
+                }
+            }
             return;
         }
 

@@ -7,6 +7,7 @@
 #include <ui/widgets/tab_bar/tab_bar.h>
 #include <utils/helpers/color_helper.h>
 
+#include <QUuid>
 #include <QVBoxLayout>
 #include <QVariantAnimation>
 
@@ -34,6 +35,7 @@ public:
 
     Widget* documentEditorPage = nullptr;
     TabBar* documentDrafts = nullptr;
+    QVector<QUuid> draftUuids;
     QVariantAnimation documentDraftsHeightAnimation;
     StackWidget* documentEditor = nullptr;
 };
@@ -145,6 +147,9 @@ ProjectView::ProjectView(QWidget* _parent)
     connect(d->defaultPageAddItemButton, &Body1LinkLabel::clicked, this,
             &ProjectView::createNewItemPressed);
     connect(d->documentDrafts, &TabBar::currentIndexChanged, this, &ProjectView::showDraftPressed);
+    connect(d->documentDrafts, &TabBar::tabMoveRequested, this, [this](int from, int to) {
+        emit moveDraftRequested(d->draftUuids.value(from), d->draftUuids.value(to));
+    });
     connect(d->documentDrafts, &TabBar::customContextMenuRequested, this,
             [this](const QPoint _position) {
                 emit showDraftContextMenuPressed(d->documentDrafts->tabAt(_position));
@@ -200,6 +205,7 @@ void ProjectView::addEditor(QWidget* _widget)
 
 void ProjectView::setDocumentDrafts(const BusinessLayer::StructureModelItem* _item)
 {
+    d->draftUuids = { _item->uuid() };
     if (d->documentDrafts->count() == 1 && _item->drafts().isEmpty()) {
         setDraftsVisible(false);
         return;
@@ -213,8 +219,11 @@ void ProjectView::setDocumentDrafts(const BusinessLayer::StructureModelItem* _it
     const auto lastActiveDraft = d->documentDrafts->currentTab();
 
     d->documentDrafts->removeAllTabs();
-    d->documentDrafts->addTab(_item->draftName(), u8"\U000F0765", _item->draftColor());
+    d->documentDrafts->addTab(_item->draftName(),
+                             _item->isReadOnly() ? u8"\U000F033E" : u8"\U000F0765",
+                             _item->draftColor());
     for (const auto draft : _item->drafts()) {
+        d->draftUuids.append(draft->uuid());
         d->documentDrafts->addTab(draft->name(),
                                   draft->isComparison()
                                       ? u8"\U000F1492"
@@ -228,6 +237,11 @@ void ProjectView::setDocumentDrafts(const BusinessLayer::StructureModelItem* _it
     d->documentDraftsHeightAnimation.setEndValue(d->documentDrafts->sizeHint().height());
 
     setDraftsVisible(d->documentDrafts->count() > 1);
+}
+
+void ProjectView::setDraftsMovable(bool _movable)
+{
+    d->documentDrafts->setMovable(_movable, TabBar::MoveMode::RequestOnDrop);
 }
 
 void ProjectView::setDraftsVisible(bool _visible)
@@ -257,6 +271,11 @@ void ProjectView::setDraftsVisible(bool _visible)
 int ProjectView::currentDraft() const
 {
     return d->documentDrafts->currentTab();
+}
+
+QUuid ProjectView::currentDraftUuid() const
+{
+    return d->draftUuids.value(currentDraft());
 }
 
 void ProjectView::setCurrentDraft(int _index)

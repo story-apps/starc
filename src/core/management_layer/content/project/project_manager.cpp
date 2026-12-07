@@ -250,7 +250,8 @@ public:
     /**
      * @brief Режим редакитрования заданного документа
      */
-    DocumentEditingMode documentEditingMode(BusinessLayer::StructureModelItem* _documentItem) const;
+    DocumentEditingMode documentEditingMode(BusinessLayer::StructureModelItem* _documentItem,
+                                           bool _respectDraftLock = true) const;
 
     /**
      * @brief Добавить документ в проект
@@ -948,9 +949,9 @@ void ProjectManager::Implementation::openCurrentDocumentInNewWindow()
 }
 
 DocumentEditingMode ProjectManager::Implementation::documentEditingMode(
-    BusinessLayer::StructureModelItem* _documentItem) const
+    BusinessLayer::StructureModelItem* _documentItem, bool _respectDraftLock) const
 {
-    if (_documentItem->isReadOnly() || isInsideRecycleBin(_documentItem)) {
+    if ((_respectDraftLock && _documentItem->isReadOnly()) || isInsideRecycleBin(_documentItem)) {
         return DocumentEditingMode::Read;
     }
 
@@ -1325,15 +1326,17 @@ void ProjectManager::Implementation::editDraft(const QModelIndex& _itemIndex, in
     // Редактируем основной драфт
     //
     if (_draftIndex == -1) {
-        dialog->editCurrent(item->draftName(), item->draftColor());
+        dialog->edit(item->draftName(), item->draftColor(), item->isReadOnly(), false);
         connect(dialog, &Ui::CreateDraftDialog::savePressed, view.active,
-                [this, item, dialog](const QString& _name, const QColor& _color) {
+                [this, item, dialog](const QString& _name, const QColor& _color, int, bool _readOnly) {
                     dialog->hideDialog();
 
+                    item->setReadOnly(_readOnly);
                     item->setDraftName(_name);
                     item->setDraftColor(_color);
                     projectStructureModel->updateItem(item);
                     view.active->setDocumentDrafts(item);
+                    updateViewsEditingMode();
                 });
     }
     //
@@ -2188,26 +2191,22 @@ Ui::IDocumentView* ProjectManager::Implementation::inactiveDocumentView() const
 
 void ProjectManager::Implementation::updateViewsEditingMode()
 {
-    if (auto activeView = activeDocumentView(); activeView != nullptr) {
-        auto item = projectStructureModel->itemForIndex(view.activeIndex);
-        if (view.active->currentDraft() > 0) {
-            if (const auto draftIndex = view.active->currentDraft() - 1;
-                item->drafts().size() > draftIndex) {
-                item = item->drafts().at(draftIndex);
-            }
+    auto updatePane = [this](const QModelIndex& index, Ui::ProjectView* pane, Ui::IDocumentView* editor) {
+        if (!index.isValid()) {
+            return;
         }
-        activeView->setEditingMode(documentEditingMode(item));
-    }
-    if (auto inactiveView = inactiveDocumentView(); inactiveView != nullptr) {
-        auto item = projectStructureModel->itemForIndex(view.inactiveIndex);
-        if (view.active->currentDraft() > 0) {
-            if (const auto draftIndex = view.active->currentDraft() - 1;
-                item->drafts().size() > draftIndex) {
-                item = item->drafts().at(draftIndex);
-            }
+        const auto item = aliasedItemForIndex(index);
+        if (item == nullptr) {
+            return;
         }
-        inactiveView->setEditingMode(documentEditingMode(item));
-    }
+        pane->setDraftsMovable(documentEditingMode(item, false) == DocumentEditingMode::Edit);
+        if (editor != nullptr) {
+            const auto draft = item->drafts().value(pane->currentDraft() - 1, item);
+            editor->setEditingMode(documentEditingMode(draft));
+        }
+    };
+    updatePane(view.activeIndex, view.active, activeDocumentView());
+    updatePane(view.inactiveIndex, view.inactive, inactiveDocumentView());
 
     for (auto window : view.windows) {
         const auto item = projectStructureModel->itemForIndex(window.itemIndex);
@@ -2787,6 +2786,37 @@ ProjectManager::ProjectManager(QObject* _parent, QWidget* _parentWidget,
             //
             showViewForDraft(currentItem->drafts().at(_draftIndex - 1));
         });
+        connect(view, &Ui::ProjectView::moveDraftRequested, this, [this, view](const QUuid& from, const QUuid& to) {
+            const auto index = view == d->view.active ? d->view.activeIndex : d->view.inactiveIndex;
+            if (!index.isValid()) {
+                return;
+            }
+            const auto item = d->aliasedItemForIndex(index);
+            if (item == nullptr || d->documentEditingMode(item, false) != DocumentEditingMode::Edit) {
+                return;
+            }
+
+            // Выделение каждой панели должно следовать за открытым в ней драфтом.
+            const auto activeDraft = d->view.active->currentDraftUuid();
+            const auto inactiveDraft = d->view.inactive->currentDraftUuid();
+            if (!d->projectStructureModel->moveItemDraft(item, item->draftTabForUuid(from),
+                                                        item->draftTabForUuid(to))) {
+                return;
+            }
+            auto refresh = [&](const QModelIndex& paneIndex, Ui::ProjectView* pane, const QUuid& draft) {
+                if (!paneIndex.isValid() || d->aliasedItemForIndex(paneIndex) != item) {
+                    return;
+                }
+                const int tab = std::max(0, item->draftTabForUuid(draft));
+                QSignalBlocker blocker(pane);
+                pane->setDocumentDrafts(item);
+                pane->setCurrentDraft(tab);
+                setSettingsValue(documentSettingsKey(item->uuid(), kCurrentDraftKey), tab);
+            };
+            refresh(d->view.inactiveIndex, d->view.inactive, inactiveDraft);
+            refresh(d->view.activeIndex, d->view.active, activeDraft);
+            d->updateViewsEditingMode();
+        });
         connect(view, &Ui::ProjectView::showDraftContextMenuPressed, this, [this](int _draftIndex) {
             const auto currentItemIndex
                 = d->projectStructureProxyModel->mapToSource(d->navigator->currentIndex());
@@ -2800,7 +2830,7 @@ ProjectManager::ProjectManager(QObject* _parent, QWidget* _parentWidget,
                                })
                 != item->drafts().end();
 
-            const auto enabled = d->documentEditingMode(item) == DocumentEditingMode::Edit;
+            const auto enabled = d->documentEditingMode(item, false) == DocumentEditingMode::Edit;
 
             QVector<QAction*> menuActions;
 
@@ -5568,6 +5598,8 @@ void ProjectManager::showView(const QModelIndex& _itemIndex, const QString& _vie
     Log::trace("[ProjectManager] Set view cursors");
     view->setCursors({ d->collaboratorsCursors.begin(), d->collaboratorsCursors.end() });
     Log::trace("[ProjectManager] Set document drafts");
+    d->view.active->setDraftsMovable(d->documentEditingMode(aliasedItem, false)
+                                    == DocumentEditingMode::Edit);
     d->view.active->setDocumentDrafts(aliasedItem);
     Log::trace("[ProjectManager] Show view");
     d->view.active->showEditor(view->asQWidget());

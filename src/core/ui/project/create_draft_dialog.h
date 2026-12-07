@@ -31,11 +31,6 @@ public:
     void setImportFolder(const QString& _path);
 
     /**
-     * @brief Редактировать текущий драфт
-     */
-    void editCurrent(const QString& _name, const QColor& _color);
-
-    /**
      * @brief Редактировать драфт с заданными параметрами
      */
     void edit(const QString& _name, const QColor& _color, bool _readOnly, bool _comparison);

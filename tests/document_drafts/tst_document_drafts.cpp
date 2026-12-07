@@ -73,6 +73,68 @@ private slots:
         QCOMPARE(current->drafts().size(), 1);
         QVERIFY(current->drafts().first()->isComparison());
     }
+
+    void moveDrafts()
+    {
+        std::unique_ptr<Domain::DocumentObject> document(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::Structure, "<document/>", {}));
+        StructureModel model;
+        model.setDocument(document.get());
+        const auto first = QUuid::createUuid();
+        auto item = new StructureModelItem(first, Domain::DocumentObjectType::SimpleText,
+                                           "Document", "First", Qt::yellow, true, false, false);
+        model.prependItem(item);
+        model.startItemDraft(item, "Second", Qt::red, false, {});
+        const auto second = item->uuid();
+        model.startItemDraft(item, "Third", Qt::blue, true, {});
+        const auto third = item->uuid();
+        model.addItemDraft(item, "Comparison", {}, true, {}, true);
+        const auto comparison = item->drafts().last()->uuid();
+        QSignalSpy promotions(&model, &StructureModel::currentDraftChanged);
+        int additions = 0;
+        connect(&model, &StructureModel::documentAdded, this, [&] { ++additions; });
+
+        QVERIFY(model.moveItemDraft(item, 1, 2));
+        QCOMPARE(item->uuid(), third);
+        QCOMPARE(item->drafts().at(0)->uuid(), first);
+        QCOMPARE(promotions.count(), 0);
+
+        QVERIFY(model.moveItemDraft(item, 0, 2));
+        QCOMPARE(item->uuid(), first);
+        QCOMPARE(item->drafts().at(0)->uuid(), second);
+        QCOMPARE(item->drafts().at(1)->uuid(), third);
+        QVERIFY(model.moveItemDraft(item, 2, 0));
+        QVERIFY(model.moveItemDraft(item, 2, 0));
+        QCOMPARE(item->uuid(), second);
+        QCOMPARE(item->name(), QString("Document"));
+        QCOMPARE(item->color(), QColor(Qt::yellow));
+        QCOMPARE(item->draftName(), QString("Second"));
+        QCOMPARE(item->draftColor(), QColor(Qt::red));
+        QVERIFY(item->isReadOnly());
+        QCOMPARE(item->drafts().at(0)->uuid(), third);
+        QCOMPARE(item->drafts().at(1)->uuid(), first);
+        QCOMPARE(item->drafts().at(2)->uuid(), comparison);
+        QVERIFY(!model.moveItemDraft(item, 1, 3));
+        QVERIFY(!model.moveItemDraft(item, 3, 0));
+        QVERIFY(!model.moveItemDraft(item, 0, 0));
+        QVERIFY(!model.moveItemDraft(item, -1, 0));
+        QVERIFY(!model.moveItemDraft(item, 0, 4));
+        QCOMPARE(promotions.count(), 3);
+        QCOMPARE(additions, 0);
+
+        model.reassignContent();
+        StructureModel reopened;
+        reopened.setDocument(document.get());
+        const auto current = reopened.itemForUuid(second);
+        QVERIFY(current && current->isReadOnly());
+        QCOMPARE(current->drafts().size(), 3);
+        QCOMPARE(current->drafts().at(0)->uuid(), third);
+        QCOMPARE(current->drafts().at(1)->uuid(), first);
+        QCOMPARE(current->drafts().at(2)->uuid(), comparison);
+        reopened.removeItemDraft(current, -1);
+        QCOMPARE(current->uuid(), third);
+        QVERIFY(!current->isReadOnly());
+    }
 };
 
 QTEST_GUILESS_MAIN(DocumentDraftsTest)

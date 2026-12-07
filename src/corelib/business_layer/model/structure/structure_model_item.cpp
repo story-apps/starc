@@ -193,10 +193,49 @@ StructureModelItem* StructureModelItem::addDraft(const QString& _name, const QCo
 
 void StructureModelItem::startDraft(const QString& _name, const QColor& _color, bool _lockPrevious)
 {
-    auto previous = addDraft(d->draftName, d->draftColor, _lockPrevious, false);
+    auto previous = addDraft(d->draftName, d->draftColor, _lockPrevious || isReadOnly(), false);
+    setReadOnly(false);
     std::swap(d->uuid, previous->d->uuid);
     setDraftName(_name);
     setDraftColor(_color);
+}
+
+int StructureModelItem::draftTabForUuid(const QUuid& _uuid) const
+{
+    if (_uuid == uuid()) {
+        return 0;
+    }
+    for (int i = 0; i < d->drafts.size(); ++i) {
+        if (d->drafts.at(i)->uuid() == _uuid) {
+            return i + 1;
+        }
+    }
+    return -1;
+}
+
+bool StructureModelItem::moveDraft(int _fromTab, int _toTab)
+{
+    const int last = d->drafts.size();
+    if (_fromTab == _toTab || _fromTab < 0 || _fromTab > last || _toTab < 0 || _toTab > last
+        || (_fromTab > 0 && d->drafts.at(_fromTab - 1)->isComparison())
+        || (_toTab > 0 && d->drafts.at(_toTab - 1)->isComparison())) {
+        return false;
+    }
+
+    if (_fromTab > 0 && _toTab > 0) {
+        d->drafts.move(_fromTab - 1, _toTab - 1);
+        return true;
+    }
+
+    // Первая вкладка хранится в самом элементе структуры.
+    auto previous = d->drafts.takeAt(_fromTab == 0 ? 0 : _fromTab - 1);
+    std::swap(d->uuid, previous->d->uuid);
+    std::swap(d->draftName, previous->d->name);
+    std::swap(d->draftColor, previous->d->color);
+    std::swap(d->readOnly, previous->d->readOnly);
+    previous->setDraftName(previous->name());
+    d->drafts.insert(_toTab == 0 ? 0 : _toTab - 1, previous);
+    return true;
 }
 
 bool StructureModelItem::removeDraft(int _draftIndex)
@@ -208,6 +247,7 @@ bool StructureModelItem::removeDraft(int _draftIndex)
 
         const auto previous = d->drafts.first();
         d->uuid = previous->uuid();
+        setReadOnly(previous->isReadOnly());
         setDraftName(previous->name());
         setDraftColor(previous->color());
         _draftIndex = 0;

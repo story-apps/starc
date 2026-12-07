@@ -256,20 +256,6 @@ void CreateDraftDialog::setImportFolder(const QString& _path)
     d->importFolder = _path;
 }
 
-void CreateDraftDialog::editCurrent(const QString& _name, const QColor& _color)
-{
-    d->state = Edit;
-    updateTranslations();
-
-    d->draftHint->hide();
-    d->draftName->setText(_name);
-    d->draftName->setTrailingIconColor(_color);
-    d->draftColorPopup->setSelectedColor(_color);
-    d->sourceDraft->hide();
-    d->sourceFileForImport->hide();
-    d->lockEditingDraft->hide();
-}
-
 void CreateDraftDialog::edit(const QString& _name, const QColor& _color, bool _readOnly,
                              bool _comparison)
 {
