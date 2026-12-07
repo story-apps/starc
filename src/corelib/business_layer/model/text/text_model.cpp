@@ -2154,6 +2154,7 @@ void TextModel::clearDocument()
     beginResetModelTransaction();
     if (d->rootItem->hasChildren()) {
         d->rootItem->removeItems(0, d->rootItem->childCount() - 1);
+        d->contentHash.clear();
     }
     endResetModelTransaction();
 }

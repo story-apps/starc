@@ -495,6 +495,7 @@ void TextModelGroupItem::readContent(QXmlStreamReader& _contentReader)
         currentTag = xml::readNextElement(_contentReader);
     }
 
+    bool isChangesHandled = false;
     if (currentTag == xml::kContentTag) {
         xml::readNextElement(_contentReader); // next item
         QVector<AbstractModelItem*> children;
@@ -537,13 +538,16 @@ void TextModelGroupItem::readContent(QXmlStreamReader& _contentReader)
         //
         if (!children.isEmpty()) {
             appendItems(children);
+            isChangesHandled = true; // appendItems уже вызвал handleChange()
         }
     }
 
     //
     // Соберём заголовок, текст группы и прочие параметры
     //
-    handleChange();
+    if (!isChangesHandled) {
+        handleChange();
+    }
 }
 
 QByteArray TextModelGroupItem::toXml() const
