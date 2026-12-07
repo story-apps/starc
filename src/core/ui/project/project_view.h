@@ -59,11 +59,13 @@ public:
      * @brief Настроить видимость списка драфтов документа
      */
     void setDraftsVisible(bool _visible);
+    void setDraftsMovable(bool _movable);
 
     /**
      * @brief Задать текущий драфт
      */
     int currentDraft() const;
+    QUuid currentDraftUuid() const;
     void setCurrentDraft(int _index);
 
 signals:
@@ -77,6 +79,7 @@ signals:
      * @note 0 - текущий драфт, последующие индексы идут увеличнными на единицу
      */
     void showDraftPressed(int _versionIndex);
+    void moveDraftRequested(const QUuid& _from, const QUuid& _to);
 
     /**
      * @brief Пользователь вызвал контекстное меню драфта

@@ -125,7 +125,7 @@ StructureModelItem* StructureModel::Implementation::buildItem(const QDomElement&
         // TODO: выпилить метку текущего драфта и его цвет в версии 0.9.0
         //
         : tr("Current draft");
-    const auto readOnly = false;
+    const bool readOnly = _node.attribute(kReadOnlyAttribute) == "true";
     const auto comparison = false;
     auto item = new StructureModelItem(
         QUuid::fromString(_node.attribute(kUuidAttribute)),
@@ -218,6 +218,9 @@ QByteArray StructureModel::Implementation::toXml(Domain::DocumentObject* _struct
                         ColorHelper::toString(_item->draftColor()), kVisibleAttribute,
                         (_item->isVisible() ? "true" : "false"))
                    .toUtf8();
+        if (_item->isReadOnly()) {
+            xml += QString(" %1=\"true\"").arg(kReadOnlyAttribute).toUtf8();
+        }
         if (_item->drafts().isEmpty() && !_item->hasChildren()) {
             xml += "/>\n";
             return;
@@ -1280,6 +1283,22 @@ void StructureModel::addItemDraft(StructureModelItem* _item, const QString& _nam
                        newVersion->name(), _content);
 
     emit draftAdded(_item->uuid());
+}
+
+bool StructureModel::moveItemDraft(StructureModelItem* _item, int _fromTab, int _toTab)
+{
+    if (_item == nullptr) {
+        return false;
+    }
+    const auto previous = _item->uuid();
+    if (!_item->moveDraft(_fromTab, _toTab)) {
+        return false;
+    }
+    updateItem(_item);
+    if (_item->uuid() != previous) {
+        emit currentDraftChanged(previous, _item->uuid());
+    }
+    return true;
 }
 
 void StructureModel::startItemDraft(StructureModelItem* _item, const QString& _name,
