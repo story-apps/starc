@@ -289,6 +289,8 @@ public:
     /**
      * @brief Удалить драфт
      */
+    bool restoreOpenDraft(BusinessLayer::StructureModelItem* _host, Ui::ProjectView* _pane,
+                          const QUuid& _draftUuid);
     void refreshDraftViews(BusinessLayer::StructureModelItem* _item, int _removedTab = -1);
     void removeDraft(const QModelIndex& _itemIndex, int _draftIndex);
 
@@ -1203,12 +1205,16 @@ BusinessLayer::StructureModelItem* ProjectManager::Implementation::aliasedItemFo
         return item;
     }
 
-    auto model = modelsFacade.modelFor(item->uuid());
-    if (model == nullptr) {
-        return item;
+    const auto textType = item->type() == Domain::DocumentObjectType::ScreenplayTreatment
+        ? Domain::DocumentObjectType::ScreenplayText
+        : Domain::DocumentObjectType::NovelText;
+    for (int i = 0; i < item->parent()->childCount(); ++i) {
+        const auto sibling = item->parent()->childAt(i);
+        if (sibling->type() == textType) {
+            return sibling;
+        }
     }
-
-    return projectStructureModel->itemForUuid(model->document()->uuid());
+    return item;
 }
 
 void ProjectManager::Implementation::createNewDraft(const QModelIndex& _itemIndex)
@@ -1287,6 +1293,28 @@ void ProjectManager::Implementation::createNewDraft(const QModelIndex& _itemInde
             &Ui::CreateDraftDialog::deleteLater);
 
     dialog->showDialog();
+}
+
+bool ProjectManager::Implementation::restoreOpenDraft(BusinessLayer::StructureModelItem* _host,
+                                                       Ui::ProjectView* _pane,
+                                                       const QUuid& _draftUuid)
+{
+    const int tab = _host->draftTabForUuid(_draftUuid);
+    if (tab < 0 || _pane->currentEditor() == nullptr) {
+        return false;
+    }
+
+    _pane->setDocumentDrafts(_host, _draftUuid);
+    const auto plugin = pluginsBuilder.plugin(_pane == view.active ? view.activeViewMimeType
+                                                                   : view.inactiveViewMimeType);
+    if (plugin != nullptr) {
+        const auto editor = _pane == view.left ? plugin->view() : plugin->secondaryView();
+        if (editor != nullptr) {
+            const auto draft = tab == 0 ? _host : _host->drafts().at(tab - 1);
+            editor->setEditingMode(documentEditingMode(draft));
+        }
+    }
+    return true;
 }
 
 void ProjectManager::Implementation::refreshDraftViews(BusinessLayer::StructureModelItem* _item,
@@ -2444,6 +2472,20 @@ ProjectManager::ProjectManager(QObject* _parent, QWidget* _parentWidget,
     connect(d->projectStructureModel, &BusinessLayer::StructureModel::dataChanged, this,
             [this](const QModelIndex& _topLeft, const QModelIndex& _bottomRight) {
                 if (_topLeft != _bottomRight) {
+                    return;
+                }
+
+                if (d->projectStructureModel->isChangesApplyingInProcess()) {
+                    const auto changed = d->projectStructureModel->itemForIndex(_topLeft);
+                    auto refresh = [&](const QModelIndex& index, Ui::ProjectView* pane) {
+                        if (index.isValid() && d->aliasedItemForIndex(index) == changed) {
+                            if (!d->restoreOpenDraft(changed, pane, pane->currentDraftUuid())) {
+                                pane->setDocumentDrafts(changed);
+                            }
+                        }
+                    };
+                    refresh(d->view.activeIndex, d->view.active);
+                    refresh(d->view.inactiveIndex, d->view.inactive);
                     return;
                 }
 
@@ -4597,6 +4639,21 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
     for (const auto& change : _documentInfo.changes) {
         changes.append(change.redoPatch);
     }
+    // Полная замена структуры пересоздаёт элементы дерева. Сохраняем отдельно
+    // выбранную строку (она может быть алиасом) и драфт, открытый в каждой панели.
+    const bool replacingStructure = documentType == Domain::DocumentObjectType::Structure;
+    const auto sourceUuid = [&](const QModelIndex& index) {
+        return replacingStructure && index.isValid()
+            ? d->projectStructureModel->itemForIndex(index)->uuid()
+            : QUuid{};
+    };
+    const auto activeSource = sourceUuid(d->view.activeIndex);
+    const auto inactiveSource = sourceUuid(d->view.inactiveIndex);
+    const auto activeDraft = d->view.active->currentDraftUuid();
+    const auto inactiveDraft = d->view.inactive->currentDraftUuid();
+    QSignalBlocker navigatorBlocker(replacingStructure && !activeSource.isNull()
+                                        ? d->navigator : nullptr);
+
     documentModel->mergeDocumentChanges(_documentInfo.content, changes);
 
     //
@@ -4765,21 +4822,27 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
     // Если обновилась структура, восстановим последний выделенный элемент
     //
     if (document->type() == Domain::DocumentObjectType::Structure) {
-        //
-        // ... сбрасываем индекс активного элемента
-        //
-        d->view.activeIndex = {};
-        //
-        // ... восстанавливаем состояние навигатора
-        //
-        restoreCurrentProjectState(d->projectPath);
-        //
-        // ... если новый элемент выделен не был, то определим индекс вручную
-        //
-        if (!d->view.activeIndex.isValid()) {
-            d->view.activeIndex
-                = d->projectStructureProxyModel->mapToSource(d->navigator->currentIndex());
+        auto restorePane = [&](const QUuid& source, const QUuid& draft, Ui::ProjectView* pane,
+                               QModelIndex& index) {
+            index = source.isNull() ? QModelIndex{}
+                                    : d->projectStructureModel->documentIndexForUuid(source);
+            return index.isValid() && d->restoreOpenDraft(d->aliasedItemForIndex(index), pane, draft);
+        };
+        restorePane(inactiveSource, inactiveDraft, d->view.inactive, d->view.inactiveIndex);
+        if (restorePane(activeSource, activeDraft, d->view.active, d->view.activeIndex)) {
+            const auto state = settingsValue(DataStorageLayer::projectStructureKey(d->projectPath));
+            d->navigator->restoreState(d->projectStructureModel->isNewProject(), state);
+            d->setCurrentIndex(d->view.activeIndex);
+        } else {
+            navigatorBlocker.unblock();
+            d->view.activeIndex = {};
+            restoreCurrentProjectState(d->projectPath);
+            if (!d->view.activeIndex.isValid()) {
+                d->view.activeIndex
+                    = d->projectStructureProxyModel->mapToSource(d->navigator->currentIndex());
+            }
         }
+        navigatorBlocker.unblock();
     }
     //
     // Если не структура, а какая-либо из моделей, то обновим представление для неё

@@ -9,3 +9,6 @@ else:CORELIB_DIR = $$STARC_BUILD
 LIBS += -L$$CORELIB_DIR -lcorelib
 QMAKE_RPATHDIR += $$CORELIB_DIR
 SOURCES += tst_document_drafts.cpp
+INCLUDEPATH += $$PWD/../../src/core
+HEADERS += $$PWD/../../src/core/ui/project/project_view.h
+SOURCES += $$PWD/../../src/core/ui/project/project_view.cpp
