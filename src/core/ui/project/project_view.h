@@ -2,6 +2,8 @@
 
 #include <ui/widgets/stack_widget/stack_widget.h>
 
+#include <QUuid>
+
 
 namespace BusinessLayer {
 class StructureModelItem;
@@ -53,7 +55,8 @@ public:
     /**
      * @brief Задать драфты документа для отображения
      */
-    void setDocumentDrafts(const BusinessLayer::StructureModelItem* _item);
+    void setDocumentDrafts(const BusinessLayer::StructureModelItem* _item,
+                           const QUuid& _selectedDraft = {});
 
     /**
      * @brief Настроить видимость списка драфтов документа

@@ -203,7 +203,8 @@ void ProjectView::addEditor(QWidget* _widget)
     d->documentEditor->addWidget(_widget);
 }
 
-void ProjectView::setDocumentDrafts(const BusinessLayer::StructureModelItem* _item)
+void ProjectView::setDocumentDrafts(const BusinessLayer::StructureModelItem* _item,
+                                    const QUuid& _selectedDraft)
 {
     d->draftUuids = { _item->uuid() };
     if (d->documentDrafts->count() == 1 && _item->drafts().isEmpty()) {
@@ -231,7 +232,8 @@ void ProjectView::setDocumentDrafts(const BusinessLayer::StructureModelItem* _it
                                   draft->color());
     }
 
-    d->documentDrafts->setCurrentTab(lastActiveDraft);
+    const int selected = d->draftUuids.indexOf(_selectedDraft);
+    d->documentDrafts->setCurrentTab(selected >= 0 ? selected : lastActiveDraft);
 
     d->documentDraftsHeightAnimation.setStartValue(0);
     d->documentDraftsHeightAnimation.setEndValue(d->documentDrafts->sizeHint().height());

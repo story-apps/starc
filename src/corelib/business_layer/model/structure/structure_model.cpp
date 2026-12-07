@@ -1190,6 +1190,22 @@ StructureModelItem* StructureModel::itemForUuid(const QUuid& _uuid) const
     return search(d->rootItem);
 }
 
+QModelIndex StructureModel::documentIndexForUuid(const QUuid& _uuid) const
+{
+    const auto item = itemForUuid(_uuid);
+    if (item == nullptr || item->parent() == nullptr) {
+        return {};
+    }
+    const auto parent = item->parent();
+    for (int row = 0; row < parent->childCount(); ++row) {
+        const auto host = parent->childAt(row);
+        if (host == item || host->drafts().contains(item)) {
+            return indexForItem(host);
+        }
+    }
+    return {};
+}
+
 StructureModelItem* StructureModel::itemForType(Domain::DocumentObjectType _type) const
 {
     //
