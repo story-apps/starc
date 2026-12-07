@@ -124,6 +124,7 @@ public:
      * @brief Получить элемент имеющий заданный юид
      */
     StructureModelItem* itemForUuid(const QUuid& _uuid) const;
+    QModelIndex documentIndexForUuid(const QUuid& _uuid) const;
 
     /**
      * @brief Получить элемент имеющий заданный тип

@@ -3,6 +3,8 @@
 #include <domain/document_object.h>
 #include <domain/objects_builder.h>
 
+#include <ui/project/project_view.h>
+
 #include <QtTest>
 #include <memory>
 
@@ -135,7 +137,71 @@ private slots:
         QCOMPARE(current->uuid(), third);
         QVERIFY(!current->isReadOnly());
     }
+
+    void collaboratorCreatesDraft_data()
+    {
+        QTest::addColumn<bool>("snapshot");
+        QTest::addColumn<bool>("hasHistory");
+        QTest::newRow("first addition, patch") << false << false;
+        QTest::newRow("first addition, full structure") << true << false;
+        QTest::newRow("existing drafts, patch") << false << true;
+        QTest::newRow("existing drafts, full structure") << true << true;
+    }
+
+    void collaboratorCreatesDraft()
+    {
+        QFETCH(bool, snapshot);
+        QFETCH(bool, hasHistory);
+        const auto makeDocument = [](const QByteArray& xml) {
+            return std::unique_ptr<Domain::DocumentObject>(Domain::ObjectsBuilder::createDocument(
+                {}, QUuid::createUuid(), Domain::DocumentObjectType::Structure, xml, {}));
+        };
+        auto remoteDocument = makeDocument("<document/>");
+        StructureModel remote;
+        remote.setDocument(remoteDocument.get());
+        const auto first = QUuid::createUuid();
+        auto host = new StructureModelItem(first, Domain::DocumentObjectType::SimpleText,
+                                           "Document", "Draft", {}, true, false, false);
+        remote.prependItem(host);
+        if (hasHistory) {
+            remote.startItemDraft(host, "Draft", {}, false, {});
+        }
+        const auto latest = host->uuid();
+        remote.reassignContent();
+
+        auto localDocument = makeDocument(remoteDocument->content());
+        StructureModel local;
+        local.setDocument(localDocument.get());
+        Ui::ProjectView editingLatest, editingEarlier;
+        editingLatest.setDocumentDrafts(local.itemForUuid(latest));
+        editingEarlier.setDocumentDrafts(local.itemForUuid(latest));
+        editingEarlier.setCurrentDraft(hasHistory ? 1 : 0);
+        QSignalSpy switches(&editingLatest, &Ui::ProjectView::showDraftPressed);
+        QSignalSpy earlierSwitches(&editingEarlier, &Ui::ProjectView::showDraftPressed);
+
+        remote.startItemDraft(host, "Draft", {}, false, {});
+        const auto patch = remote.adoptDocumentChanges(localDocument->content()).second;
+        remote.reassignContent();
+        if (snapshot) {
+            QVERIFY(local.mergeDocumentChanges(remoteDocument->content(), {}));
+        } else {
+            local.applyDocumentChanges({ patch });
+        }
+        const auto index = local.documentIndexForUuid(latest);
+        QVERIFY(index.isValid());
+        QCOMPARE(index, local.documentIndexForUuid(first));
+        auto updatedHost = local.itemForIndex(index);
+        QCOMPARE(updatedHost->uuid(), host->uuid());
+        editingLatest.setDocumentDrafts(updatedHost, editingLatest.currentDraftUuid());
+        editingEarlier.setDocumentDrafts(updatedHost, editingEarlier.currentDraftUuid());
+        QCOMPARE(editingLatest.currentDraftUuid(), latest);
+        QCOMPARE(editingEarlier.currentDraftUuid(), first);
+        QCOMPARE(editingLatest.currentDraft(), 1);
+        QCOMPARE(editingEarlier.currentDraft(), hasHistory ? 2 : 1);
+        QCOMPARE(switches.count(), 0);
+        QCOMPARE(earlierSwitches.count(), 0);
+    }
 };
 
-QTEST_GUILESS_MAIN(DocumentDraftsTest)
+QTEST_MAIN(DocumentDraftsTest)
 #include "tst_document_drafts.moc"
