@@ -87,6 +87,8 @@ public:
     StructureModelItem* addDraft(const QString& _name, const QColor& _color, bool _readOnly,
                                  bool _comparison);
     void startDraft(const QString& _name, const QColor& _color, bool _lockPrevious);
+    int draftTabForUuid(const QUuid& _uuid) const;
+    bool moveDraft(int _fromTab, int _toTab);
     bool removeDraft(int _draftIndex);
 
     /**

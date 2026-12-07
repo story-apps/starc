@@ -22,7 +22,9 @@ public:
     /**
      *  @brief Разрешить перенос вкладок после удержания левой кнопки мыши
      */
+    enum class MoveMode { Immediate, RequestOnDrop };
     void setMovable(bool _movable);
+    void setMovable(bool _movable, MoveMode _mode);
 
     /**
      * @brief Количество вкладок
@@ -92,6 +94,7 @@ signals:
      *  @brief Вкладка перемещена; индексы включают скрытые вкладки
      */
     void tabMoved(int _from, int _to);
+    void tabMoveRequested(int _from, int _to);
 
     /**
      * @brief Нажата кнопка активной вкладки
