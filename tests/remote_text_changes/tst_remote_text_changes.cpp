@@ -258,6 +258,49 @@ private slots:
         QCOMPARE(editor->cursorRect().top(), oldTop);
     }
 
+    void remoteSceneCharactersSurviveAutofill()
+    {
+        std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::ScreenplayText, {}, {}));
+        ScreenplayInformationModel information;
+        ScreenplayDictionariesModel dictionaries;
+        TestModel model;
+        model.setInformationModel(&information);
+        model.setDictionariesModel(&dictionaries);
+        model.setDocument(data.get());
+        auto scene = model.itemForIndex(model.index(0, 0));
+        auto participants = model.createTextItem();
+        participants->setParagraphType(TextParagraphType::SceneCharacters);
+        participants->setText("ALICE");
+        model.appendItem(participants, scene);
+        auto speaker = model.createTextItem();
+        speaker->setParagraphType(TextParagraphType::Character);
+        speaker->setText("ALICE");
+        model.appendItem(speaker, scene);
+
+        Ui::ScreenplayTextEdit editor;
+        editor.setCorrectionOptions(true, false, false);
+        editor.initWithModel(&model);
+
+        const auto before = model.toXml();
+        auto after = before;
+        after.replace("<scene_characters><v><![CDATA[ALICE]]>",
+                      "<scene_characters><v><![CDATA[ALICE, BOB]]>");
+        QVERIFY(after != before);
+        model.applyDocumentChanges({ model.makePatch(before, after) });
+
+        QCOMPARE(model.toXml(), after);
+        QCOMPARE(data->content(), after);
+        QVERIFY(editor.toPlainText().contains("ALICE, BOB"));
+
+        // A subsequent local edit should still update the list of participants.
+        auto cursor = editor.document()->find("ALICE", editor.document()->characterCount() - 1,
+                                              QTextDocument::FindBackward);
+        QVERIFY(!cursor.isNull());
+        cursor.insertText("CAROL");
+        QTRY_VERIFY(model.toXml().contains("<scene_characters><v><![CDATA[CAROL]]>"));
+    }
+
     void preservePosition_data()
     {
         QTest::addColumn<bool>("pageMode");

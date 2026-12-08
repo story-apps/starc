@@ -444,6 +444,16 @@ QPair<int, int> ScreenplayTextCorrector::Implementation::correctSceneCharacters(
                                                                                 int _charsChanged)
 {
     //
+    // Если документ не сценарий, если модель не задана, или если она в состоянии наложения
+    // изменений, не исполняем корректировки
+    //
+    const auto screenplay = qobject_cast<ScreenplayTextDocument*>(document());
+    if (screenplay == nullptr || screenplay->model() == nullptr
+        || screenplay->model()->isChangesApplyingInProcess()) {
+        return { _position, _charsChanged };
+    }
+
+    //
     // Логика тут заложена следующая:
     // - идём в начало сцены
     // - идём в конец сцены, по пути собираем персонажей
@@ -494,16 +504,11 @@ QPair<int, int> ScreenplayTextCorrector::Implementation::correctSceneCharacters(
     QString rxPattern;
     {
         QSet<QString> characterNames;
-        const auto blockData = block.userData();
-        if (blockData != nullptr) {
-            auto screenplayBlockData = static_cast<BusinessLayer::TextBlockData*>(blockData);
-            const auto model
-                = qobject_cast<const ScreenplayTextModel*>(screenplayBlockData->item()->model());
-            if (model != nullptr && model->charactersList() != nullptr) {
-                auto charactersModel = model->charactersList();
-                for (int index = 0; index < charactersModel->rowCount(); ++index) {
-                    characterNames.insert(charactersModel->index(index, 0).data().toString());
-                }
+        if (const auto model = qobject_cast<const ScreenplayTextModel*>(screenplay->model());
+            model != nullptr && model->charactersList() != nullptr) {
+            auto charactersModel = model->charactersList();
+            for (int index = 0; index < charactersModel->rowCount(); ++index) {
+                characterNames.insert(charactersModel->index(index, 0).data().toString());
             }
         }
         for (const auto& characterName : std::as_const(characterNames)) {
