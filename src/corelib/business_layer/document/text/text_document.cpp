@@ -417,21 +417,47 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
         }
 
         //
-        // При корректировке положений блоков нужно учитывать перенос строки
+        // Формируем стиль блока
         //
-        int additionalDistance = 1;
+        const auto& style = documentTemplate().paragraphStyle(textItem->paragraphType());
+        auto blockFormat = style.blockFormat(_cursor.inTable());
         //
-        // Если это не первый абзац, вставим блок для него
+        // ... для докараций, добавим дополнительные флаги
         //
-        if (!_isFirstParagraph) {
-            _cursor.insertBlock();
+        if (textItem->isCorrection()) {
+            blockFormat.setProperty(TextBlockStyle::PropertyIsCorrection, true);
+            blockFormat.setProperty(PageTextEdit::PropertyDontShowCursor, true);
+        }
+        if (textItem->isCorrectionContinued()) {
+            blockFormat.setProperty(TextBlockStyle::PropertyIsCorrectionContinued, true);
+            blockFormat.setTopMargin(0);
+        }
+        if (textItem->isBreakCorrectionStart()) {
+            blockFormat.setProperty(TextBlockStyle::PropertyIsBreakCorrectionStart, true);
+        }
+        if (textItem->isBreakCorrectionEnd()) {
+            blockFormat.setProperty(TextBlockStyle::PropertyIsBreakCorrectionEnd, true);
         }
         //
-        // ... в противном же случае, новый блок нет необходимости вставлять
+        // ... выравнивание
         //
-        else {
+        if (textItem->alignment().has_value()) {
+            blockFormat.setAlignment(textItem->alignment().value());
+        }
+
+        //
+        // При корректировке положений блоков нужно учитывать перенос строки:
+        // - если это не первый абзац, вставим блок для него
+        // - в противном же случае, новый блок нет необходимости вставлять
+        //
+        const int additionalDistance = _isFirstParagraph ? 0 : 1;
+        if (_isFirstParagraph) {
             _isFirstParagraph = false;
-            additionalDistance = 0;
+            _cursor.setBlockFormat(blockFormat);
+            _cursor.setBlockCharFormat(style.charFormat());
+            _cursor.setCharFormat(style.charFormat());
+        } else {
+            _cursor.insertBlock(blockFormat, style.charFormat());
         }
 
         //
@@ -439,43 +465,6 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
         //
         correctPositionsToItems(_cursor.position(), textItem->text().length() + additionalDistance);
         positionsToItems.emplace(_cursor.position(), textItem);
-
-        //
-        // Установим стиль блока
-        //
-        const auto& currentStyle = documentTemplate().paragraphStyle(textItem->paragraphType());
-        _cursor.setBlockFormat(currentStyle.blockFormat(_cursor.inTable()));
-        _cursor.setBlockCharFormat(currentStyle.charFormat());
-        _cursor.setCharFormat(currentStyle.charFormat());
-
-        //
-        // Для докараций, добавим дополнительные флаги
-        //
-        auto decorationFormat = _cursor.block().blockFormat();
-        if (textItem->isCorrection()) {
-            decorationFormat.setProperty(TextBlockStyle::PropertyIsCorrection, true);
-            decorationFormat.setProperty(PageTextEdit::PropertyDontShowCursor, true);
-        }
-        if (textItem->isCorrectionContinued()) {
-            decorationFormat.setProperty(TextBlockStyle::PropertyIsCorrectionContinued, true);
-            decorationFormat.setTopMargin(0);
-        }
-        if (textItem->isBreakCorrectionStart()) {
-            decorationFormat.setProperty(TextBlockStyle::PropertyIsBreakCorrectionStart, true);
-        }
-        if (textItem->isBreakCorrectionEnd()) {
-            decorationFormat.setProperty(TextBlockStyle::PropertyIsBreakCorrectionEnd, true);
-        }
-        _cursor.setBlockFormat(decorationFormat);
-
-        //
-        // ... выравнивание
-        //
-        if (textItem->alignment().has_value()) {
-            auto blockFormat = _cursor.blockFormat();
-            blockFormat.setAlignment(textItem->alignment().value());
-            _cursor.setBlockFormat(blockFormat);
-        }
 
         //
         // Вставим текст абзаца
@@ -2195,6 +2184,32 @@ void TextDocument::processModelReset()
 {
 }
 
+namespace {
+/**
+ * @brief Вспомогательный гард для обновления нумерации в модели после её полного построения
+ */
+class NumberingBatch
+{
+public:
+    explicit NumberingBatch(TextModel* _model)
+        : m_model(_model)
+    {
+        m_model->beginNumberingBatch();
+    }
+
+    ~NumberingBatch()
+    {
+        if (m_model) {
+            m_model->endNumberingBatch();
+        }
+    }
+
+private:
+    Q_DISABLE_COPY(NumberingBatch)
+    QPointer<TextModel> m_model;
+};
+} // namespace
+
 void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, int _charsAdded)
 {
     if (d->model == nullptr || !d->canChangeModel) {
@@ -2205,7 +2220,8 @@ void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, 
         return;
     }
 
-    QScopedValueRollback temporatryState(d->state, DocumentState::Changing);
+    QScopedValueRollback temporaryState(d->state, DocumentState::Changing);
+    const NumberingBatch numberingBatch(d->model);
 
     using namespace BusinessLayer;
 

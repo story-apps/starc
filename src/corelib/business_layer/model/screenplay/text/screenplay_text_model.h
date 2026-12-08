@@ -143,11 +143,6 @@ public:
     std::map<qreal, QColor> itemsBookmarksForEighths() const;
 
     /**
-     * @brief Обновить номера сцен и реплик
-     */
-    void updateNumbering();
-
-    /**
      * @brief Задать блокировку номеров сцен
      */
     void setScenesNumbersLocked(bool _locked);
@@ -182,6 +177,11 @@ protected:
      * @brief Добавляем дополнительную логику после применения патча в модели
      */
     ChangeCursor applyPatch(const QByteArray& _patch) override;
+
+    /**
+     * @brief Обновить номера сцен и реплик
+     */
+    void recalculateNumbering() override;
 
     /**
      * @brief Восстановить xml после сравнения документов

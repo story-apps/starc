@@ -5,7 +5,6 @@
 #include <business_layer/chronometry/chronometer.h>
 #include <business_layer/model/screenplay/screenplay_information_model.h>
 #include <business_layer/templates/screenplay_template.h>
-#include <business_layer/templates/templates_facade.h>
 #include <domain/document_object.h>
 #include <utils/tools/run_once.h>
 
@@ -73,9 +72,9 @@ void ScreenplayTextModelTextItem::updateCounters(bool _force)
     //
     const auto screenplayModel = qobject_cast<const ScreenplayTextModel*>(model());
     Q_ASSERT(screenplayModel);
+    const auto information = screenplayModel->informationModel();
     const auto counters = ScreenplayChronometer::counters(
-        paragraphType(), text(), screenplayModel->informationModel()->templateId(),
-        screenplayModel->informationModel()->chronometerOptions());
+        paragraphType(), text(), information->templateId(), information->chronometerOptions());
     const auto duration = counters.duration;
     const auto eighths = counters.eighths;
 

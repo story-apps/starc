@@ -92,6 +92,16 @@ public:
      * @brief MD5-хэш текущего состояния контента
      */
     mutable QByteArray contentHash;
+
+    /**
+     * @brief Глубина текущего скоупа транзакции перенумерации элементов модели
+     */
+    int numberingUpdateBatchDepth = 0;
+
+    /**
+     * @brief Активен ли запрос на перенумерацию элементов рамках актуального скоупа
+     */
+    bool isNumberingUpdatePending = false;
 };
 
 TextModel::Implementation::Implementation(TextModel* _q, TextModelFolderItem* _rootItem)
@@ -244,6 +254,11 @@ TextModel::TextModel(QObject* _parent, TextModelFolderItem* _rootItem)
           _parent)
     , d(new Implementation(this, _rootItem))
 {
+    connect(this, &TextModel::rowsAboutToBeChanged, this, [this] {
+        beginNumberingBatch();
+        updateNumbering();
+    });
+    connect(this, &TextModel::rowsChanged, this, &TextModel::endNumberingBatch);
 }
 
 TextModel::~TextModel() = default;
@@ -1843,6 +1858,32 @@ QByteArray TextModel::contentHash() const
 {
     d->updateContentHash();
     return d->contentHash;
+}
+
+void TextModel::beginNumberingBatch()
+{
+    ++d->numberingUpdateBatchDepth;
+}
+
+void TextModel::endNumberingBatch()
+{
+    Q_ASSERT(d->numberingUpdateBatchDepth > 0);
+
+    --d->numberingUpdateBatchDepth;
+    if (d->numberingUpdateBatchDepth == 0 && d->isNumberingUpdatePending) {
+        d->isNumberingUpdatePending = false;
+        recalculateNumbering();
+    }
+}
+
+void TextModel::updateNumbering()
+{
+    if (d->numberingUpdateBatchDepth > 0) {
+        d->isNumberingUpdatePending = true;
+        return;
+    }
+
+    recalculateNumbering();
 }
 
 void TextModel::compareWith(const QByteArray& _modelContent, const QString& _rhsName,

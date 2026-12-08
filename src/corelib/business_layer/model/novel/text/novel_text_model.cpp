@@ -38,14 +38,6 @@ public:
     TextModelItem* rootItem() const;
 
     /**
-     * @brief Пересчитать количество сцен
-     */
-    //
-    // TODO: Возможно стоит добавить обновление номеров сцен, как в аналогичных моделях
-    //
-    void updateNumbering();
-
-    /**
      * @brief Пересчитать счетчики элемента и всех детей
      */
     void updateChildrenCounters(const TextModelItem* _item);
@@ -76,11 +68,6 @@ public:
      * @brief Количество сцен
      */
     int scenesCount = 0;
-
-    /**
-     * @brief Запланировано ли обновление нумерации
-     */
-    bool isUpdateNumberingPlanned = false;
 };
 
 NovelTextModel::Implementation::Implementation(NovelTextModel* _q)
@@ -91,39 +78,6 @@ NovelTextModel::Implementation::Implementation(NovelTextModel* _q)
 TextModelItem* NovelTextModel::Implementation::rootItem() const
 {
     return q->itemForIndex({});
-}
-
-void NovelTextModel::Implementation::updateNumbering()
-{
-    if (isUpdateNumberingPlanned) {
-        return;
-    }
-
-    scenesCount = 0;
-    std::function<void(const TextModelItem*)> updateChildNumbering;
-    updateChildNumbering = [this, &updateChildNumbering](const TextModelItem* _item) {
-        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
-            auto childItem = _item->childAt(childIndex);
-            switch (childItem->type()) {
-            case TextModelItemType::Folder: {
-                updateChildNumbering(childItem);
-                break;
-            }
-
-            case TextModelItemType::Group: {
-                auto groupItem = static_cast<TextModelGroupItem*>(childItem);
-                if (groupItem->groupType() == TextGroupType::Scene) {
-                    ++scenesCount;
-                }
-                break;
-            }
-
-            default:
-                break;
-            }
-        }
-    };
-    updateChildNumbering(rootItem());
 }
 
 void NovelTextModel::Implementation::updateChildrenCounters(const TextModelItem* _item)
@@ -161,7 +115,7 @@ NovelTextModel::NovelTextModel(QObject* _parent)
     , d(new Implementation(this))
 {
     auto updateCounters = [this](const QModelIndex& _index = {}) {
-        d->updateNumbering();
+        updateNumbering();
         d->updateChildrenCounters(itemForIndex(_index));
     };
     //
@@ -172,17 +126,6 @@ NovelTextModel::NovelTextModel(QObject* _parent)
     connect(this, &NovelTextModel::afterRowsInserted, this, updateCounters);
     connect(this, &NovelTextModel::afterRowsRemoved, this, updateCounters);
     connect(this, &NovelTextModel::modelReset, this, updateCounters);
-    //
-    // Если модель планируем большое изменение, то планируем отложенное обновление нумерации
-    //
-    connect(this, &NovelTextModel::rowsAboutToBeChanged, this,
-            [this] { d->isUpdateNumberingPlanned = true; });
-    connect(this, &NovelTextModel::rowsChanged, this, [this] {
-        if (d->isUpdateNumberingPlanned) {
-            d->isUpdateNumberingPlanned = false;
-            d->updateNumbering();
-        }
-    });
 }
 
 NovelTextModel::~NovelTextModel() = default;
@@ -356,7 +299,36 @@ void NovelTextModel::initEmptyDocument()
 
 void NovelTextModel::finalizeInitialization()
 {
-    d->updateNumbering();
+    updateNumbering();
+}
+
+void NovelTextModel::recalculateNumbering()
+{
+    d->scenesCount = 0;
+    std::function<void(const TextModelItem*)> updateChildNumbering;
+    updateChildNumbering = [this, &updateChildNumbering](const TextModelItem* _item) {
+        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
+            auto childItem = _item->childAt(childIndex);
+            switch (childItem->type()) {
+            case TextModelItemType::Folder: {
+                updateChildNumbering(childItem);
+                break;
+            }
+
+            case TextModelItemType::Group: {
+                auto groupItem = static_cast<TextModelGroupItem*>(childItem);
+                if (groupItem->groupType() == TextGroupType::Scene) {
+                    ++d->scenesCount;
+                }
+                break;
+            }
+
+            default:
+                break;
+            }
+        }
+    };
+    updateChildNumbering(d->rootItem());
 }
 
 QByteArray NovelTextModel::restoreAfterComparison(const QByteArray& _xml) const

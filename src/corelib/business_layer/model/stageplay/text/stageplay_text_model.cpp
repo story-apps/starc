@@ -36,11 +36,6 @@ public:
     TextModelItem* rootItem() const;
 
     /**
-     * @brief Обновить номера сцен и реплик
-     */
-    void updateNumbering();
-
-    /**
      * @brief Пересчитать счетчики элемента и всех детей
      */
     void updateChildrenCounters(const TextModelItem* _item);
@@ -65,11 +60,6 @@ public:
      * @brief Количество страниц
      */
     int textPageCount = 0;
-
-    /**
-     * @brief Запланировано ли обновление нумерации
-     */
-    bool isUpdateNumberingPlanned = false;
 };
 
 StageplayTextModel::Implementation::Implementation(StageplayTextModel* _q)
@@ -80,68 +70,6 @@ StageplayTextModel::Implementation::Implementation(StageplayTextModel* _q)
 TextModelItem* StageplayTextModel::Implementation::rootItem() const
 {
     return q->itemForIndex({});
-}
-
-void StageplayTextModel::Implementation::updateNumbering()
-{
-    if (isUpdateNumberingPlanned) {
-        return;
-    }
-
-    scenesCount = 0;
-    int sceneNumber = 1;
-    int dialogueNumber = 0;
-    std::function<void(const TextModelItem*)> updateChildNumbering;
-    updateChildNumbering = [this, &sceneNumber, &dialogueNumber,
-                            &updateChildNumbering](const TextModelItem* _item) {
-        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
-            auto childItem = _item->childAt(childIndex);
-            switch (childItem->type()) {
-            case TextModelItemType::Folder: {
-                updateChildNumbering(childItem);
-                break;
-            }
-
-            case TextModelItemType::Group: {
-                ++scenesCount;
-                updateChildNumbering(childItem);
-                auto groupItem = static_cast<TextModelGroupItem*>(childItem);
-                groupItem->setNumber(sceneNumber);
-                ++sceneNumber;
-                groupItem->prepareNumberText("#");
-                break;
-            }
-
-            case TextModelItemType::Text: {
-                auto textItem = static_cast<TextModelTextItem*>(childItem);
-                if (!textItem->isCorrection()) {
-                    switch (textItem->paragraphType()) {
-                    case TextParagraphType::Character: {
-                        ++dialogueNumber;
-                        Q_FALLTHROUGH();
-                    }
-
-                    case TextParagraphType::Dialogue:
-                    case TextParagraphType::Lyrics: {
-                        textItem->setNumber(dialogueNumber);
-                        q->updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
-                        break;
-                    }
-
-                    default: {
-                        break;
-                    }
-                    }
-                }
-                break;
-            }
-
-            default:
-                break;
-            }
-        }
-    };
-    updateChildNumbering(rootItem());
 }
 
 void StageplayTextModel::Implementation::updateChildrenCounters(const TextModelItem* _item)
@@ -176,7 +104,7 @@ StageplayTextModel::StageplayTextModel(QObject* _parent)
     , d(new Implementation(this))
 {
     auto updateCounters = [this](const QModelIndex& _index = {}) {
-        d->updateNumbering();
+        updateNumbering();
         d->updateChildrenCounters(itemForIndex(_index));
     };
     //
@@ -187,17 +115,6 @@ StageplayTextModel::StageplayTextModel(QObject* _parent)
     connect(this, &StageplayTextModel::afterRowsInserted, this, updateCounters);
     connect(this, &StageplayTextModel::afterRowsRemoved, this, updateCounters);
     connect(this, &StageplayTextModel::modelReset, this, updateCounters);
-    //
-    // Если модель планируем большое изменение, то планируем отложенное обновление нумерации
-    //
-    connect(this, &StageplayTextModel::rowsAboutToBeChanged, this,
-            [this] { d->isUpdateNumberingPlanned = true; });
-    connect(this, &StageplayTextModel::rowsChanged, this, [this] {
-        if (d->isUpdateNumberingPlanned) {
-            d->isUpdateNumberingPlanned = false;
-            d->updateNumbering();
-        }
-    });
 
     connect(this, &StageplayTextModel::contentsChanged, this,
             &StageplayTextModel::markNeedUpdateRuntimeDictionaries);
@@ -562,7 +479,7 @@ void StageplayTextModel::initEmptyDocument()
 void StageplayTextModel::finalizeInitialization()
 {
     beginChangeRows();
-    d->updateNumbering();
+    updateNumbering();
     endChangeRows();
 }
 
@@ -570,9 +487,67 @@ ChangeCursor StageplayTextModel::applyPatch(const QByteArray& _patch)
 {
     const auto changeCursor = TextModel::applyPatch(_patch);
 
-    d->updateNumbering();
+    updateNumbering();
 
     return changeCursor;
+}
+
+void StageplayTextModel::recalculateNumbering()
+{
+    d->scenesCount = 0;
+    int sceneNumber = 1;
+    int dialogueNumber = 0;
+    std::function<void(const TextModelItem*)> updateChildNumbering;
+    updateChildNumbering
+        = [this, &sceneNumber, &dialogueNumber, &updateChildNumbering](const TextModelItem* _item) {
+              for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
+                  auto childItem = _item->childAt(childIndex);
+                  switch (childItem->type()) {
+                  case TextModelItemType::Folder: {
+                      updateChildNumbering(childItem);
+                      break;
+                  }
+
+                  case TextModelItemType::Group: {
+                      ++d->scenesCount;
+                      updateChildNumbering(childItem);
+                      auto groupItem = static_cast<TextModelGroupItem*>(childItem);
+                      groupItem->setNumber(sceneNumber);
+                      ++sceneNumber;
+                      groupItem->prepareNumberText("#");
+                      break;
+                  }
+
+                  case TextModelItemType::Text: {
+                      auto textItem = static_cast<TextModelTextItem*>(childItem);
+                      if (!textItem->isCorrection()) {
+                          switch (textItem->paragraphType()) {
+                          case TextParagraphType::Character: {
+                              ++dialogueNumber;
+                              Q_FALLTHROUGH();
+                          }
+
+                          case TextParagraphType::Dialogue:
+                          case TextParagraphType::Lyrics: {
+                              textItem->setNumber(dialogueNumber);
+                              updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
+                              break;
+                          }
+
+                          default: {
+                              break;
+                          }
+                          }
+                      }
+                      break;
+                  }
+
+                  default:
+                      break;
+                  }
+              }
+          };
+    updateChildNumbering(d->rootItem());
 }
 
 QByteArray StageplayTextModel::restoreAfterComparison(const QByteArray& _xml) const

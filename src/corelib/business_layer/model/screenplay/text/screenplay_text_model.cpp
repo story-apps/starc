@@ -69,11 +69,6 @@ public:
      * @brief Количество сцен
      */
     int scenesCount = 0;
-
-    /**
-     * @brief Запланировано ли обновление нумерации
-     */
-    bool isUpdateNumberingPlanned = false;
 };
 
 ScreenplayTextModel::Implementation::Implementation(ScreenplayTextModel* _q)
@@ -133,17 +128,6 @@ ScreenplayTextModel::ScreenplayTextModel(QObject* _parent)
     connect(this, &ScreenplayTextModel::afterRowsInserted, this, updateCounters);
     connect(this, &ScreenplayTextModel::afterRowsRemoved, this, updateCounters);
     connect(this, &ScreenplayTextModel::modelReset, this, updateCounters);
-    //
-    // Если модель планируем большое изменение, то планируем отложенное обновление нумерации
-    //
-    connect(this, &ScreenplayTextModel::rowsAboutToBeChanged, this,
-            [this] { d->isUpdateNumberingPlanned = true; });
-    connect(this, &ScreenplayTextModel::rowsChanged, this, [this] {
-        if (d->isUpdateNumberingPlanned) {
-            d->isUpdateNumberingPlanned = false;
-            updateNumbering();
-        }
-    });
 
     connect(this, &ScreenplayTextModel::contentsChanged, this,
             &ScreenplayTextModel::markNeedUpdateRuntimeDictionaries);
@@ -930,107 +914,6 @@ std::map<qreal, QColor> ScreenplayTextModel::itemsBookmarksForEighths() const
     return colors;
 }
 
-void ScreenplayTextModel::updateNumbering()
-{
-    if (d->isUpdateNumberingPlanned) {
-        return;
-    }
-
-    d->scenesCount = 0;
-    int sceneNumber = d->informationModel->scenesNumberingStartAt();
-    int dialogueNumber = 0;
-    QString lastLockedSceneFullNumber;
-    std::function<void(const TextModelItem*)> updateChildNumbering;
-    updateChildNumbering = [this, &sceneNumber, &dialogueNumber, &lastLockedSceneFullNumber,
-                            &updateChildNumbering](const TextModelItem* _item) {
-        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
-            auto childItem = _item->childAt(childIndex);
-            switch (childItem->type()) {
-            case TextModelItemType::Folder: {
-                updateChildNumbering(childItem);
-                break;
-            }
-
-            case TextModelItemType::Group: {
-                updateChildNumbering(childItem);
-                auto groupItem = static_cast<TextModelGroupItem*>(childItem);
-                if (groupItem->groupType() == TextGroupType::Scene) {
-                    ++d->scenesCount;
-
-                    //
-                    // Если у сцены номер заблокирован, то запоминаем последний заблокированный для
-                    // работы с номерами незаблокированных сцен и сбрасываем счётчик номеров
-                    //
-                    if (groupItem->number().has_value() && groupItem->number()->isLocked) {
-                        lastLockedSceneFullNumber
-                            = groupItem->number()->followNumber + groupItem->number()->value;
-                        sceneNumber = 0;
-                    }
-                    //
-                    // Если у сцены задан кастомный номер, то не меняем его
-                    //
-                    else if (groupItem->number().has_value() && groupItem->number()->isCustom) {
-                        //
-                        // ... но при необходимости переводим счётчик номеров сцен
-                        //
-                        if (!groupItem->number()->isEatNumber) {
-                            ++sceneNumber;
-                        }
-                    }
-                    //
-                    // А если номера назначаются автоматически, то задаём очередной номер
-                    //
-                    else {
-                        if (groupItem->setNumber(sceneNumber, lastLockedSceneFullNumber)) {
-                            updateItemForRoles(groupItem, { TextModelGroupItem::GroupNumberRole });
-                        }
-                        ++sceneNumber;
-                    }
-
-                    //
-                    // После того, как номер сформирован, декорируем его
-                    //
-                    groupItem->prepareNumberText(d->informationModel->scenesNumbersTemplate());
-                }
-                break;
-            }
-
-            case TextModelItemType::Text: {
-                auto textItem = static_cast<ScreenplayTextModelTextItem*>(childItem);
-                if (textItem->isCorrection()) {
-                    break;
-                }
-
-                switch (textItem->paragraphType()) {
-                case TextParagraphType::Character: {
-                    ++dialogueNumber;
-                    Q_FALLTHROUGH();
-                }
-
-                case TextParagraphType::Dialogue:
-                case TextParagraphType::Lyrics: {
-                    if (textItem->setNumber(dialogueNumber)) {
-                        updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
-                    }
-                    break;
-                }
-
-                default: {
-                    break;
-                }
-                }
-
-                break;
-            }
-
-            default:
-                break;
-            }
-        }
-    };
-    updateChildNumbering(d->rootItem());
-}
-
 void ScreenplayTextModel::setScenesNumbersLocked(bool _locked)
 {
     //
@@ -1273,6 +1156,106 @@ ChangeCursor ScreenplayTextModel::applyPatch(const QByteArray& _patch)
     updateNumbering();
 
     return changeCursor;
+}
+
+void ScreenplayTextModel::recalculateNumbering()
+{
+    d->scenesCount = 0;
+    int sceneNumber = d->informationModel->scenesNumberingStartAt();
+    int dialogueNumber = 0;
+    QString lastLockedSceneFullNumber;
+    std::function<void(const TextModelItem*)> updateChildNumbering;
+    updateChildNumbering = [this, &sceneNumber, &dialogueNumber, &lastLockedSceneFullNumber,
+                            &updateChildNumbering](const TextModelItem* _item) {
+        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
+            auto childItem = _item->childAt(childIndex);
+            switch (childItem->type()) {
+            case TextModelItemType::Folder: {
+                updateChildNumbering(childItem);
+                break;
+            }
+
+            case TextModelItemType::Group: {
+                updateChildNumbering(childItem);
+                auto groupItem = static_cast<TextModelGroupItem*>(childItem);
+                if (groupItem->groupType() == TextGroupType::Scene) {
+                    ++d->scenesCount;
+
+                    //
+                    // Если у сцены номер заблокирован, то запоминаем последний заблокированный для
+                    // работы с номерами незаблокированных сцен и сбрасываем счётчик номеров
+                    //
+                    if (groupItem->number().has_value() && groupItem->number()->isLocked) {
+                        lastLockedSceneFullNumber
+                            = groupItem->number()->followNumber + groupItem->number()->value;
+                        sceneNumber = 0;
+                    }
+                    //
+                    // Если у сцены задан кастомный номер, то не меняем его
+                    //
+                    else if (groupItem->number().has_value() && groupItem->number()->isCustom) {
+                        //
+                        // ... но при необходимости переводим счётчик номеров сцен
+                        //
+                        if (!groupItem->number()->isEatNumber) {
+                            ++sceneNumber;
+                        }
+                    }
+                    //
+                    // А если номера назначаются автоматически, то задаём очередной номер
+                    //
+                    else {
+                        if (groupItem->setNumber(sceneNumber, lastLockedSceneFullNumber)) {
+                            updateItemForRoles(groupItem, { TextModelGroupItem::GroupNumberRole });
+                        }
+                        ++sceneNumber;
+                    }
+
+                    //
+                    // После того, как номер сформирован, декорируем его
+                    //
+                    groupItem->prepareNumberText(d->informationModel->scenesNumbersTemplate());
+                }
+                break;
+            }
+
+            case TextModelItemType::Text: {
+                auto textItem = static_cast<ScreenplayTextModelTextItem*>(childItem);
+                if (textItem->isCorrection()) {
+                    break;
+                }
+
+                switch (textItem->paragraphType()) {
+                case TextParagraphType::Character: {
+                    ++dialogueNumber;
+                    Q_FALLTHROUGH();
+                }
+
+                case TextParagraphType::Dialogue:
+                case TextParagraphType::Lyrics: {
+                    if (textItem->setNumber(dialogueNumber)) {
+                        updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
+                    }
+                    break;
+                }
+
+                default: {
+                    break;
+                }
+                }
+
+                break;
+            }
+
+            default:
+                break;
+            }
+        }
+    };
+    auto root = static_cast<ScreenplayTextModelFolderItem*>(d->rootItem());
+    root->beginTotalsBatch();
+    updateChildNumbering(root);
+    root->endTotalsBatch();
 }
 
 QByteArray ScreenplayTextModel::restoreAfterComparison(const QByteArray& _xml) const

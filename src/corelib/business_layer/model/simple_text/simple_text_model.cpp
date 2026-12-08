@@ -50,11 +50,6 @@ public:
     TextModelItem* rootItem() const;
 
     /**
-     * @brief Обновить номера глав
-     */
-    void updateNumbering();
-
-    /**
      * @brief Пересчитать счетчики элемента и всех детей
      */
     void updateChildrenCounters(const TextModelItem* _item, bool _force = false);
@@ -85,11 +80,6 @@ public:
      * @brief Количество страниц
      */
     int textPageCount = 0;
-
-    /**
-     * @brief Запланировано ли обновление нумерации
-     */
-    bool isUpdateNumberingPlanned = false;
 };
 
 SimpleTextModel::Implementation::Implementation(SimpleTextModel* _q)
@@ -100,36 +90,6 @@ SimpleTextModel::Implementation::Implementation(SimpleTextModel* _q)
 TextModelItem* SimpleTextModel::Implementation::rootItem() const
 {
     return q->itemForIndex({});
-}
-
-
-void SimpleTextModel::Implementation::updateNumbering()
-{
-    if (isUpdateNumberingPlanned) {
-        return;
-    }
-
-    int sceneNumber = 1;
-    std::function<void(const TextModelItem*)> updateChildNumbering;
-    updateChildNumbering = [&sceneNumber, &updateChildNumbering](const TextModelItem* _item) {
-        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
-            auto childItem = _item->childAt(childIndex);
-            switch (childItem->type()) {
-            case TextModelItemType::Group: {
-                updateChildNumbering(childItem);
-                auto groupItem = static_cast<TextModelGroupItem*>(childItem);
-                groupItem->setNumber(sceneNumber);
-                ++sceneNumber;
-                groupItem->prepareNumberText("#");
-                break;
-            }
-
-            default:
-                break;
-            }
-        }
-    };
-    updateChildNumbering(rootItem());
 }
 
 void SimpleTextModel::Implementation::updateChildrenCounters(const TextModelItem* _item,
@@ -167,7 +127,7 @@ SimpleTextModel::SimpleTextModel(QObject* _parent)
             [this](const QModelIndex& _index) { updateDisplayName(_index); });
 
     auto updateCounters = [this](const QModelIndex& _index = {}) {
-        d->updateNumbering();
+        updateNumbering();
         d->updateChildrenCounters(itemForIndex(_index));
     };
 
@@ -179,17 +139,6 @@ SimpleTextModel::SimpleTextModel(QObject* _parent)
     connect(this, &SimpleTextModel::afterRowsInserted, this, updateCounters);
     connect(this, &SimpleTextModel::afterRowsRemoved, this, updateCounters);
     connect(this, &SimpleTextModel::modelReset, this, updateCounters);
-    //
-    // Если модель планируем большое изменение, то планируем отложенное обновление нумерации
-    //
-    connect(this, &SimpleTextModel::rowsAboutToBeChanged, this,
-            [this] { d->isUpdateNumberingPlanned = true; });
-    connect(this, &SimpleTextModel::rowsChanged, this, [this] {
-        if (d->isUpdateNumberingPlanned) {
-            d->isUpdateNumberingPlanned = false;
-            d->updateNumbering();
-        }
-    });
 }
 
 SimpleTextModel::~SimpleTextModel() = default;
@@ -329,7 +278,7 @@ void SimpleTextModel::finalizeInitialization()
     updateDisplayName({});
 
     beginChangeRows();
-    d->updateNumbering();
+    updateNumbering();
     endChangeRows();
 }
 
@@ -337,9 +286,34 @@ ChangeCursor SimpleTextModel::applyPatch(const QByteArray& _patch)
 {
     const auto changeCursor = TextModel::applyPatch(_patch);
 
-    d->updateNumbering();
+    updateNumbering();
 
     return changeCursor;
+}
+
+void SimpleTextModel::recalculateNumbering()
+{
+    int sceneNumber = 1;
+    std::function<void(const TextModelItem*)> updateChildNumbering;
+    updateChildNumbering = [&sceneNumber, &updateChildNumbering](const TextModelItem* _item) {
+        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
+            auto childItem = _item->childAt(childIndex);
+            switch (childItem->type()) {
+            case TextModelItemType::Group: {
+                updateChildNumbering(childItem);
+                auto groupItem = static_cast<TextModelGroupItem*>(childItem);
+                groupItem->setNumber(sceneNumber);
+                ++sceneNumber;
+                groupItem->prepareNumberText("#");
+                break;
+            }
+
+            default:
+                break;
+            }
+        }
+    };
+    updateChildNumbering(d->rootItem());
 }
 
 QByteArray SimpleTextModel::restoreAfterComparison(const QByteArray& _xml) const

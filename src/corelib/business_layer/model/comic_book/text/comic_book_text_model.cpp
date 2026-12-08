@@ -41,11 +41,6 @@ public:
     TextModelItem* rootItem() const;
 
     /**
-     * @brief Обновить номера страниц, панелей и реплик
-     */
-    void updateNumbering();
-
-    /**
      * @brief Пересчитать счетчики элемента и всех детей
      */
     void updateChildrenCounters(const TextModelItem* _item);
@@ -75,11 +70,6 @@ public:
      * @brief Количество страниц
      */
     int textPageCount = 0;
-
-    /**
-     * @brief Запланировано ли обновление нумерации
-     */
-    bool isUpdateNumberingPlanned = false;
 };
 
 ComicBookTextModel::Implementation::Implementation(ComicBookTextModel* _q)
@@ -90,80 +80,6 @@ ComicBookTextModel::Implementation::Implementation(ComicBookTextModel* _q)
 TextModelItem* ComicBookTextModel::Implementation::rootItem() const
 {
     return q->itemForIndex({});
-}
-
-void ComicBookTextModel::Implementation::updateNumbering()
-{
-    if (isUpdateNumberingPlanned) {
-        return;
-    }
-
-    panelsCount = 0;
-    int pageNumber = 1;
-    int panelNumber = 1;
-    int dialogueNumber = 0;
-    std::function<void(const TextModelItem*)> updateChildNumbering;
-    updateChildNumbering = [this, &pageNumber, &panelNumber, &dialogueNumber,
-                            &updateChildNumbering](const TextModelItem* _item) {
-        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
-            auto childItem = _item->childAt(childIndex);
-            switch (childItem->type()) {
-            case TextModelItemType::Folder: {
-                updateChildNumbering(childItem);
-                break;
-            }
-
-            case TextModelItemType::Group: {
-                const auto groupItem = static_cast<TextModelGroupItem*>(childItem);
-                if (groupItem->groupType() == TextGroupType::Page) {
-                    panelNumber = 1;
-                    dialogueNumber = 0;
-                    updateChildNumbering(childItem);
-
-                    auto pageItem = static_cast<ComicBookTextModelPageItem*>(childItem);
-                    pageItem->setPageNumber(pageNumber, dictionariesModel->singlePageIntros(),
-                                            dictionariesModel->multiplePageIntros());
-                    pageItem->updateCounters();
-                } else if (groupItem->groupType() == TextGroupType::Panel) {
-                    ++panelsCount;
-                    updateChildNumbering(childItem);
-                    auto panelItem = static_cast<ComicBookTextModelPanelItem*>(childItem);
-                    panelItem->setPanelNumber(panelNumber, dictionariesModel->singlePanelIntros(),
-                                              dictionariesModel->multiplePanelIntros());
-                }
-                break;
-            }
-
-            case TextModelItemType::Text: {
-                auto textItem = static_cast<TextModelTextItem*>(childItem);
-                if (!textItem->isCorrection()) {
-                    switch (textItem->paragraphType()) {
-                    case TextParagraphType::Character: {
-                        ++dialogueNumber;
-                        Q_FALLTHROUGH();
-                    }
-
-                    case TextParagraphType::Dialogue:
-                    case TextParagraphType::Lyrics: {
-                        textItem->setNumber(dialogueNumber);
-                        q->updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
-                        break;
-                    }
-
-                    default: {
-                        break;
-                    }
-                    }
-                }
-                break;
-            }
-
-            default:
-                break;
-            }
-        }
-    };
-    updateChildNumbering(rootItem());
 }
 
 void ComicBookTextModel::Implementation::updateChildrenCounters(const TextModelItem* _item)
@@ -198,7 +114,7 @@ ComicBookTextModel::ComicBookTextModel(QObject* _parent)
     , d(new Implementation(this))
 {
     auto updateCounters = [this](const QModelIndex& _index = {}) {
-        d->updateNumbering();
+        updateNumbering();
         d->updateChildrenCounters(itemForIndex(_index));
     };
 
@@ -210,17 +126,6 @@ ComicBookTextModel::ComicBookTextModel(QObject* _parent)
     connect(this, &ComicBookTextModel::afterRowsInserted, this, updateCounters);
     connect(this, &ComicBookTextModel::afterRowsRemoved, this, updateCounters);
     connect(this, &ComicBookTextModel::modelReset, this, updateCounters);
-    //
-    // Если модель планируем большое изменение, то планируем отложенное обновление нумерации
-    //
-    connect(this, &ComicBookTextModel::rowsAboutToBeChanged, this,
-            [this] { d->isUpdateNumberingPlanned = true; });
-    connect(this, &ComicBookTextModel::rowsChanged, this, [this] {
-        if (d->isUpdateNumberingPlanned) {
-            d->isUpdateNumberingPlanned = false;
-            d->updateNumbering();
-        }
-    });
 
     connect(this, &ComicBookTextModel::contentsChanged, this,
             &ComicBookTextModel::markNeedUpdateRuntimeDictionaries);
@@ -597,7 +502,7 @@ void ComicBookTextModel::initEmptyDocument()
 void ComicBookTextModel::finalizeInitialization()
 {
     beginChangeRows();
-    d->updateNumbering();
+    updateNumbering();
     endChangeRows();
 }
 
@@ -605,9 +510,80 @@ ChangeCursor ComicBookTextModel::applyPatch(const QByteArray& _patch)
 {
     const auto changeCursor = TextModel::applyPatch(_patch);
 
-    d->updateNumbering();
+    updateNumbering();
 
     return changeCursor;
+}
+
+void ComicBookTextModel::recalculateNumbering()
+{
+    d->panelsCount = 0;
+    int pageNumber = 1;
+    int panelNumber = 1;
+    int dialogueNumber = 0;
+    std::function<void(const TextModelItem*)> updateChildNumbering;
+    updateChildNumbering = [this, &pageNumber, &panelNumber, &dialogueNumber,
+                            &updateChildNumbering](const TextModelItem* _item) {
+        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
+            auto childItem = _item->childAt(childIndex);
+            switch (childItem->type()) {
+            case TextModelItemType::Folder: {
+                updateChildNumbering(childItem);
+                break;
+            }
+
+            case TextModelItemType::Group: {
+                const auto groupItem = static_cast<TextModelGroupItem*>(childItem);
+                if (groupItem->groupType() == TextGroupType::Page) {
+                    panelNumber = 1;
+                    dialogueNumber = 0;
+                    updateChildNumbering(childItem);
+
+                    auto pageItem = static_cast<ComicBookTextModelPageItem*>(childItem);
+                    pageItem->setPageNumber(pageNumber, d->dictionariesModel->singlePageIntros(),
+                                            d->dictionariesModel->multiplePageIntros());
+                    pageItem->updateCounters();
+                } else if (groupItem->groupType() == TextGroupType::Panel) {
+                    ++d->panelsCount;
+                    updateChildNumbering(childItem);
+                    auto panelItem = static_cast<ComicBookTextModelPanelItem*>(childItem);
+                    panelItem->setPanelNumber(panelNumber,
+                                              d->dictionariesModel->singlePanelIntros(),
+                                              d->dictionariesModel->multiplePanelIntros());
+                }
+                break;
+            }
+
+            case TextModelItemType::Text: {
+                auto textItem = static_cast<TextModelTextItem*>(childItem);
+                if (!textItem->isCorrection()) {
+                    switch (textItem->paragraphType()) {
+                    case TextParagraphType::Character: {
+                        ++dialogueNumber;
+                        Q_FALLTHROUGH();
+                    }
+
+                    case TextParagraphType::Dialogue:
+                    case TextParagraphType::Lyrics: {
+                        textItem->setNumber(dialogueNumber);
+                        updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
+                        break;
+                    }
+
+                    default: {
+                        break;
+                    }
+                    }
+                }
+                break;
+            }
+
+            default:
+                break;
+            }
+        }
+    };
+    updateChildNumbering(d->rootItem());
 }
 
 QByteArray ComicBookTextModel::restoreAfterComparison(const QByteArray& _xml) const
