@@ -24,6 +24,12 @@ public:
     QByteArray makePatch(const QString& _lhs, const QString& _rhs) const;
 
     /**
+     * @brief Сформировать патчи отмены и повтора для одного изменения
+     */
+    QPair<QByteArray, QByteArray> makeUndoRedoPatches(const QByteArray& _before,
+                                                      const QByteArray& _after) const;
+
+    /**
      * @brief Применить патч
      */
     QByteArray applyPatch(const QByteArray& _content, const QByteArray& _patch) const;

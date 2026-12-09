@@ -16,7 +16,6 @@
 #include <management_layer/plugins/screenplay_text/text/screenplay_text_edit.h>
 #include <ui/widgets/text_edit/scalable_wrapper/scalable_wrapper.h>
 #include <utils/diff_match_patch/diff_match_patch_controller.h>
-#include <QCryptographicHash>
 #include <QGraphicsProxyWidget>
 #include <QLoggingCategory>
 #include <QScopeGuard>
@@ -45,6 +44,34 @@ private slots:
     void initTestCase()
     {
         QLoggingCategory::setFilterRules("*.debug=false");
+    }
+
+    void largeDocumentEditHistory()
+    {
+        DiffMatchPatchController patches({ "action", "v" });
+        const QByteArray line = u8"<action><v>Строка 🎬 с пометкой</v></action>\n";
+        const QByteArray section = line.repeated(12000);
+        const QByteArray before = section + "<v>First edit here</v>\n<v>Second edit here</v>\n"
+            + section;
+        QVERIFY(before.size() > 1024 * 1024);
+        const auto verify = [&](const QByteArray& after) {
+            const auto [undo, redo] = patches.makeUndoRedoPatches(before, after);
+            QVERIFY(!undo.isEmpty());
+            QVERIFY(!redo.isEmpty());
+            QCOMPARE(patches.applyPatch(before, redo), after);
+            QCOMPARE(patches.applyPatch(after, undo), before);
+        };
+        verify(before.mid(5));
+        verify(before + line);
+        QByteArray edited = before;
+        edited.replace("First edit here", u8"Правка 🎬").replace("Second edit here", "");
+        verify(edited);
+        edited = before;
+        edited.insert(section.size() / 2 + line.indexOf("<v>"), "123");
+        verify(edited);
+        const auto unchanged = patches.makeUndoRedoPatches(before, before);
+        QVERIFY(unchanged.first.isEmpty());
+        QVERIFY(unchanged.second.isEmpty());
     }
 
     void screenplayTimingAfterTemplateChange()
@@ -242,10 +269,11 @@ private slots:
         remote.updateItem(last);
         const auto after = remote.toXml();
         QSignalSpy resets(&model, &ScreenplayTextModel::modelReset);
+        const auto revisionBeforePatch = model.contentRevision();
         model.applyDocumentChanges({ model.makePatch(before, after) });
         QCOMPARE(resets.count(), 1);
         QCOMPARE(model.toXml(), after);
-        QCOMPARE(model.contentHash(), QCryptographicHash::hash(after, QCryptographicHash::Md5));
+        QVERIFY(model.contentRevision() != revisionBeforePatch);
         QCOMPARE(editor->textCursor().position(),
                  editor->document()->find("TARGET-END").selectionEnd());
         QCOMPARE(editor->cursorRect().top(), oldTop);
