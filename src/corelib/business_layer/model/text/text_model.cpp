@@ -20,9 +20,7 @@
 #include <utils/shugar.h>
 #include <utils/tools/edit_distance.h>
 #include <utils/tools/model_index_path.h>
-#include <utils/tools/run_once.h>
 
-#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDomDocument>
 #include <QMimeData>
@@ -52,11 +50,6 @@ public:
      * @brief Сформировать xml из данных модели
      */
     QByteArray toXml(Domain::DocumentObject* _document) const;
-
-    /**
-     * @brief Обновить значение хеша документа, если оно не задано
-     */
-    void updateContentHash(const QByteArray& _xml = {}) const;
 
     /**
      * @brief Сбросить хэш и сдвинуть ревизию контента
@@ -92,11 +85,6 @@ public:
         QModelIndex to;
         QMimeData* data = nullptr;
     } lastMime;
-
-    /**
-     * @brief MD5-хэш текущего состояния контента
-     */
-    mutable QByteArray contentHash;
 
     /**
      * @brief Ревизияконтента
@@ -180,35 +168,11 @@ QByteArray TextModel::Implementation::toXml(Domain::DocumentObject* _document) c
     }
     xml += "</document>";
 
-    //
-    // Обновляем хэш, если он был сброшен
-    //
-    const auto xmlData = xml.data();
-    updateContentHash(xmlData);
-
-    return xmlData;
-}
-
-void TextModel::Implementation::updateContentHash(const QByteArray& _xml) const
-{
-    if (!contentHash.isEmpty()) {
-        return;
-    }
-
-    const auto canRun = RunOnce::tryRun(Q_FUNC_INFO);
-    if (!canRun) {
-        return;
-    }
-
-    const auto content = !_xml.isEmpty() ? _xml : toXml(q->document());
-    QCryptographicHash hash(QCryptographicHash::Md5);
-    hash.addData(content);
-    contentHash = hash.result();
+    return xml.data();
 }
 
 void TextModel::Implementation::invalidateContent()
 {
-    contentHash.clear();
     ++contentRevision;
 }
 
@@ -1871,12 +1835,6 @@ SimpleTextModel* TextModel::synopsisModel() const
     return d->synopsisModel;
 }
 
-QByteArray TextModel::contentHash() const
-{
-    d->updateContentHash();
-    return d->contentHash;
-}
-
 quint64 TextModel::contentRevision() const
 {
     return d->contentRevision;
@@ -2217,7 +2175,6 @@ void TextModel::clearDocument()
     beginResetModelTransaction();
     if (d->rootItem->hasChildren()) {
         d->rootItem->removeItems(0, d->rootItem->childCount() - 1);
-        d->contentHash.clear();
         d->contentRevision = 0;
     }
     endResetModelTransaction();

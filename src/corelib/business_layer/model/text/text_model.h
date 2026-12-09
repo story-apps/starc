@@ -147,11 +147,6 @@ public:
     SimpleTextModel* synopsisModel() const;
 
     /**
-     * @brief MD5-хеш текущего состояния документа
-     */
-    QByteArray contentHash() const;
-
-    /**
      * @brief Версия содержимого модели для проверки изменений без сериализации
      */
     quint64 contentRevision() const;
