@@ -31,6 +31,11 @@ public:
     int resetModelTransationsCounter = 0;
 
     /**
+     * @brief Счётчик транзакций операции изменение строк
+     */
+    int changeRowsTransactionCounter = 0;
+
+    /**
      * @brief Загрузчик фотографий
      */
     AbstractImageWrapper* imageWrapper = nullptr;
@@ -453,25 +458,37 @@ QVariant AbstractModel::data(const QModelIndex& _index, int _role) const
 
 void AbstractModel::beginChangeRows()
 {
-    emit rowsAboutToBeChanged();
+    const auto needStartChangeRowsTransaction = d->changeRowsTransactionCounter == 0;
+    ++d->changeRowsTransactionCounter;
+
+    if (needStartChangeRowsTransaction) {
+        emit rowsAboutToBeChanged();
+    }
 }
 
 void AbstractModel::endChangeRows()
 {
-    emit rowsChanged();
+    Q_ASSERT(d->changeRowsTransactionCounter > 0);
+    --d->changeRowsTransactionCounter;
+
+    if (d->changeRowsTransactionCounter == 0) {
+        emit rowsChanged();
+    }
 }
 
 void AbstractModel::beginResetModelTransaction()
 {
-    if (d->resetModelTransationsCounter == 0) {
+    const auto needStartResetModelTransaction = d->resetModelTransationsCounter == 0;
+    ++d->resetModelTransationsCounter;
+
+    if (needStartResetModelTransaction) {
         beginResetModel();
     }
-
-    ++d->resetModelTransationsCounter;
 }
 
 void AbstractModel::endResetModelTransaction()
 {
+    Q_ASSERT(d->resetModelTransationsCounter > 0);
     --d->resetModelTransationsCounter;
 
     if (d->resetModelTransationsCounter == 0) {

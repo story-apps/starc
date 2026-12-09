@@ -68,7 +68,7 @@ public:
     /**
      * @brief Выполнить корректировку для документа с заданным хэшем
      */
-    void makePlannedCorrection(const QByteArray& _contentHash);
+    void makePlannedCorrection(quint64 _contentRevision);
 
 protected:
     /**

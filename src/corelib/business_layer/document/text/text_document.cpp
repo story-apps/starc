@@ -522,7 +522,7 @@ void TextDocument::Implementation::tryToCorrectDocument()
     }
 
     QScopedValueRollback temporatryState(state, DocumentState::Correcting);
-    corrector->makePlannedCorrection(model->contentHash());
+    corrector->makePlannedCorrection(model->contentRevision());
 }
 
 
@@ -2268,28 +2268,7 @@ void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, 
             //
             // Корректируем позиции элементов идущих за изменёнными блоками
             //
-
-            auto itemToUpdateIter = itemsToDeleteIter;
-
-            //
-            // Формируем мапу элементов со скорректированными позициями
-            //
-            std::map<int, TextModelItem*> correctedItems;
-            for (auto itemIter = itemToUpdateIter; itemIter != d->positionsToItems.end();
-                 ++itemIter) {
-                correctedItems.emplace(itemIter->first - _charsRemoved + _charsAdded,
-                                       itemIter->second);
-            }
-
-            //
-            // Удаляем элементы со старыми позициями
-            //
-            d->positionsToItems.erase(itemToUpdateIter, d->positionsToItems.end());
-
-            //
-            // И записываем на их место новые элементы
-            //
-            d->positionsToItems.merge(correctedItems);
+            d->correctPositionsToItems(itemsToDeleteIter, _charsAdded - _charsRemoved);
         }
 
         //

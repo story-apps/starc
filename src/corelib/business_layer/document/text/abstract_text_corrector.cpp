@@ -45,12 +45,9 @@ public:
     } plannedCorrection;
 
     /**
-     * @brief Информация о последнем скорректированном документе
+     * @brief Ревизия последнего скорректированного документа
      */
-    struct {
-        QByteArray hash = {};
-        int characterCount = 0;
-    } lastContent;
+    quint64 lastContentRevision = 0;
 };
 
 AbstractTextCorrector::Implementation::Implementation(QTextDocument* _document)
@@ -93,7 +90,7 @@ QString AbstractTextCorrector::templateId() const
 
 void AbstractTextCorrector::setCorrectionOptions(const QStringList& _options)
 {
-    d->lastContent = {};
+    d->lastContentRevision = 0;
 
     setCorrectionOptionsImpl(_options);
 }
@@ -145,7 +142,7 @@ void AbstractTextCorrector::clear()
     }
 
     d->plannedCorrection = {};
-    d->lastContent = {};
+    d->lastContentRevision = 0;
 
     clearImpl();
 }
@@ -178,11 +175,11 @@ void AbstractTextCorrector::planCorrection(int _position, int _charsRemoved, int
 
 void AbstractTextCorrector::planFullCorrection()
 {
-    d->lastContent = {};
+    d->lastContentRevision = 0;
     d->plannedCorrection = { true, 0, d->document->characterCount() };
 }
 
-void AbstractTextCorrector::makePlannedCorrection(const QByteArray& _contentHash)
+void AbstractTextCorrector::makePlannedCorrection(quint64 _contentRevision)
 {
     //
     // Проверяем есть ли чего корректировать
@@ -192,18 +189,16 @@ void AbstractTextCorrector::makePlannedCorrection(const QByteArray& _contentHash
     }
 
     //
-    // Проверяем изменился ли кэш
+    // Проверяем изменилась ли ревизия контента
     //
-    if (d->lastContent.hash == _contentHash) {
+    if (d->lastContentRevision == _contentRevision) {
         d->plannedCorrection = {};
         return;
     }
 
     makeCorrections(d->plannedCorrection.position, d->plannedCorrection.lenght);
 
-    d->lastContent.hash = _contentHash;
-    d->lastContent.characterCount = d->document->characterCount();
-
+    d->lastContentRevision = _contentRevision;
     d->plannedCorrection = {};
 }
 

@@ -390,13 +390,6 @@ void ScreenplayTextCorrector::Implementation::updateBlocksVisibility(int _from, 
                 isFirstBlockAfterInvisible = false;
             }
             //
-            // ... если блоку нужно настроить видимость, запустим операцию изменения
-            //
-            if (isTextChanged == false) {
-                isTextChanged = true;
-                cursor.beginEditBlock();
-            }
-            //
             // ... уберём отступы у скрытых блоков, чтобы они не ломали компоновку документа
             //
             if (!isBlockShouldBeVisible) {
@@ -419,13 +412,23 @@ void ScreenplayTextCorrector::Implementation::updateBlocksVisibility(int _from, 
                                                    : paragraphStyleBlockFormat.pageBreakPolicy());
             }
             //
-            // ... применим настроенный стиль блока
+            // ... если блоку нужно настроить видимость, запустим операцию изменения
             //
-            cursor.setBlockFormat(blockFormat);
-            //
-            // ... собственно настраиваем видимость
-            //
-            block.setVisible(isBlockShouldBeVisible);
+            if (block.isVisible() != isBlockShouldBeVisible
+                || cursor.blockFormat() != blockFormat) {
+                if (!isTextChanged) {
+                    cursor.beginEditBlock();
+                    isTextChanged = true;
+                }
+                //
+                // ... применим настроенный стиль блока
+                //
+                cursor.setBlockFormat(blockFormat);
+                //
+                // ... собственно настраиваем видимость
+                //
+                block.setVisible(isBlockShouldBeVisible);
+            }
         }
 
         if (isFirstVisibleBlock && isBlockShouldBeVisible) {
@@ -563,8 +566,10 @@ QPair<int, int> ScreenplayTextCorrector::Implementation::correctSceneCharacters(
             else {
                 cursor.setPosition(sceneCharactersBlock.position());
                 auto sceneCharactersFormat = sceneCharactersBlock.blockFormat();
-                sceneCharactersFormat.setProperty(PageTextEdit::PropertyDontShowCursor, true);
-                cursor.setBlockFormat(sceneCharactersFormat);
+                if (!sceneCharactersFormat.boolProperty(PageTextEdit::PropertyDontShowCursor)) {
+                    sceneCharactersFormat.setProperty(PageTextEdit::PropertyDontShowCursor, true);
+                    cursor.setBlockFormat(sceneCharactersFormat);
+                }
             }
 
             //

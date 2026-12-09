@@ -58,6 +58,11 @@ public:
      */
     void updateContentHash(const QByteArray& _xml = {}) const;
 
+    /**
+     * @brief Сбросить хэш и сдвинуть ревизию контента
+     */
+    void invalidateContent();
+
 
     /**
      * @brief Родительский элемент
@@ -92,6 +97,11 @@ public:
      * @brief MD5-хэш текущего состояния контента
      */
     mutable QByteArray contentHash;
+
+    /**
+     * @brief Ревизияконтента
+     */
+    quint64 contentRevision = 0;
 
     /**
      * @brief Глубина текущего скоупа транзакции перенумерации элементов модели
@@ -196,6 +206,12 @@ void TextModel::Implementation::updateContentHash(const QByteArray& _xml) const
     contentHash = hash.result();
 }
 
+void TextModel::Implementation::invalidateContent()
+{
+    contentHash.clear();
+    ++contentRevision;
+}
+
 
 // ****
 
@@ -259,6 +275,7 @@ TextModel::TextModel(QObject* _parent, TextModelFolderItem* _rootItem)
         updateNumbering();
     });
     connect(this, &TextModel::rowsChanged, this, &TextModel::endNumberingBatch);
+    connect(this, &TextModel::modelReset, this, [this] { d->invalidateContent(); });
 }
 
 TextModel::~TextModel() = default;
@@ -307,7 +324,7 @@ void TextModel::appendItems(const QVector<TextModelItem*>& _items, TextModelItem
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     if (_parentItem == nullptr) {
         _parentItem = d->rootItem;
@@ -339,7 +356,7 @@ void TextModel::prependItems(const QVector<TextModelItem*>& _items, TextModelIte
         _parentItem = d->rootItem;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     const QModelIndex parentIndex = indexForItem(_parentItem);
     beginInsertRows(parentIndex, 0, _items.size() - 1);
@@ -365,7 +382,7 @@ void TextModel::insertItems(const QVector<TextModelItem*>& _items, TextModelItem
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     auto parentItem = _afterSiblingItem->parent();
     const QModelIndex parentIndex = indexForItem(parentItem);
@@ -399,7 +416,7 @@ void TextModel::takeItems(TextModelItem* _fromItem, TextModelItem* _toItem,
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     const QModelIndex parentIndex = indexForItem(_fromItem).parent();
     const int fromItemRow = _parentItem->rowOfChild(_fromItem);
@@ -425,7 +442,7 @@ void TextModel::removeItems(TextModelItem* _fromItem, TextModelItem* _toItem)
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     auto parentItem = _fromItem->parent();
     const QModelIndex parentIndex = indexForItem(_fromItem).parent();
@@ -517,7 +534,7 @@ void TextModel::updateItemForRoles(TextModelItem* _item, const QVector<int>& _ro
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     const QModelIndex indexForUpdate = indexForItem(_item);
     emit dataChanged(indexForUpdate, indexForUpdate, _roles);
@@ -1130,11 +1147,6 @@ int TextModel::insertFromMime(const QModelIndex& _index, int _positionInBlock,
     }
 
     //
-    // Начинаем операцию изменения модели
-    //
-    beginChangeRows();
-
-    //
     // Определим элемент, внутрь, или после которого будем вставлять данные
     //
     auto item = itemForIndex(_index);
@@ -1143,6 +1155,11 @@ int TextModel::insertFromMime(const QModelIndex& _index, int _positionInBlock,
             "Trying to insert from mime to position with no text item. Aborting insertion.");
         return invalidLength;
     }
+
+    //
+    // Начинаем операцию изменения модели
+    //
+    beginChangeRows();
 
     //
     // Посмотрим на содержимое майм данных и проверим сколько там текстовых блоков
@@ -1860,6 +1877,11 @@ QByteArray TextModel::contentHash() const
     return d->contentHash;
 }
 
+quint64 TextModel::contentRevision() const
+{
+    return d->contentRevision;
+}
+
 void TextModel::beginNumberingBatch()
 {
     ++d->numberingUpdateBatchDepth;
@@ -2177,7 +2199,7 @@ void TextModel::initDocument()
         d->buildModel(document());
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
     endResetModelTransaction();
 
     //
@@ -2196,6 +2218,7 @@ void TextModel::clearDocument()
     if (d->rootItem->hasChildren()) {
         d->rootItem->removeItems(0, d->rootItem->childCount() - 1);
         d->contentHash.clear();
+        d->contentRevision = 0;
     }
     endResetModelTransaction();
 }
