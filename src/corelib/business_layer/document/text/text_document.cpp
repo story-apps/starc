@@ -2041,9 +2041,19 @@ void TextDocument::addReviewMark(const QColor& _textColor, const QColor& _backgr
             }
 
             //
-            // Сохраняем все записи каждого фрагмента, включая одинаковые комментарии.
+            // Сохраняем все записи каждого фрагмента, исключая одинаковые комментарии
             //
-            newReviewMark.comments.append(mark.comments);
+            for (const auto& comment : mark.comments) {
+                //
+                // ... тут кейс, когда коммент относится к нескольким блокам текста, он хранится в
+                //     каждом блоке текста, поэтому если мы будем сохранять всё подряд в итоге
+                //     количество дубликатов будет увеличиваться с геометрической прогрессией в
+                //     каждом последующем выделении
+                //
+                if (!newReviewMark.comments.contains(comment)) {
+                    newReviewMark.comments.append(comment);
+                }
+            }
         }
     }
     std::stable_sort(newReviewMark.comments.begin(), newReviewMark.comments.end(),
