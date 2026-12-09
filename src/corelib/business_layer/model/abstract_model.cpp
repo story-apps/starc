@@ -218,13 +218,9 @@ void AbstractModel::saveChanges()
     const auto documentContent = d->document->content();
     const auto content = toXml();
     //
-    const QByteArray undoPatch = d->dmpController.makePatch(content, documentContent);
-    if (undoPatch.isEmpty()) {
-        return;
-    }
-    //
-    const QByteArray redoPatch = d->dmpController.makePatch(documentContent, content);
-    if (redoPatch.isEmpty()) {
+    const auto [undoPatch, redoPatch]
+        = d->dmpController.makeUndoRedoPatches(documentContent, content);
+    if (undoPatch.isEmpty() || redoPatch.isEmpty()) {
         return;
     }
 
@@ -407,10 +403,7 @@ void AbstractModel::applyDocumentChanges(const QVector<QByteArray>& _patches)
 
 QPair<QByteArray, QByteArray> AbstractModel::adoptDocumentChanges(const QByteArray& _content)
 {
-    const auto content = toXml();
-    const auto undoPatch = d->dmpController.makePatch(content, _content);
-    const auto redoPatch = d->dmpController.makePatch(_content, content);
-    return { undoPatch, redoPatch };
+    return d->dmpController.makeUndoRedoPatches(_content, toXml());
 }
 
 bool AbstractModel::isChangesApplyingInProcess() const

@@ -16,7 +16,6 @@
 #include <management_layer/plugins/screenplay_text/text/screenplay_text_edit.h>
 #include <ui/widgets/text_edit/scalable_wrapper/scalable_wrapper.h>
 #include <utils/diff_match_patch/diff_match_patch_controller.h>
-#include <QCryptographicHash>
 #include <QGraphicsProxyWidget>
 #include <QLoggingCategory>
 #include <QScopeGuard>
@@ -45,6 +44,81 @@ private slots:
     void initTestCase()
     {
         QLoggingCategory::setFilterRules("*.debug=false");
+    }
+
+    void largeDocumentEditHistory()
+    {
+        DiffMatchPatchController patches({ "action", "v" });
+        const QByteArray line = u8"<action><v>Строка 🎬 с пометкой</v></action>\n";
+        const QByteArray section = line.repeated(12000);
+        const QByteArray before = section + "<v>First edit here</v>\n<v>Second edit here</v>\n"
+            + section;
+        QVERIFY(before.size() > 1024 * 1024);
+        const auto verify = [&](const QByteArray& after) {
+            const auto [undo, redo] = patches.makeUndoRedoPatches(before, after);
+            QVERIFY(!undo.isEmpty());
+            QVERIFY(!redo.isEmpty());
+            QCOMPARE(patches.applyPatch(before, redo), after);
+            QCOMPARE(patches.applyPatch(after, undo), before);
+        };
+        verify(before.mid(5));
+        verify(before + line);
+        QByteArray edited = before;
+        edited.replace("First edit here", u8"Правка 🎬").replace("Second edit here", "");
+        verify(edited);
+        edited = before;
+        edited.insert(section.size() / 2 + line.indexOf("<v>"), "123");
+        verify(edited);
+        const auto unchanged = patches.makeUndoRedoPatches(before, before);
+        QVERIFY(unchanged.first.isEmpty());
+        QVERIFY(unchanged.second.isEmpty());
+    }
+
+    void disjointUnicodePatchOffsets()
+    {
+        const auto tag = QStringLiteral("абзац");
+        DiffMatchPatchController patches({ tag, "note", tag });
+        const auto paragraph = [&](const QString& text) {
+            return "<" + tag + ">" + text + "</" + tag + ">";
+        };
+        // U+E000 больше не назначен после повтора имени тега. U+F8FF также свободен.
+        const auto prefix = QStringLiteral("<note>🎬 前 e\u0301 \uE000 \uF8FF</note>");
+        const auto gap = QStringLiteral("<note>Неизменённый текст между правками 🎥</note>");
+        const auto left = QStringLiteral("Достаточно длинный контекст перед правкой: ");
+        const auto right = QStringLiteral(" — и длинный контекст после неё.");
+        const QStringList original = {
+            paragraph(left + "первая" + right),
+            paragraph(left + "вторая" + right),
+            paragraph(left + "третья" + right),
+        };
+        const QStringList edited = {
+            paragraph(left + QStringLiteral("добавили 🎬🎬") + right),
+            paragraph(left + right),
+            paragraph(left + QStringLiteral("e\u0301 漢字") + right),
+        };
+        const auto verify = [&](const QStringList& oldBlocks, const QStringList& newBlocks) {
+            const auto before = prefix + oldBlocks.join(gap);
+            const auto after = prefix + newBlocks.join(gap);
+            const auto patch = patches.makePatch(before, after);
+            QCOMPARE(patches.applyPatch(before.toUtf8(), patch), after.toUtf8());
+
+            const auto range = patches.changedXml(before, patch);
+            QCOMPARE(range.first.from, prefix.size());
+            QCOMPARE(range.second.from, prefix.size());
+            QCOMPARE(range.first.xml, oldBlocks.join(gap).toUtf8());
+            QCOMPARE(range.second.xml, newBlocks.join(gap).toUtf8());
+
+            const auto changes = patches.changedXmlList(before, patch);
+            QCOMPARE(changes.size(), oldBlocks.size());
+            for (int i = 0; i < changes.size(); ++i) {
+                QCOMPARE(changes[i].first.from, before.indexOf(oldBlocks[i]));
+                QCOMPARE(changes[i].second.from, after.indexOf(newBlocks[i]));
+                QCOMPARE(changes[i].first.xml, oldBlocks[i].toUtf8());
+                QCOMPARE(changes[i].second.xml, newBlocks[i].toUtf8());
+            }
+        };
+        verify(original, edited);
+        verify(edited, original);
     }
 
     void screenplayTimingAfterTemplateChange()
@@ -242,10 +316,11 @@ private slots:
         remote.updateItem(last);
         const auto after = remote.toXml();
         QSignalSpy resets(&model, &ScreenplayTextModel::modelReset);
+        const auto revisionBeforePatch = model.contentRevision();
         model.applyDocumentChanges({ model.makePatch(before, after) });
         QCOMPARE(resets.count(), 1);
         QCOMPARE(model.toXml(), after);
-        QCOMPARE(model.contentHash(), QCryptographicHash::hash(after, QCryptographicHash::Md5));
+        QVERIFY(model.contentRevision() != revisionBeforePatch);
         QCOMPARE(editor->textCursor().position(),
                  editor->document()->find("TARGET-END").selectionEnd());
         QCOMPARE(editor->cursorRect().top(), oldTop);

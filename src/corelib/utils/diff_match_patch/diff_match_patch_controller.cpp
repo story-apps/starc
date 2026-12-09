@@ -4,13 +4,25 @@
 
 #include <utils/shugar.h>
 
+#include <QRegularExpression>
+
+#include <algorithm>
+
 
 namespace {
+
+constexpr int kFirstTagCode = 0xE000;
+constexpr int kLastTagCode = 0xF8FF;
+
+constexpr quint16 tagIndex(QChar _code)
+{
+    return static_cast<quint16>(_code.unicode() - kFirstTagCode);
+}
 
 /**
  * @brief Является ли строка тэгом
  */
-static bool isTag(const QString& _tag)
+static bool isTag(QStringView _tag)
 {
     return !_tag.isEmpty() && _tag.startsWith(QLatin1String("<"))
         && _tag.endsWith(QLatin1String(">"));
@@ -19,7 +31,7 @@ static bool isTag(const QString& _tag)
 /**
  * @brief Является ли тэг открывающим
  */
-static bool isOpenTag(const QString& _tag)
+static bool isOpenTag(QStringView _tag)
 {
     return isTag(_tag) && !_tag.contains(QLatin1String("/"));
 }
@@ -27,7 +39,7 @@ static bool isOpenTag(const QString& _tag)
 /**
  * @brief Является ли тэг закрывающим
  */
-static bool isCloseTag(const QString& _tag)
+static bool isCloseTag(QStringView _tag)
 {
     return isTag(_tag) && _tag.contains(QLatin1String("/"));
 }
@@ -71,7 +83,13 @@ public:
     QString applyPatchXml(const QString& _xml, const QString& _patch);
 
 
+    QString tagForCode(QChar _code) const;
+    int xmlOffset(const QString& _plain, int _position) const;
+
     QHash<QString, QChar> tagsMap;
+    QVector<QString> tagsByCode;
+    QRegularExpression tagPattern;
+    int maxTokenBytes = 4; // Максимальная длина символа UTF-8 или сжимаемого тега
 };
 
 DiffMatchPatchController::Implementation::Implementation(const QVector<QString>& _tags)
@@ -80,7 +98,7 @@ DiffMatchPatchController::Implementation::Implementation(const QVector<QString>&
     // Используем зарезервированную секцию кодов юникода U+E000–U+F8FF,
     // для генерации служебных символов для карты тэгов
     //
-    uint characterIndex = 0xE000;
+    uint characterIndex = kFirstTagCode;
     auto nextCharacter = [&characterIndex] { return QChar(characterIndex++); };
 
     //
@@ -92,24 +110,103 @@ DiffMatchPatchController::Implementation::Implementation(const QVector<QString>&
     };
     for (const auto& tag : _tags) {
         addTag(tag);
+        maxTokenBytes = std::max(maxTokenBytes, static_cast<int>(tag.toUtf8().size()) + 3);
     }
+
+    // При повторяющихся именах декодируем только последний присвоенный код.
+    tagsByCode.resize(characterIndex - kFirstTagCode);
+    for (auto it = tagsMap.cbegin(); it != tagsMap.cend(); ++it) {
+        tagsByCode[tagIndex(it.value())] = it.key();
+    }
+
+    QStringList alternatives;
+    for (const auto& tag : _tags) {
+        alternatives.append(QRegularExpression::escape(tag));
+    }
+    tagPattern.setPattern(QStringLiteral("</?(?:%1)>").arg(alternatives.join('|')));
+    tagPattern.optimize();
+}
+
+QString DiffMatchPatchController::Implementation::tagForCode(QChar _code) const
+{
+    const auto index = tagIndex(_code);
+    if (index >= tagsByCode.size()) {
+        return {};
+    }
+    return tagsByCode.at(index);
+}
+
+int DiffMatchPatchController::Implementation::xmlOffset(const QString& _plain, int _position) const
+{
+    const auto prefix = QStringView(_plain).left(_position);
+    qsizetype length = prefix.size();
+    if (!tagsByCode.isEmpty()) {
+        // Смещение в QString измеряется в единицах UTF-16, как и длина тега.
+        for (const auto ch : prefix) {
+            if (ch.unicode() < kFirstTagCode || ch.unicode() > kLastTagCode) {
+                continue;
+            }
+            const auto tag = tagForCode(ch);
+            if (!tag.isEmpty()) {
+                length += tag.size() - 1;
+            }
+        }
+    }
+    return static_cast<int>(length);
 }
 
 QString DiffMatchPatchController::Implementation::xmlToPlain(const QString& _xml)
 {
-    QString plain = _xml;
-    for (auto iter = tagsMap.begin(); iter != tagsMap.end(); ++iter) {
-        plain.replace(iter.key(), iter.value());
+    if (tagsMap.isEmpty()) {
+        return _xml;
     }
+
+    auto matches = tagPattern.globalMatch(_xml);
+    if (!matches.hasNext()) {
+        return _xml;
+    }
+
+    QString plain;
+    plain.reserve(_xml.size());
+    qsizetype offset = 0;
+    while (matches.hasNext()) {
+        const auto match = matches.next();
+        plain.append(_xml.constData() + offset, match.capturedStart() - offset);
+        plain.append(tagsMap.value(match.captured()));
+        offset = match.capturedEnd();
+    }
+    plain.append(_xml.constData() + offset, _xml.size() - offset);
     return plain;
 }
 
 QString DiffMatchPatchController::Implementation::plainToXml(const QString& _plain)
 {
-    QString xml = _plain;
-    for (auto iter = tagsMap.begin(); iter != tagsMap.end(); ++iter) {
-        xml.replace(iter.value(), iter.key());
+    if (tagsMap.isEmpty()) {
+        return _plain;
     }
+
+    QString xml;
+    qsizetype start = 0;
+    for (qsizetype i = 0; i < _plain.size(); ++i) {
+        const auto ch = _plain.at(i);
+        if (ch.unicode() < kFirstTagCode || ch.unicode() > kLastTagCode) {
+            continue;
+        }
+        const auto tag = tagForCode(ch);
+        if (tag.isEmpty()) {
+            continue;
+        }
+        if (start == 0) {
+            xml.reserve(_plain.size());
+        }
+        xml.append(_plain.constData() + start, i - start);
+        xml.append(tag);
+        start = i + 1;
+    }
+    if (start == 0) {
+        return _plain;
+    }
+    xml.append(_plain.constData() + start, _plain.size() - start);
     return xml;
 }
 
@@ -156,6 +253,64 @@ QByteArray DiffMatchPatchController::makePatch(const QString& _lhs, const QStrin
     return d->makePatchXml(_lhs, _rhs).toUtf8();
 }
 
+QPair<QByteArray, QByteArray> DiffMatchPatchController::makeUndoRedoPatches(
+    const QByteArray& _before, const QByteArray& _after) const
+{
+    if (_before == _after) {
+        return {};
+    }
+
+    diff_match_patch diff;
+    qsizetype start = 0;
+    qsizetype suffix = 0;
+    // Для небольших документов дешевле сравнить весь текст.
+    constexpr qsizetype minWindowedSize = 1024 * 1024;
+    if (std::min(_before.size(), _after.size()) >= minWindowedSize) {
+        const auto prefixBytes
+            = std::mismatch(_before.cbegin(), _before.cend(), _after.cbegin(), _after.cend()).first
+            - _before.cbegin();
+        const auto suffixBytes = std::mismatch(_before.crbegin(), _before.crend() - prefixBytes,
+                                               _after.crbegin(), _after.crend() - prefixBytes)
+                                     .first
+            - _before.crbegin();
+        // Граница строки не разрывает теги или символы UTF-8. Оставляем с каждой
+        // стороны достаточно текста для поиска контекста в полном документе.
+        const auto margin = diff.Match_MaxBits * d->maxTokenBytes;
+        if (prefixBytes > margin) {
+            start = std::max<qsizetype>(0, _before.lastIndexOf('\n', prefixBytes - margin - 1));
+        }
+        if (suffixBytes > margin) {
+            const auto newline = _before.indexOf('\n', _before.size() - suffixBytes + margin);
+            if (newline >= 0) {
+                suffix = _before.size() - newline - 1;
+            }
+        }
+    }
+
+    const auto plainWindow = [&](const QByteArray& xml) {
+        const auto size = xml.size() - start - suffix;
+        return d->xmlToPlain(QString::fromUtf8(xml.constData() + start, size));
+    };
+    const auto before = plainWindow(_before);
+    const auto after = plainWindow(_after);
+    // Позиции в патче измеряются в UTF-16 после замены тегов служебными символами.
+    const auto offset = d->xmlToPlain(QString::fromUtf8(_before.constData(), start)).size();
+    if (start > 0 || suffix > 0) {
+        // За пределами окна могут быть такие же фрагменты. Используем полный
+        // контекст поиска, даже если внутри окна текст встречается только раз.
+        diff.Patch_Margin = diff.Match_MaxBits / 2;
+    }
+    const auto patch = [&](const QString& from, const QString& to) {
+        auto patches = diff.patch_make(from, to);
+        for (auto& item : patches) {
+            item.start1 += offset;
+            item.start2 += offset;
+        }
+        return d->plainToXml(diff.patch_toText(patches)).toUtf8();
+    };
+    return { patch(after, before), patch(before, after) };
+}
+
 QByteArray DiffMatchPatchController::applyPatch(const QByteArray& _content,
                                                 const QByteArray& _patch) const
 {
@@ -169,13 +324,13 @@ QPair<DiffMatchPatchController::Change, DiffMatchPatchController::Change> DiffMa
     // Применим патчи
     //
     const QString oldXmlPlain = d->xmlToPlain(_xml);
-    const QString newXmlPlain = d->xmlToPlain(d->applyPatchXml(_xml, _patch));
+    const QString newXmlPlain = d->applyPatchPlain(oldXmlPlain, d->xmlToPlain(_patch));
 
     //
     // Формируем новый патч, он будет содержать корректные данные,
     // для текста сценария текущего пользователя
     //
-    const QString newPatch = makePatch(oldXmlPlain, newXmlPlain);
+    const QString newPatch = d->makePatchPlain(oldXmlPlain, newXmlPlain);
     if (newPatch.isEmpty()) {
         return {};
     }
@@ -236,7 +391,7 @@ QPair<DiffMatchPatchController::Change, DiffMatchPatchController::Change> DiffMa
         //
         // Идём до открывающего тега
         //
-        if (isOpenTag(d->tagsMap.key(oldXmlPlain.at(oldStartPosForXmlPlain)))) {
+        if (isOpenTag(d->tagForCode(oldXmlPlain.at(oldStartPosForXmlPlain)))) {
             break;
         }
     }
@@ -245,7 +400,7 @@ QPair<DiffMatchPatchController::Change, DiffMatchPatchController::Change> DiffMa
         //
         // Идём до закрывающего тэга, он находится в конце строки
         //
-        if (isCloseTag(d->tagsMap.key(oldXmlPlain.at(oldEndPosForXml)))) {
+        if (isCloseTag(d->tagForCode(oldXmlPlain.at(oldEndPosForXml)))) {
             ++oldEndPosForXml;
             break;
         }
@@ -262,7 +417,7 @@ QPair<DiffMatchPatchController::Change, DiffMatchPatchController::Change> DiffMa
         //
         // Идём до открывающего тега
         //
-        if (isOpenTag(d->tagsMap.key(newXmlPlain.at(newStartPosForXmlPlain)))) {
+        if (isOpenTag(d->tagForCode(newXmlPlain.at(newStartPosForXmlPlain)))) {
             break;
         }
     }
@@ -271,7 +426,7 @@ QPair<DiffMatchPatchController::Change, DiffMatchPatchController::Change> DiffMa
         //
         // Идём до закрывающего тэга, он находится в конце строки
         //
-        if (isCloseTag(d->tagsMap.key(newXmlPlain.at(newEndPosForXml)))) {
+        if (isCloseTag(d->tagForCode(newXmlPlain.at(newEndPosForXml)))) {
             ++newEndPosForXml;
             break;
         }
@@ -281,10 +436,9 @@ QPair<DiffMatchPatchController::Change, DiffMatchPatchController::Change> DiffMa
 
 
     return { { d->plainToXml(oldXmlForUpdate).toUtf8(),
-               static_cast<int>(d->plainToXml(oldXmlPlain.left(oldStartPosForXmlPlain)).length()) },
+               d->xmlOffset(oldXmlPlain, oldStartPosForXmlPlain) },
              { d->plainToXml(newXmlForUpdate).toUtf8(),
-               static_cast<int>(
-                   d->plainToXml(newXmlPlain.left(newStartPosForXmlPlain)).length()) } };
+               d->xmlOffset(newXmlPlain, newStartPosForXmlPlain) } };
 }
 
 QVector<QPair<DiffMatchPatchController::Change, DiffMatchPatchController::Change>>
@@ -294,13 +448,13 @@ DiffMatchPatchController::changedXmlList(const QString& _xml, const QString& _pa
     // Применим патчи
     //
     const QString oldXmlPlain = d->xmlToPlain(_xml);
-    const QString newXmlPlain = d->xmlToPlain(d->applyPatchXml(_xml, _patch));
+    const QString newXmlPlain = d->applyPatchPlain(oldXmlPlain, d->xmlToPlain(_patch));
 
     //
     // Формируем новый патч, он будет содержать корректные данные,
     // для текста сценария текущего пользователя
     //
-    const QString newPatch = makePatch(oldXmlPlain, newXmlPlain);
+    const QString newPatch = d->makePatchPlain(oldXmlPlain, newXmlPlain);
     if (newPatch.isEmpty()) {
         return {};
     }
@@ -359,7 +513,7 @@ DiffMatchPatchController::changedXmlList(const QString& _xml, const QString& _pa
                 //
                 // Идём до открывающего тега
                 //
-                if (isOpenTag(d->tagsMap.key(oldXmlPlain.at(oldStartPosForXmlPlain)))) {
+                if (isOpenTag(d->tagForCode(oldXmlPlain.at(oldStartPosForXmlPlain)))) {
                     break;
                 }
             }
@@ -367,7 +521,7 @@ DiffMatchPatchController::changedXmlList(const QString& _xml, const QString& _pa
                 //
                 // Идём до закрывающего тэга, он находится в конце строки
                 //
-                if (isCloseTag(d->tagsMap.key(oldXmlPlain.at(oldEndPosForXml)))) {
+                if (isCloseTag(d->tagForCode(oldXmlPlain.at(oldEndPosForXml)))) {
                     ++oldEndPosForXml;
                     break;
                 }
@@ -386,7 +540,7 @@ DiffMatchPatchController::changedXmlList(const QString& _xml, const QString& _pa
                 //
                 // Идём до открывающего тега
                 //
-                if (isOpenTag(d->tagsMap.key(newXmlPlain.at(newStartPosForXmlPlain)))) {
+                if (isOpenTag(d->tagForCode(newXmlPlain.at(newStartPosForXmlPlain)))) {
                     break;
                 }
             }
@@ -394,7 +548,7 @@ DiffMatchPatchController::changedXmlList(const QString& _xml, const QString& _pa
                 //
                 // Идём до закрывающего тэга, он находится в конце строки
                 //
-                if (isCloseTag(d->tagsMap.key(newXmlPlain.at(newEndPosForXml)))) {
+                if (isCloseTag(d->tagForCode(newXmlPlain.at(newEndPosForXml)))) {
                     ++newEndPosForXml;
                     break;
                 }
@@ -403,12 +557,10 @@ DiffMatchPatchController::changedXmlList(const QString& _xml, const QString& _pa
         const QString newXmlPlainForUpdate
             = newXmlPlain.mid(newStartPosForXmlPlain, newEndPosForXml - newStartPosForXmlPlain);
 
-        QPair<Change, Change> change = {
-            { d->plainToXml(oldXmlPlainForUpdate).toUtf8(),
-              static_cast<int>(d->plainToXml(oldXmlPlain.left(oldStartPosForXmlPlain)).length()) },
-            { d->plainToXml(newXmlPlainForUpdate).toUtf8(),
-              static_cast<int>(d->plainToXml(newXmlPlain.left(newStartPosForXmlPlain)).length()) }
-        };
+        QPair<Change, Change> change = { { d->plainToXml(oldXmlPlainForUpdate).toUtf8(),
+                                           d->xmlOffset(oldXmlPlain, oldStartPosForXmlPlain) },
+                                         { d->plainToXml(newXmlPlainForUpdate).toUtf8(),
+                                           d->xmlOffset(newXmlPlain, newStartPosForXmlPlain) } };
         //
         // Если текст нового изменения такой же как и у предыдущего
         //
