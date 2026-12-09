@@ -1,6 +1,7 @@
 #include "scalable_wrapper.h"
 
 #include <include/custom_events.h>
+#include <ui/design_system/design_system.h>
 #include <ui/widgets/context_menu/context_menu.h>
 #include <ui/widgets/text_edit/completer/completer.h>
 #include <ui/widgets/text_edit/completer/completer_text_edit.h>
@@ -98,6 +99,9 @@ ScalableWrapper::ScalableWrapper(PageTextEdit* _editor, QWidget* _parent)
     //
     // Предварительная настройка редактора текста
     //
+    // ... применяем интервал до загрузки текста, чтобы первый показ не менял разбивку на страницы
+    //
+    d->editor->setPageSpacing(Ui::DesignSystem::layout().px24());
     d->editor->setParent(nullptr);
     d->editor->installEventFilter(this);
     d->scene->installEventFilter(this);
