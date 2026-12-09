@@ -74,6 +74,53 @@ private slots:
         QVERIFY(unchanged.second.isEmpty());
     }
 
+    void disjointUnicodePatchOffsets()
+    {
+        const auto tag = QStringLiteral("абзац");
+        DiffMatchPatchController patches({ tag, "note", tag });
+        const auto paragraph = [&](const QString& text) {
+            return "<" + tag + ">" + text + "</" + tag + ">";
+        };
+        // U+E000 больше не назначен после повтора имени тега. U+F8FF также свободен.
+        const auto prefix = QStringLiteral("<note>🎬 前 e\u0301 \uE000 \uF8FF</note>");
+        const auto gap = QStringLiteral("<note>Неизменённый текст между правками 🎥</note>");
+        const auto left = QStringLiteral("Достаточно длинный контекст перед правкой: ");
+        const auto right = QStringLiteral(" — и длинный контекст после неё.");
+        const QStringList original = {
+            paragraph(left + "первая" + right),
+            paragraph(left + "вторая" + right),
+            paragraph(left + "третья" + right),
+        };
+        const QStringList edited = {
+            paragraph(left + QStringLiteral("добавили 🎬🎬") + right),
+            paragraph(left + right),
+            paragraph(left + QStringLiteral("e\u0301 漢字") + right),
+        };
+        const auto verify = [&](const QStringList& oldBlocks, const QStringList& newBlocks) {
+            const auto before = prefix + oldBlocks.join(gap);
+            const auto after = prefix + newBlocks.join(gap);
+            const auto patch = patches.makePatch(before, after);
+            QCOMPARE(patches.applyPatch(before.toUtf8(), patch), after.toUtf8());
+
+            const auto range = patches.changedXml(before, patch);
+            QCOMPARE(range.first.from, prefix.size());
+            QCOMPARE(range.second.from, prefix.size());
+            QCOMPARE(range.first.xml, oldBlocks.join(gap).toUtf8());
+            QCOMPARE(range.second.xml, newBlocks.join(gap).toUtf8());
+
+            const auto changes = patches.changedXmlList(before, patch);
+            QCOMPARE(changes.size(), oldBlocks.size());
+            for (int i = 0; i < changes.size(); ++i) {
+                QCOMPARE(changes[i].first.from, before.indexOf(oldBlocks[i]));
+                QCOMPARE(changes[i].second.from, after.indexOf(newBlocks[i]));
+                QCOMPARE(changes[i].first.xml, oldBlocks[i].toUtf8());
+                QCOMPARE(changes[i].second.xml, newBlocks[i].toUtf8());
+            }
+        };
+        verify(original, edited);
+        verify(edited, original);
+    }
+
     void screenplayTimingAfterTemplateChange()
     {
         ScreenplayInformationModel information;
