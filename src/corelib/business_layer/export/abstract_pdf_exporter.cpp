@@ -80,8 +80,9 @@ void AbstractPdfExporter::Implementation::printPage(int _pageNumber, QPainter* _
         font.setBold(true);
         font.setPixelSize(600);
         const int maxWidth = static_cast<int>(sqrt(pow(_body.height(), 2) + pow(_body.width(), 2)));
-        while (TextHelper::fineTextWidthF(watermark, font) > maxWidth) {
-            font.setPixelSize(font.pixelSize() - 4);
+        while (font.pixelSize() != 1 && TextHelper::fineTextWidthF(watermark, font) > maxWidth) {
+            const auto changeDelta = font.pixelSize() > 8 ? 4 : 1;
+            font.setPixelSize(font.pixelSize() - changeDelta);
         }
 
         //
