@@ -332,30 +332,35 @@ void ProjectInformationModel::setOverrideCommonSettingsForScreenplay(bool _overr
         return;
     }
 
+    d->screenplay = {};
     d->screenplay.overrideCommonSettings = _override;
 
     //
-    // При включении/выключении кастомных параметров, сбрасываем до стандартных
+    // При включении кастомных параметров, загрузим изначально стандартные
     //
     if (_override) {
         using namespace DataStorageLayer;
-        setTemplateIdForScreenplay(TemplatesFacade::screenplayTemplate().id());
-        setShowSceneNumbersForScreenplay(
-            settingsValue(kComponentsScreenplayEditorShowSceneNumbersKey).toBool());
-        setShowSceneNumbersOnLeftForScreenplay(
-            settingsValue(kComponentsScreenplayEditorShowSceneNumbersOnLeftKey).toBool());
-        setShowSceneNumbersOnRightForScreenplay(
-            settingsValue(kComponentsScreenplayEditorShowSceneNumbersOnRightKey).toBool());
-        setShowDialoguesNumbersForScreenplay(
-            settingsValue(kComponentsScreenplayEditorShowDialogueNumbersKey).toBool());
-        setCorrectSceneCharactersForScreenplay(
-            settingsValue(kComponentsScreenplayEditorCorrectSceneCharactersKey).toBool());
-        setCorrectTextOnPageBreaksForScreenplay(
-            settingsValue(kComponentsScreenplayEditorCorrectTextOnPageBreaksKey).toBool());
+        const auto& screenplayTemplate = TemplatesFacade::screenplayTemplate();
+        d->screenplay.templateId = screenplayTemplate.id();
+        if (screenplayTemplate.isValid()) {
+            d->screenplay.templateData = screenplayTemplate.save().toUtf8().toBase64();
+        }
+        d->screenplay.showSceneNumbers
+            = settingsValue(kComponentsScreenplayEditorShowSceneNumbersKey).toBool();
+        d->screenplay.showSceneNumbersOnLeft
+            = settingsValue(kComponentsScreenplayEditorShowSceneNumbersOnLeftKey).toBool();
+        d->screenplay.showSceneNumbersOnRight
+            = settingsValue(kComponentsScreenplayEditorShowSceneNumbersOnRightKey).toBool();
+        d->screenplay.showDialoguesNumbers
+            = settingsValue(kComponentsScreenplayEditorShowDialogueNumbersKey).toBool();
+        d->screenplay.correctSceneCharacters
+            = settingsValue(kComponentsScreenplayEditorCorrectSceneCharactersKey).toBool();
+        d->screenplay.correctTextOnPageBreaks
+            = settingsValue(kComponentsScreenplayEditorCorrectTextOnPageBreaksKey).toBool();
         //
-        // ...  хронометраж
+        // ... хронометраж
         //
-        ChronometerOptions options;
+        auto& options = d->screenplay.chronometerOptions;
         options.type = static_cast<ChronometerType>(
             settingsValue(kComponentsScreenplayDurationTypeKey).toInt());
         options.page.seconds
@@ -389,9 +394,6 @@ void ProjectInformationModel::setOverrideCommonSettingsForScreenplay(bool _overr
             = settingsValue(
                   kComponentsScreenplayDurationConfigurableSecondsPerEvery50ForSceneHeadingKey)
                   .toDouble();
-        setChronometerOptionsForScreenplay(options);
-    } else {
-        d->screenplay = {};
     }
 
     //

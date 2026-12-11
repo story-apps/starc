@@ -488,8 +488,10 @@ void ProjectParametersView::setEditingMode(ManagementLayer::DocumentEditingMode 
     const auto enabled = !readOnly;
     d->overrideScreenplaySettings->setEnabled(enabled);
     d->screenplayEditorShowSceneNumbers->setEnabled(enabled);
-    d->screenplayEditorShowSceneNumbersOnLeft->setEnabled(enabled);
-    d->screenplayEditorShowSceneNumbersOnRight->setEnabled(enabled);
+    d->screenplayEditorShowSceneNumbersOnLeft->setEnabled(
+        enabled && d->screenplayEditorShowSceneNumbers->isChecked());
+    d->screenplayEditorShowSceneNumbersOnRight->setEnabled(
+        enabled && d->screenplayEditorShowSceneNumbers->isChecked());
     d->screenplayEditorShowDialoguesNumbers->setEnabled(enabled);
     d->screenplayEditorCorrectSceneCharacters->setEnabled(enabled);
     d->screenplayEditorCorrectTextOnPageBreaks->setEnabled(enabled);
