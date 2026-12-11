@@ -33,6 +33,7 @@
 #include <data_layer/storage/document_image_storage.h>
 #endif
 
+#include <business_layer/export/export_options.h>
 #include <business_layer/model/abstract_model.h>
 #include <client/crash_report_database.h>
 #include <client/crashpad_client.h>
@@ -1820,7 +1821,8 @@ void ApplicationManager::Implementation::saveChanges()
     if (projectsManager->currentProject()->projectType()
         == BusinessLayer::ProjectType::LocalShadow) {
         exportManager->exportDocument(projectManager->firstScriptModel(),
-                                      projectsManager->currentProject()->path());
+                                      projectsManager->currentProject()->path(),
+                                      BusinessLayer::ExportFileFormat::Fountain);
     }
 
     //
@@ -4244,15 +4246,38 @@ void ApplicationManager::initConnections()
     //
     connect(d->projectManager.data(), &ProjectManager::sendDocumentToReviewRequested,
             d->cloudServiceManager.data(),
-            [this](const QUuid& _documentUuid, const QString& _draftName, const QString& _comment) {
+            [this](const QUuid& _documentUuid, const QString& _draftName, const QUuid& _draftUuid,
+                   const QString& _comment) {
                 const auto currentProject = d->projectsManager->currentProject();
                 if (currentProject == nullptr || currentProject->isLocal()) {
                     return;
                 }
 
-                d->cloudServiceManager->sendDocumentToReview(currentProject->id(), _documentUuid,
-                                                             _draftName, _comment);
+                //
+                // Экспортируем сценарий, чтобы отправить его вместе с уведомлением
+                //
+                QByteArray documentData;
+                QTemporaryFile document;
+                if (!document.open()) {
+                    Log::warning("Can't create temporary file for script exporting");
+                } else {
+                    const auto includeTitlePage = false;
+                    d->exportManager->exportDocument(
+                        d->projectManager->documentModel(_draftUuid), document.fileName(),
+                        BusinessLayer::ExportFileFormat::Docx, includeTitlePage);
+                    documentData = document.readAll();
+                    document.remove();
+                }
 
+                //
+                // Собственно отправляем уведомление в сервис
+                //
+                d->cloudServiceManager->sendDocumentToReview(currentProject->id(), _documentUuid,
+                                                             _draftName, _comment, documentData);
+
+                //
+                // Сигнализируем пользователю о том, что документ отправлен на проверку
+                //
                 const auto taskId = "project-sent-for-review";
                 TaskBar::addTask(taskId);
                 TaskBar::setTaskTitle(taskId, tr("Screenplay sent for reveiw"));

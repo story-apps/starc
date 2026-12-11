@@ -4435,6 +4435,11 @@ BusinessLayer::AbstractModel* ProjectManager::firstScriptModel() const
     return nullptr;
 }
 
+BusinessLayer::AbstractModel* ProjectManager::documentModel(const QUuid& _uuid) const
+{
+    return d->modelsFacade.modelFor(_uuid);
+}
+
 Domain::DocumentObject* ProjectManager::currentDocument() const
 {
     if (d->view.activeModel == nullptr) {
@@ -6143,6 +6148,7 @@ void ProjectManager::notifySendDocumentToReviewRequested(const QUuid& _documentU
                                                          const QString& _comment)
 {
     QString draftName;
+    QUuid draftUuid;
     const auto documentItem = d->projectStructureModel->itemForUuid(_documentUuid);
     switch (documentItem->type()) {
     case Domain::DocumentObjectType::Screenplay: {
@@ -6150,6 +6156,7 @@ void ProjectManager::notifySendDocumentToReviewRequested(const QUuid& _documentU
             const auto childItem = documentItem->childAt(childIndex);
             if (childItem->type() == Domain::DocumentObjectType::ScreenplayText) {
                 draftName = childItem->draftName();
+                draftUuid = childItem->uuid();
                 break;
             }
         }
@@ -6161,7 +6168,7 @@ void ProjectManager::notifySendDocumentToReviewRequested(const QUuid& _documentU
     }
     }
 
-    emit sendDocumentToReviewRequested(_documentUuid, draftName, _comment);
+    emit sendDocumentToReviewRequested(_documentUuid, draftName, draftUuid, _comment);
 }
 
 } // namespace ManagementLayer

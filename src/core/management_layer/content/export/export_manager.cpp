@@ -1597,7 +1597,8 @@ void ExportManager::exportDocument(
     }
 }
 
-void ExportManager::exportDocument(BusinessLayer::AbstractModel* _model, const QString& _filePath)
+void ExportManager::exportDocument(BusinessLayer::AbstractModel* _model, const QString& _filePath,
+                                   BusinessLayer::ExportFileFormat _format, bool _includeTitlePage)
 {
     if (!canExportDocument(_model)) {
         return;
@@ -1610,11 +1611,11 @@ void ExportManager::exportDocument(BusinessLayer::AbstractModel* _model, const Q
     case Domain::DocumentObjectType::ScreenplayText: {
         BusinessLayer::ScreenplayExportOptions options;
         options.filePath = _filePath;
-        options.fileFormat = BusinessLayer::ExportFileFormat::Fountain;
+        options.fileFormat = _format;
         options.includeFolders = true;
         options.includeInlineNotes = true;
         options.includeReviewMarks = true;
-        options.includeTitlePage = true;
+        options.includeTitlePage = _includeTitlePage;
         options.includeText = true;
         d->exportScreenplay(_model, options);
         break;

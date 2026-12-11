@@ -242,6 +242,7 @@ struct TeamMemberInfo {
     bool hasAccessToAllProjects = true;
     bool allowGrantAccessToProjects = true;
     bool needSendReviewNotifications = true;
+    bool needAttachScriptToNotifications = true;
     QString nameForTeam;
     QColor color;
 };
