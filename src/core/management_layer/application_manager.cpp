@@ -4131,7 +4131,7 @@ void ApplicationManager::initConnections()
                 }
 
                 d->projectManager->mergeDocumentInfo(_documentInfo);
-                d->connectionStatus->setDownloadFinished(_documentInfo.uuid, _documentInfo.type);
+                d->connectionStatus->setDownloadFinished(_documentInfo);
             });
     connect(d->cloudServiceManager.data(), &CloudServiceManager::documentOpened, this,
             [this](const QUuid& _documentUuid) {
@@ -4164,9 +4164,8 @@ void ApplicationManager::initConnections()
                     || d->projectManager->documentToSync(_documentInfo.uuid) == nullptr) {
                     return;
                 }
-                d->connectionStatus->setDownloadStarted(_documentInfo.uuid);
                 d->projectManager->applyDocumentChanges(_documentInfo);
-                d->connectionStatus->setDownloadFinished(_documentInfo.uuid, _documentInfo.type);
+                d->connectionStatus->setDownloadFinished(_documentInfo);
             });
     connect(d->projectManager.data(), &ProjectManager::contentsChanged, this,
             [this](BusinessLayer::AbstractModel* _model) {

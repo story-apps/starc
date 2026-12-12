@@ -7,6 +7,7 @@
 
 namespace Domain {
 struct CursorInfo;
+struct DocumentInfo;
 }
 
 namespace Ui {
@@ -51,6 +52,7 @@ public:
      */
     void setDownloadStarted(const QUuid& _uuid, bool _replyRequired = true);
     void setDownloadStarted(int _documentType, bool _replyRequired = true);
+    void setDownloadFinished(const Domain::DocumentInfo& _document);
     void setDownloadFinished(const QUuid& _uuid, int _documentType, bool _receivedChanges = true);
 
 signals:

@@ -8,6 +8,7 @@
 
 #include <QAction>
 #include <QFontDatabase>
+#include <QGraphicsOpacityEffect>
 #include <QHelpEvent>
 #include <QLabel>
 #include <QPushButton>
@@ -230,6 +231,40 @@ private slots:
         QVERIFY(status.accessibleDescription().contains("none received"));
     }
 
+    void emptyDocumentReplyOnlyCompletesSubscription()
+    {
+        QWidget window;
+        Ui::ConnectionStatusToolBar status(&window);
+        status.setConnectionAvailable(true);
+        status.setCloudProjectOpen(true);
+        Domain::DocumentInfo reply;
+        reply.uuid = QUuid::createUuid();
+        reply.type = static_cast<int>(Domain::DocumentObjectType::ScreenplayText);
+        status.setDownloadStarted(reply.uuid);
+        status.setDownloadFinished(reply);
+        status.setDownloadStarted(reply.uuid);
+        const auto action = status.actions().constFirst();
+        QCOMPARE(action->toolTip(), QString("Synchronized"));
+        QVERIFY(status.accessibleDescription().contains("none received"));
+
+        Domain::DocumentChangeInfo patch;
+        patch.redoPatch = "edit";
+        reply.changes.append(patch);
+        status.setDownloadFinished(reply);
+        QVERIFY(status.accessibleDescription().contains("Incoming changes: received at"));
+        QVERIFY(action->toolTip().startsWith("Synchronizing"));
+        status.setConnectionAvailable(false);
+        status.setConnectionAvailable(true);
+        QVERIFY(action->toolTip().startsWith("Synchronized"));
+
+        status.setCloudProjectOpen(false);
+        status.setCloudProjectOpen(true);
+        reply.changes.clear();
+        reply.content = "document";
+        status.setDownloadFinished(reply);
+        QVERIFY(status.accessibleDescription().contains("Incoming changes: received at"));
+    }
+
     void detailsOpenOnClickAndUpdateLive()
     {
         QWidget window;
@@ -324,6 +359,38 @@ private slots:
         QTest::qWait(950);
         QCOMPARE(status.height(), collapsed);
         QCOMPARE(status.geometry().bottomRight(), bottomRight);
+    }
+
+    void popupKeepsToolbarOpaqueAndClosingWhileHoveredKeepsAvatars()
+    {
+        QWidget window;
+        window.resize(900, 700);
+        window.show();
+        Ui::ConnectionStatusToolBar status(&window);
+        status.setConnectionAvailable(true);
+        status.setCloudProjectOpen(true);
+        const auto opacity = qobject_cast<QGraphicsOpacityEffect*>(status.graphicsEffect());
+        QVERIFY(opacity);
+        const auto collapsed = status.height();
+        QEvent enter(QEvent::Enter), leave(QEvent::Leave);
+        QApplication::sendEvent(&status, &enter);
+        Domain::CursorInfo author;
+        author.cursorId = "writer";
+        author.name = "Writer";
+        status.setCollaborators({ author });
+        QTRY_COMPARE(opacity->opacity(), 1.0);
+        QTRY_VERIFY(status.height() > collapsed);
+        status.actions().constFirst()->trigger();
+        QApplication::sendEvent(&status, &leave);
+        QTest::qWait(250);
+        QCOMPARE(opacity->opacity(), 1.0);
+        QApplication::sendEvent(&status, &enter);
+        status.findChild<CardPopup*>()->hide();
+        QTest::qWait(950); // Delay and collapse animation have both elapsed.
+        QVERIFY(status.height() > collapsed);
+        QApplication::sendEvent(&status, &leave);
+        QTRY_COMPARE(opacity->opacity(), 0.4);
+        QTRY_COMPARE(status.height(), collapsed);
     }
 
     void combinedPopupPreservesOrderAndNavigation()
@@ -510,6 +577,12 @@ private slots:
         QTextDocument tooltip;
         tooltip.setHtml(row->toolTip());
         QVERIFY(tooltip.toPlainText().contains("Text & <draft>"));
+
+        const auto avatar = row->icon().cacheKey();
+        author.cursorData = "new cursor position";
+        author.updatedAt = QDateTime::currentDateTime();
+        status.setCollaborators({ author }, names);
+        QCOMPARE(row->icon().cacheKey(), avatar);
 
         // A rename updates the visible popup without waiting for a new cursor position.
         names[author.documentUuid] = "Renamed episode / Text";

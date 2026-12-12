@@ -32,7 +32,7 @@
 #include <QVBoxLayout>
 #include <QVariantAnimation>
 
-#include <algorithm>
+#include <utility>
 
 namespace Ui {
 
@@ -179,7 +179,7 @@ ConnectionStatusToolBar::Implementation::Implementation(ConnectionStatusToolBar*
     collapseTimer.setSingleShot(true);
     collapseTimer.setInterval(700);
     QObject::connect(&collapseTimer, &QTimer::timeout, q, [this] {
-        if (!details->isVisible()) {
+        if (!hovered && !details->isVisible()) {
             expand(false);
         }
     });
@@ -426,6 +426,9 @@ void ConnectionStatusToolBar::Implementation::expand(bool _expanded)
         return;
     }
     expansion.stop();
+    if (expansionProgress == target) {
+        return;
+    }
     expansion.setStartValue(expansionProgress);
     expansion.setEndValue(target);
     expansion.start();
@@ -638,6 +641,7 @@ void ConnectionStatusToolBar::setConnectionAvailable(bool _available)
         // Login will request the current documents again on the new connection.
         d->subscribedDocuments.clear();
         d->downloading.clear();
+        d->receivedTimer.stop();
     }
     if (_available && !d->connected) {
         // Offline time is not a server timeout. Keep the queue, but give the new
@@ -769,6 +773,13 @@ void ConnectionStatusToolBar::setDownloadStarted(int _documentType, bool _replyR
         return;
     }
     d->begin(d->downloading, QString::number(_documentType));
+}
+
+void ConnectionStatusToolBar::setDownloadFinished(const Domain::DocumentInfo& _document)
+{
+    // A typed reply with no content or patches only confirms the subscription.
+    setDownloadFinished(_document.uuid, _document.type,
+                        !_document.content.isEmpty() || !_document.changes.isEmpty());
 }
 
 void ConnectionStatusToolBar::setDownloadFinished(const QUuid& _uuid, int _documentType,
@@ -969,32 +980,41 @@ void ConnectionStatusToolBar::setCollaborators(const QVector<Domain::CursorInfo>
     if (!d->cloudProjectOpen) {
         return;
     }
-    d->collaboratorDocumentNames = _documentNames;
-    // Preserve the visual order even when the cursor map arrives in a different order.
-    for (int i = d->collaborators.size() - 1; i >= 0; --i) {
-        const auto found = std::find_if(_collaborators.begin(), _collaborators.end(),
-                                        [this, i](const Domain::CursorInfo& cursor) {
-                                            return cursor.cursorId == d->collaborators[i].cursorId;
-                                        });
-        if (found == _collaborators.end()) {
-            d->collaborators.removeAt(i);
-        } else {
-            d->collaborators[i] = *found;
+    // Keep existing rows in their visual order. Cursor positions and activity times
+    // are tracked by ProjectManager and do not change the toolbar.
+    QHash<QString, Domain::CursorInfo> incoming;
+    for (const auto& cursor : _collaborators) {
+        incoming.insert(cursor.cursorId, cursor);
+    }
+    bool changed = d->collaboratorDocumentNames != _documentNames;
+    QVector<Domain::CursorInfo> ordered;
+    ordered.reserve(incoming.size());
+    for (const auto& previous : std::as_const(d->collaborators)) {
+        if (!incoming.contains(previous.cursorId)) {
+            changed = true;
+            continue;
         }
+        const auto cursor = incoming.take(previous.cursorId);
+        if (cursor.name != previous.name || cursor.email != previous.email
+            || cursor.documentUuid != previous.documentUuid) {
+            changed = true;
+        }
+        ordered.append(cursor);
+    }
+    if (!changed && incoming.isEmpty()) {
+        return;
     }
     for (const auto& cursor : _collaborators) {
-        const bool exists = std::any_of(d->collaborators.begin(), d->collaborators.end(),
-                                        [&cursor](const Domain::CursorInfo& existing) {
-                                            return existing.cursorId == cursor.cursorId;
-                                        });
-        if (!exists) {
-            d->collaborators.append(cursor);
+        if (incoming.contains(cursor.cursorId)) {
+            ordered.append(incoming.take(cursor.cursorId));
         }
     }
+    d->collaborators = std::move(ordered);
+    d->collaboratorDocumentNames = _documentNames;
     d->updateCollaborators();
     if (d->collaborators.isEmpty()) {
         d->expand(false);
-    } else if (underMouse() || d->details->isVisible()) {
+    } else if (d->hovered || d->details->isVisible()) {
         d->expand(true);
     }
     d->updateGeometry();
