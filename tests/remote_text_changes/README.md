@@ -35,3 +35,15 @@ of the viewport. It checks the position after queued view callbacks at 75%, 100%
 and 150% zoom, with page-break correction enabled and disabled. This catches a
 second restoration of the obsolete absolute position by the view, which tests of
 the text widget alone cannot exercise.
+
+The `dualDialoguePagination` cases also exercise local edits in both columns of
+a screenplay table, with and without a page break. They check that no blank
+paragraph separates the table from the next speaker, compare incremental
+pagination with a fresh layout, and verify that deleting the inserted text
+restores the original screenplay and page decorations.
+
+The `undoBeforeSplitDialogue` cases delete an action or a parenthetical before
+a dialogue split across two pages. They exercise the editor's undo and redo
+using patches recorded by the model, with and without automatic scene
+characters. Undo must restore the original XML, the split and its continuation
+markers immediately and after pending events have run.
