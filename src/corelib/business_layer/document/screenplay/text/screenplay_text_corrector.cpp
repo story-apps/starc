@@ -248,12 +248,6 @@ public:
          * @brief Находится ли блок в первой колонке таблицы
          */
         bool inFirstColumn = false;
-
-        /**
-         * @brief Положение верхней и нижней границ таблицы
-         */
-        qreal tableTop = std::numeric_limits<qreal>::min();
-        qreal tableBottom = std::numeric_limits<qreal>::min();
     } currentBlockInfo;
 
     /**
@@ -261,10 +255,12 @@ public:
      */
     struct BlockInfo {
         BlockInfo() = default;
-        explicit BlockInfo(qreal _height, qreal _top, TextParagraphType _type)
+        explicit BlockInfo(qreal _height, qreal _top, TextParagraphType _type,
+                           bool _isCorrection = false)
             : height(_height)
             , top(_top)
             , type(_type)
+            , isCorrection(_isCorrection)
         {
         }
 
@@ -290,6 +286,9 @@ public:
          * @brief Тип блока
          */
         TextParagraphType type = TextParagraphType::Undefined;
+
+        // После сдвига блоков декорация может совпасть по типу и размерам с текстом.
+        bool isCorrection = false;
     };
 
     /**
@@ -1022,9 +1021,13 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         }
     }
     //
-    // ... ищем блок, для которого уже есть предрасчитанные в прошлом проходе параметры
+    // ... ищем ближайший рассчитанный блок вне таблицы. Для сдвоенного диалога
+    // нужно пройти обе колонки от общего начала, даже если изменили только вторую.
     //
-    while (block.position() > 0 && !blockItems[currentBlockInfo.number].isValid()) {
+    while (block.position() > 0
+           && (!blockItems[currentBlockInfo.number].isValid()
+               || TextBlockStyle::forBlock(block) == TextParagraphType::PageSplitter
+               || QTextCursor(block).currentTable() != nullptr)) {
         --currentBlockInfo.number;
         block = block.previous();
     }
@@ -1039,6 +1042,35 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         beforeLastBlockHeight = lastBlockHeight;
         lastBlockHeight = _height;
     };
+
+    //
+    // В кэше высоты отсчитываются от начала страницы. Чтобы сравнить нижние границы
+    // колонок, учитываем и номер страницы относительно начала таблицы. Считаем переходы
+    // по уже обработанным блокам, т.к. при удалении декораций можем вернуться назад.
+    //
+    qreal tableTop = 0;
+    int columnStart = 0;
+    QPair<int, qreal> firstColumnBottom;
+    const auto columnBottom = [&] {
+        int page = 0;
+        bool atColumnStart = true;
+        for (int i = columnStart; i < currentBlockInfo.number; ++i) {
+            const auto& item = blockItems.at(i);
+            if (!item.isValid()) {
+                continue;
+            }
+            if (qFuzzyIsNull(item.top) && (!atColumnStart || !qFuzzyIsNull(tableTop))) {
+                ++page;
+            }
+            atColumnStart = false;
+        }
+        // После последней строки страницы следующий блок уже начнётся на новой.
+        if (!atColumnStart && qFuzzyIsNull(lastBlockHeight)) {
+            ++page;
+        }
+        return qMakePair(page, lastBlockHeight);
+    };
+
     bool isFirstChangedBlock = true;
     int consecutiveFineBlocksCount = 0;
     //
@@ -1056,7 +1088,8 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
             // кол-вом блоков на странице
             //
             constexpr int maxConsecutiveBlocks = 40;
-            if (consecutiveFineBlocksCount >= maxConsecutiveBlocks) {
+            if (consecutiveFineBlocksCount >= maxConsecutiveBlocks && !currentBlockInfo.inTable
+                && block.position() >= _position + _charsChanged) {
                 return;
             }
         }
@@ -1074,13 +1107,6 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
             continue;
         }
 
-        //
-        // Запомним самый нижний блок, когда находимся в таблице
-        //
-        if (currentBlockInfo.inTable) {
-            currentBlockInfo.tableBottom = std::max(currentBlockInfo.tableBottom, lastBlockHeight);
-        }
-
         const auto blockType = TextBlockStyle::forBlock(block);
 
         //
@@ -1090,18 +1116,19 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
             if (!currentBlockInfo.inTable) {
                 currentBlockInfo.inTable = true;
                 currentBlockInfo.inFirstColumn = true;
-                currentBlockInfo.tableTop = lastBlockHeight;
+                tableTop = lastBlockHeight;
+                columnStart = currentBlockInfo.number + 1;
+                firstColumnBottom = {};
             }
             //
-            // При выходе из таблицы восстанавливаем значение высоты последнего блока
-            // и очищаем параметры относящиеся к таблице
+            // Продолжаем за той колонкой, которая заканчивается ниже. Совпадения
+            // в одной колонке не гарантируют, что блоки после таблицы не сместились.
             //
             else {
-                setLastBlockHeight(currentBlockInfo.tableBottom);
+                setLastBlockHeight(std::max(firstColumnBottom, columnBottom()).second);
+                consecutiveFineBlocksCount = 0;
                 currentBlockInfo.inTable = false;
                 currentBlockInfo.inFirstColumn = false;
-                currentBlockInfo.tableTop = std::numeric_limits<qreal>::min();
-                currentBlockInfo.tableBottom = std::numeric_limits<qreal>::min();
             }
 
             blockItems[currentBlockInfo.number] = {};
@@ -1116,13 +1143,14 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         //
         if (currentBlockInfo.inTable && currentBlockInfo.inFirstColumn) {
             //
-            // Когда перешли во вторую колонку, восстановим высоту последнего блока и запомним
-            // смещение
+            // Запомним конец первой колонки и начнём вторую с той же высоты.
             //
             cursor.setPosition(block.position());
             if (!cursor.inFirstColumn()) {
                 currentBlockInfo.inFirstColumn = false;
-                setLastBlockHeight(currentBlockInfo.tableTop);
+                firstColumnBottom = columnBottom();
+                columnStart = currentBlockInfo.number;
+                setLastBlockHeight(tableTop);
             }
         }
 
@@ -1208,14 +1236,14 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         // и что текущий блок это не изменённый блок под курсором
         // и что текущий блок это не пустая декорация в начале страницы
         //
+        const auto& cachedBlock = blockItems.at(currentBlockInfo.number);
+        const bool isCorrection = blockFormat.boolProperty(TextBlockStyle::PropertyIsCorrection);
         const bool isBlockEmptyDecorationOnTopOfThePage
-            = blockFormat.boolProperty(TextBlockStyle::PropertyIsCorrection)
-            && block.text().isEmpty()
-            && qFuzzyCompare(blockItems[currentBlockInfo.number].top, 0.0);
-        if (blockItems[currentBlockInfo.number].isValid() && !isBlockEmptyDecorationOnTopOfThePage
-            && qFuzzyCompare(blockItems[currentBlockInfo.number].height, blockHeight)
-            && qFuzzyCompare(blockItems[currentBlockInfo.number].top, lastBlockHeight)
-            && blockItems[currentBlockInfo.number].type == blockType) {
+            = isCorrection && block.text().isEmpty() && qFuzzyIsNull(cachedBlock.top);
+        if (cachedBlock.isValid() && !isBlockEmptyDecorationOnTopOfThePage
+            && cachedBlock.isCorrection == isCorrection && cachedBlock.type == blockType
+            && qFuzzyCompare(cachedBlock.height, blockHeight)
+            && qFuzzyCompare(cachedBlock.top, lastBlockHeight)) {
             //
             // Если не изменилась
             //
@@ -1256,35 +1284,20 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         //
         if (isFirstChangedBlock && blockItems[currentBlockInfo.number].isValid()) {
             isFirstChangedBlock = false;
-            int topIndex = currentBlockInfo.number;
             const auto maxDecorationBlocks = 3;
             for (int i = 0; i < maxDecorationBlocks; ++i) {
-                if (topIndex == 0) {
-                    setLastBlockHeight(0);
+                const auto previousBlock = findPreviousBlock(block);
+                if (!previousBlock.isValid()) {
                     break;
                 }
 
-                //
-                // Контролируем, чтобы расположение блоков не переходило через границу таблицы
-                //
-                auto previousBlock = block.previous();
-                int previousBlockCount = 1;
-                while (previousBlock.position() != 0 && previousBlock.isValid()
-                       && !previousBlock.isVisible()) {
-                    previousBlock = previousBlock.previous();
-                    ++previousBlockCount;
-                }
-                if (TextBlockStyle::forBlock(previousBlock) == TextParagraphType::PageSplitter) {
-                    break;
-                }
-
+                moveCurrentBlockNumberTo(previousBlock, block);
                 block = previousBlock;
-                topIndex -= previousBlockCount;
-                setLastBlockHeight(blockItems[topIndex].top);
+                setLastBlockHeight(blockItems[currentBlockInfo.number].top);
             }
-            currentBlockInfo.number = topIndex;
 
-            const int bottomIndex = currentBlockInfo.number + maxDecorationBlocks;
+            const int topIndex = currentBlockInfo.number;
+            const int bottomIndex = topIndex + maxDecorationBlocks;
             for (int index = topIndex; index <= bottomIndex; ++index) {
                 if (index >= blockItems.size()) {
                     break;
@@ -1302,7 +1315,7 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         //
         // ... если блок декорация, то удаляем его
         //
-        if (blockFormat.boolProperty(TextBlockStyle::PropertyIsCorrection)) {
+        if (isCorrection) {
             blockItems[currentBlockInfo.number] = {};
             cursor.setPosition(block.position());
             QTextBlockFormat targetBlockFormat;
@@ -1350,12 +1363,12 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
             //
             // ... и продолжим с предыдущего блока, т.к. тут мог быть разрыв в реплике например
             //
-            block = cursor.block().previous();
-            --currentBlockInfo.number;
-            while (block.position() != 0 && block.isValid() && !block.isVisible()) {
-                block = block.previous();
-                --currentBlockInfo.number;
+            block = findPreviousBlock(cursor.block());
+            if (!block.isValid()) {
+                block = cursor.block();
+                continue;
             }
+            moveCurrentBlockNumberTo(block, cursor.block());
             lastBlockHeight = blockItems[currentBlockInfo.number].top;
             //
             // ... а также сбрасываем закешированную информацию о предыдущем блоке, чтобы он
@@ -2409,7 +2422,7 @@ void ScreenplayTextCorrector::Implementation::breakDialogue(const QTextBlockForm
     const qreal moreBlockHeight = _block.layout()->lineCount() * moreKeywordFormat.lineHeight()
         + moreKeywordFormat.topMargin() + moreKeywordFormat.bottomMargin();
     blockItems[currentBlockInfo.number++]
-        = BlockInfo{ moreBlockHeight, _lastBlockHeight, TextBlockStyle::forBlock(_block) };
+        = BlockInfo{ moreBlockHeight, _lastBlockHeight, TextBlockStyle::forBlock(_block), true };
     //
     // Перенести текущий блок на следующую страницу, если на текущей влезает
     // ещё хотя бы одна строка текста
@@ -2462,7 +2475,7 @@ void ScreenplayTextCorrector::Implementation::breakDialogue(const QTextBlockForm
             = _block.layout()->lineCount() * characterBlockFormat.lineHeight()
             + characterBlockFormat.bottomMargin();
         blockItems[currentBlockInfo.number++]
-            = BlockInfo{ continuedBlockHeight, 0, TextBlockStyle::forBlock(_block) };
+            = BlockInfo{ continuedBlockHeight, 0, TextBlockStyle::forBlock(_block), true };
         //
         // Обозначаем последнюю высоту, как высоту предыдущего блока
         //
@@ -2487,6 +2500,18 @@ QTextBlock ScreenplayTextCorrector::Implementation::findPreviousBlock(const QTex
     QTextBlock previousBlock = _block.previous();
     while (previousBlock.isValid() && !previousBlock.isVisible()) {
         previousBlock = previousBlock.previous();
+    }
+    // У каждой колонки своя высота. При пересчёте соседних блоков нельзя
+    // возвращаться в другую колонку или повторно обрабатывать разделитель.
+    if (!previousBlock.isValid()
+        || TextBlockStyle::forBlock(previousBlock) == TextParagraphType::PageSplitter) {
+        return {};
+    }
+    if (currentBlockInfo.inTable && !currentBlockInfo.inFirstColumn) {
+        const TextCursor cursor{ QTextCursor(previousBlock) };
+        if (cursor.inFirstColumn()) {
+            return {};
+        }
     }
     return previousBlock;
 }
@@ -2593,7 +2618,7 @@ void ScreenplayTextCorrector::Implementation::moveBlockToNextPage(const QTextBlo
         //
         blockItems[currentBlockInfo.number++]
             = BlockInfo{ blockHeight, _pageHeight - _spaceToPageEnd + blockIndex * blockHeight,
-                         TextBlockStyle::forBlock(block) };
+                         TextBlockStyle::forBlock(block), true };
         //
         // Переведём курсор на блок после декорации
         //

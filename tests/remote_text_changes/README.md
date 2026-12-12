@@ -35,3 +35,9 @@ of the viewport. It checks the position after queued view callbacks at 75%, 100%
 and 150% zoom, with page-break correction enabled and disabled. This catches a
 second restoration of the obsolete absolute position by the view, which tests of
 the text widget alone cannot exercise.
+
+The `dualDialoguePagination` cases also exercise local edits in both columns of
+a screenplay table, with and without a page break. They check that no blank
+paragraph separates the table from the next speaker, compare incremental
+pagination with a fresh layout, and verify that deleting the inserted text
+restores the original screenplay and page decorations.

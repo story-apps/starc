@@ -1,4 +1,5 @@
 #include <business_layer/chronometry/chronometer.h>
+#include <business_layer/document/screenplay/text/screenplay_text_document.h>
 #include <business_layer/model/screenplay/screenplay_dictionaries_model.h>
 #include <business_layer/model/screenplay/screenplay_information_model.h>
 #include <business_layer/model/screenplay/text/screenplay_text_model.h>
@@ -8,6 +9,7 @@
 #include <business_layer/model/stageplay/text/stageplay_text_model.h>
 #include <business_layer/model/text/text_model_group_item.h>
 #include <business_layer/model/text/text_model_text_item.h>
+#include <business_layer/templates/screenplay_template.h>
 #include <business_layer/templates/templates_facade.h>
 #include <business_layer/templates/text_template.h>
 #include <domain/document_object.h>
@@ -225,6 +227,104 @@ private slots:
 
         model.removeItem(middleGroup);
         QCOMPARE(numbers(), (QStringList{ "1", "2", "3" }));
+    }
+
+    void dualDialoguePagination_data()
+    {
+        QTest::addColumn<QString>("column");
+        QTest::addColumn<bool>("atBreak");
+        QTest::newRow("left") << "Left" << false;
+        QTest::newRow("right") << "Right" << false;
+        QTest::newRow("left-across-break") << "Left" << true;
+        QTest::newRow("right-across-break") << "Right" << true;
+    }
+
+    void dualDialoguePagination()
+    {
+        QFETCH(QString, column);
+        QFETCH(bool, atBreak);
+        // Nine lines before the table. On a short page the longer column must
+        // move to the next page, while the other one fits on the first page.
+        QByteArray xml = R"(<document mime-type="application/x-starc/document/screenplay/text" version="1.0">
+<scene uuid="{baddd0f9-15df-41ec-a3e0-ebc0ca742e24}" plots=""><content>
+<scene_heading><v>INT. ROOM</v></scene_heading>)";
+        xml += QByteArray("<action><v>A pause.</v></action>").repeated(4);
+        xml += R"(<splitter type="start"/>)";
+        for (const auto& name : { QString("Left"), QString("Right") }) {
+            const QByteArray params = name == "Left" ? "<params ifc=\"true\"/>"
+                                                     : "<params ifc=\"false\"/>";
+            xml += "<character>" + params + "<v>VOICE</v></character>";
+            if (name == column) {
+                xml += "<parenthetical>" + params + "<v>quietly</v></parenthetical>";
+            }
+            xml += "<dialogue>" + params + "<v>" + name.toUtf8();
+            if (name == column) {
+                xml += "\nSecond line\nThird line";
+            }
+            xml += "</v></dialogue>";
+        }
+        xml += R"(<splitter type="end"/>)";
+        xml += QByteArray("<character><v>ALEX</v></character><dialogue><v>Hello!</v></dialogue>")
+                   .repeated(30);
+        xml += "</content></scene></document>";
+
+        std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::ScreenplayText, xml, {}));
+        ScreenplayInformationModel information;
+        ScreenplayDictionariesModel dictionaries;
+        TestModel model;
+        model.setInformationModel(&information);
+        model.setDictionariesModel(&dictionaries);
+        model.setDocument(data.get());
+
+        const auto lineHeight = TemplatesFacade::screenplayTemplate()
+                                    .paragraphStyle(TextParagraphType::Dialogue)
+                                    .blockFormat()
+                                    .lineHeight();
+        ScreenplayTextDocument document;
+        document.setDocumentMargin(0);
+        document.setPageSize({ 800, lineHeight * (atBreak ? 14.5 : 32.5) });
+        document.documentLayout();
+        document.setCorrectionOptions(false, false, true);
+        document.setModel(&model);
+
+        auto first = document.find("ALEX").block();
+        QVERIFY(first.isValid());
+        QVERIFY(TextBlockStyle::forBlock(first.previous()) == TextParagraphType::PageSplitter);
+        auto cursor = document.find(column);
+        QVERIFY(cursor.currentTable());
+        QCOMPARE(cursor.block().layout()->lineCount(), 3);
+        const auto original = document.toPlainText();
+        const auto originalXml = model.toXml();
+        const auto extra = QString(" more").repeated(32);
+        cursor.clearSelection();
+        cursor.insertText(extra);
+        document.finishDelayedCorrections();
+
+        // The incremental pass must match a fresh layout of the same model.
+        const auto edited = document.toPlainText();
+        document.setModel(&model);
+        QCOMPARE(edited, document.toPlainText());
+
+        auto inserted = document.find(extra);
+        QVERIFY(!inserted.isNull());
+        inserted.removeSelectedText();
+        document.finishDelayedCorrections();
+        QCOMPARE(model.toXml(), originalXml);
+        QCOMPARE(document.toPlainText(), original);
+
+        // Delete a speaker and their line. A page spacer can now occupy the
+        // cached position of a real character cue with identical dimensions.
+        auto remove = document.find("ALEX");
+        remove.setPosition(remove.selectionStart());
+        const auto nextCue = document.find("ALEX", remove.block().next().position());
+        QVERIFY(!nextCue.isNull());
+        remove.setPosition(nextCue.selectionStart(), QTextCursor::KeepAnchor);
+        remove.removeSelectedText();
+        document.finishDelayedCorrections();
+        const auto shortened = document.toPlainText();
+        document.setModel(&model);
+        QCOMPARE(shortened, document.toPlainText());
     }
 
     void queuedResetDoesNotOverridePosition_data()
