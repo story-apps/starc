@@ -10,10 +10,11 @@
 #include <management_layer/plugins/project_checklist/project_checklist_manager.h>
 #include <management_layer/plugins_builder.h>
 #include <ui/design_system/design_system.h>
-#include <QFontDatabase>
 #include <ui/widgets/combo_box/combo_box.h>
 #include <ui/widgets/icon_button/icon_button.h>
+#include <ui/widgets/label/label.h>
 
+#include <QFontDatabase>
 #include <QtTest>
 
 
@@ -32,6 +33,17 @@ public:
 class ProjectChecklistTest : public QObject
 {
     Q_OBJECT
+
+    static QWidget* control(QWidget* view, const QString& name)
+    {
+        QCoreApplication::processEvents();
+        for (auto widget : view->findChildren<QWidget*>()) {
+            if (widget->isVisible() && widget->accessibleName() == name) {
+                return widget;
+            }
+        }
+        return nullptr;
+    }
 
 private slots:
     void initTestCase()
@@ -192,6 +204,149 @@ private slots:
         QVERIFY(model.complianceChecklist().rules().isEmpty());
     }
 
+    void liveCollaboration()
+    {
+        Images images;
+        const auto uuid = QUuid::createUuid();
+        QScopedPointer<Domain::DocumentObject> source(Domain::ObjectsBuilder::createDocument(
+            {}, uuid, Domain::DocumentObjectType::Project, "<document/>", {}));
+        ProjectInformationModel author;
+        author.setImageWrapper(&images);
+        author.setDocument(source.data());
+        author.setName("Project");
+        author.reassignContent();
+        const auto snapshot = source->content();
+        QScopedPointer<Domain::DocumentObject> copy(Domain::ObjectsBuilder::createDocument(
+            {}, uuid, Domain::DocumentObjectType::Project, snapshot, {}));
+        ProjectInformationModel reader;
+        reader.setImageWrapper(&images);
+        reader.setDocument(copy.data());
+
+        ManagementLayer::ProjectChecklistManager editor, observer;
+        QScopedPointer<QWidget> view(editor.view(&author)->asQWidget());
+        QScopedPointer<QWidget> preview(observer.view(&reader)->asQWidget());
+        editor.view()->setEditingMode(ManagementLayer::DocumentEditingMode::Edit);
+        for (auto window : { view.data(), preview.data() }) {
+            window->resize(1024, 650);
+            window->show();
+        }
+        ComplianceChecker checker;
+        checker.setScreenplay("<document/>", "<document/>");
+        QSignalSpy checked(&checker, &ComplianceChecker::checkingFinished);
+        connect(&reader, &ProjectInformationModel::complianceChecklistChanged, &checker, [&] {
+            checker.setRules(reader.complianceChecklist().rules());
+        });
+        QSignalSpy echoes(&reader, &ProjectInformationModel::contentsChanged);
+        QVector<QByteArray> patches;
+        connect(&author, &ProjectInformationModel::contentsChanged, &reader,
+                [&](const QByteArray&, const QByteArray& redo) {
+                    patches.append(redo);
+                    reader.saveChanges();
+                    reader.applyDocumentChanges({ redo });
+                }, Qt::QueuedConnection);
+
+        auto click = [&](const QString& name) {
+            auto widget = control(view.data(), name);
+            QVERIFY2(widget, qPrintable(name));
+            QTest::mouseClick(widget, Qt::LeftButton);
+        };
+        auto fill = [&](const QString& name, const QString& value) {
+            auto field = qobject_cast<TextField*>(control(view.data(), name));
+            QVERIFY2(field, qPrintable(name));
+            field->setText(value);
+        };
+        click("Add category");
+        fill("Category name", "General");
+        click("Save category");
+        QTRY_COMPARE(reader.complianceChecklist().categories.size(), 1);
+        click("Add rule");
+        fill("Rule name", "Duration");
+        fill("Maximum", "150");
+        QVERIFY(author.complianceChecklist().rules().isEmpty());
+        click("Save rule");
+        QTRY_COMPARE(reader.complianceChecklist().rules().size(), 1);
+        QTRY_VERIFY(!checked.isEmpty());
+        checked.clear();
+
+        click("Edit rule");
+        QPointer<QWidget> field = control(view.data(), "Rule name");
+        QVERIFY(field);
+        const QString title = "Хронометраж <15> ]]> 🎥";
+        fill("Rule name", title);
+        fill("Minimum", "10");
+        QTRY_COMPARE(reader.complianceChecklist().rules().first().name, title);
+        QTRY_COMPARE(reader.complianceChecklist().rules().first().minimumValue, 10);
+        QVERIFY(field && field->isVisible());
+        bool visible = false;
+        for (auto label : preview->findChildren<AbstractLabel*>()) {
+            visible |= label->isVisible() && label->text() == title;
+        }
+        QVERIFY(visible);
+        QTRY_VERIFY(!checked.isEmpty());
+        auto results = checked.last().first().value<QVector<ComplianceCheckResult>>();
+        QCOMPARE(results.first().title, title);
+        QCOMPARE(results.first().status, ComplianceCheckResultStatus::Failed);
+        checked.clear();
+
+        observer.setEditingMode(ManagementLayer::DocumentEditingMode::Edit);
+        auto edit = control(preview.data(), "Edit rule");
+        QVERIFY(edit);
+        QTest::mouseClick(edit, Qt::LeftButton);
+        fill("Maximum", "1");
+        QCOMPARE(author.complianceChecklist().rules().first().maximumValue, 150);
+        fill("Maximum", "120");
+        click("Strict rule");
+        QTRY_COMPARE(reader.complianceChecklist().rules().first().maximumValue, 120);
+        QTRY_VERIFY(!reader.complianceChecklist().rules().first().isStrict);
+        QTRY_VERIFY(!checked.isEmpty());
+        results = checked.last().first().value<QVector<ComplianceCheckResult>>();
+        QCOMPARE(results.first().status, ComplianceCheckResultStatus::Warning);
+        QVERIFY(field && field->isVisible());
+        auto remoteMax = qobject_cast<TextField*>(control(preview.data(), "Maximum"));
+        QVERIFY(remoteMax);
+        QCOMPARE(remoteMax->text(), QString("120"));
+
+        // Не дожидаясь паузы в наборе, второй автор уже должен видеть часть изменений.
+        QString typing = title;
+        for (int i = 0; i < 10; ++i) {
+            typing += "x";
+            fill("Rule name", typing);
+            QTest::qWait(90);
+        }
+        QVERIFY(reader.complianceChecklist().rules().first().name != title);
+        QTRY_COMPARE(reader.complianceChecklist().rules().first().name, typing);
+        QVERIFY(field && field->isVisible());
+        auto units = qobject_cast<ComboBox*>(control(view.data(), "Time unit"));
+        QVERIFY(units);
+        QTest::keyClick(units, Qt::Key_Down);
+        QCOMPARE(units->currentText(), QString("Minutes"));
+        QTRY_COMPARE(reader.complianceChecklist().rules().first().maximumValue, 7200);
+        click("Close");
+
+        click("Add rule");
+        fill("Rule name", "Second");
+        click("Save rule");
+        QTRY_COMPARE(reader.complianceChecklist().rules().size(), 2);
+        QVERIFY(!control(preview.data(), "Save rule"));
+        click("Move down");
+        QTRY_COMPARE(reader.complianceChecklist().rules().first().name, QString("Second"));
+        reader.saveChanges();
+        QCOMPARE(echoes.size(), 0);
+        QCOMPARE(copy->content(), source->content());
+        reader.setDocumentContent(snapshot);
+        QVERIFY(reader.complianceChecklist().rules().isEmpty());
+        QVERIFY(reader.mergeDocumentChanges(snapshot, patches));
+        QCOMPARE(reader.complianceChecklist().toJson(), author.complianceChecklist().toJson());
+
+        author.setComplianceChecklist({});
+        QTRY_VERIFY(reader.complianceChecklist().categories.isEmpty());
+        QVERIFY(!control(preview.data(), "Edit rule"));
+        reader.saveChanges();
+        QCOMPARE(echoes.size(), 0);
+        editor.resetModels();
+        observer.resetModels();
+    }
+
     void editor()
     {
         ManagementLayer::ProjectChecklistManager manager;
@@ -199,15 +354,7 @@ private slots:
         QScopedPointer<QWidget> view(manager.view(&model)->asQWidget());
         view->resize(1024, 650);
         view->show();
-        auto find = [&](const QString& name) -> QWidget* {
-            QCoreApplication::processEvents();
-            for (auto widget : view->findChildren<QWidget*>()) {
-                if (widget->isVisible() && widget->accessibleName() == name) {
-                    return widget;
-                }
-            }
-            return nullptr;
-        };
+        auto find = [&](const QString& name) { return control(view.data(), name); };
         QVERIFY(!find("Add category"));
         view->resize(580, 600);
         manager.view()->setEditingMode(ManagementLayer::DocumentEditingMode::Edit);
@@ -266,7 +413,10 @@ private slots:
         click("Save rule");
         QCOMPARE(model.complianceChecklist().rules().size(), 1);
         click("Edit storyline");
+        fill("Storyline name", "First rename");
+        QCOMPARE(model.complianceChecklist().rules().first().lineName, QString("First rename"));
         fill("Storyline name", "Renamed");
+        QCOMPARE(model.complianceChecklist().rules().first().lineName, QString("Renamed"));
         click("Save storyline");
         const auto rule = model.complianceChecklist().rules().first();
         QCOMPARE(rule.lineName, QString("Renamed"));

@@ -18,12 +18,15 @@
 #include <QAction>
 #include <QBoxLayout>
 #include <QPointer>
+#include <QScopedValueRollback>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QStringListModel>
+#include <QTimer>
 
 #include <algorithm>
 #include <functional>
+#include <initializer_list>
 
 
 namespace Ui {
@@ -191,14 +194,46 @@ TextField* namesField(bool _locations, const QStringList& _values)
     return result;
 }
 
-bool number(TextField* _field, int& _value, int _min = 0, int _max = 999999)
+// Новые объекты и перенос между категориями требуют явного подтверждения.
+// Для существующих объектов используем ту же валидацию при каждом изменении.
+void addSaveButton(QVBoxLayout* _layout, const QString& _title, bool _live,
+                   std::initializer_list<TextField*> _fields,
+                   const std::function<void(bool)>& _apply, CheckBox* _strict = nullptr)
+{
+    auto done = button(_title, [_apply] { _apply(true); });
+    if (_live) {
+        auto hint = label<Body2Label>(ProjectChecklistView::tr("Changes are saved automatically"));
+        hint->setTextColor(ColorHelper::transparent(hint->textColor(), 0.65));
+        _layout->addWidget(hint);
+        // Старые поля могут ждать deleteLater после смены категории или закрытия формы.
+        auto edited = [done, _apply] {
+            if (!done->isHidden()) {
+                _apply(false);
+            }
+        };
+        for (auto input : _fields) {
+            // У ComboBox смена пункта клавишами также меняет текст поля.
+            if (input) {
+                QObject::connect(input, &TextField::textChanged, done, edited);
+            }
+        }
+        if (_strict) {
+            QObject::connect(_strict, &CheckBox::checkedChanged, done, edited);
+        }
+    }
+    _layout->addWidget(done, 0, Qt::AlignRight);
+}
+
+bool number(TextField* _field, int& _value, bool _finish, int _min = 0, int _max = 999999)
 {
     bool ok = false;
     _value = _field->text().trimmed().toInt(&ok);
     if (!ok || _value < _min || _value > _max) {
         _field->setError(
             ProjectChecklistView::tr("Enter an integer from %1 to %2").arg(_min).arg(_max));
-        _field->setFocus();
+        if (_finish) {
+            _field->setFocus();
+        }
         return false;
     }
     _field->clearError();
@@ -238,6 +273,7 @@ public:
     explicit Implementation(ProjectChecklistView* _q);
 
     void refresh();
+    void reloadChecklist();
     void showCategories();
     void showCategory(int _index);
     void showRule(QVBoxLayout* _layout, int _category, int _index);
@@ -249,15 +285,19 @@ public:
     void editLine(int _category, int _index = -1);
     void editRule(int _category, int _index = -1);
     void confirm(const QString& _title, const Action& _action);
-    void save();
+    void save(bool _finish = true);
 
     ProjectChecklistView* q;
     QPointer<Model> model;
     Checklist checklist;
     bool editable = false;
+    bool publishing = false;
+    QTimer flushTimer;
     int revision = 0;
     QSet<int> collapsed;
     QPointer<Widget> selectedRule;
+    int selectedCategory = -1;
+    int selectedIndex = -1;
     Widget* main;
     QHBoxLayout* tools;
     TextField* search;
@@ -275,6 +315,17 @@ ProjectChecklistView::Implementation::Implementation(ProjectChecklistView* _q)
     , panel(new Widget(q))
     , form(UiHelper::createScrollArea(panel))
 {
+    // При непрерывном вводе таймер модели всё время перезапускается.
+    // Ограничиваем ожидание следующего патча, не отправляя каждый символ отдельно.
+    flushTimer.setSingleShot(true);
+    flushTimer.setInterval(600);
+    connect(&flushTimer, &QTimer::timeout, q, [this] {
+        if (model) {
+            model->saveChanges();
+        }
+        showCategories();
+    });
+
     auto layout = UiHelper::makeHBoxLayout();
     q->setLayout(layout);
     layout->addWidget(main, 1);
@@ -300,6 +351,7 @@ ProjectChecklistView::Implementation::Implementation(ProjectChecklistView* _q)
 void ProjectChecklistView::Implementation::refresh()
 {
     ++revision;
+    flushTimer.stop();
     closePanel();
     checklist = model ? model->complianceChecklist() : Checklist{};
     clear(tools);
@@ -339,6 +391,47 @@ void ProjectChecklistView::Implementation::refresh()
     });
     tools->addWidget(toolbar, 0, Qt::AlignHCenter);
     search->setLabel(tr("Search"));
+    showCategories();
+}
+
+void ProjectChecklistView::Implementation::reloadChecklist()
+{
+    if (publishing) {
+        return;
+    }
+    const auto category = selectedCategory;
+    const auto index = selectedIndex;
+    const auto scroll = form->verticalScrollBar()->value();
+    // После удаления или перестановки правил тот же индекс может указывать
+    // уже на другое правило. Оставляем карточку открытой при правке её полей.
+    const auto& updated = model->complianceChecklist();
+    auto canRestoreRule = [&] {
+        if (index < 0 || category >= updated.categories.size()) {
+            return false;
+        }
+        const auto& before = checklist.categories.at(category);
+        const auto& after = updated.categories.at(category);
+        if (before.type != after.type || before.name != after.name
+            || before.rules.size() != after.rules.size()) {
+            return false;
+        }
+        for (int i = 0; i < before.rules.size(); ++i) {
+            if (i != index && !(before.rules.at(i) == after.rules.at(i))) {
+                return false;
+            }
+        }
+        return true;
+    };
+    const bool restore = canRestoreRule();
+    ++revision;
+    flushTimer.stop();
+    checklist = updated;
+    if (restore) {
+        editRule(category, index);
+        form->verticalScrollBar()->setValue(scroll);
+    } else {
+        closePanel();
+    }
     showCategories();
 }
 
@@ -475,12 +568,18 @@ void ProjectChecklistView::Implementation::showRule(QVBoxLayout* _layout, int _c
     entry->addLayout(labels, 1);
     Action edit;
     if (editable) {
-        edit = [this, _category, _index, container] {
-            editRule(_category, _index);
+        auto highlight = [this, container] {
             selectedRule = container;
             selectedRule->setBackgroundColor(ColorHelper::transparent(
                 DesignSystem::color().accent(), DesignSystem::focusBackgroundOpacity()));
         };
+        edit = [this, _category, _index, highlight] {
+            editRule(_category, _index);
+            highlight();
+        };
+        if (selectedCategory == _category && selectedIndex == _index) {
+            highlight();
+        }
     }
     const auto summary = description(rule);
     labels->addWidget(label(rule.name.isEmpty() ? summary : rule.name, edit));
@@ -529,7 +628,7 @@ QVBoxLayout* ProjectChecklistView::Implementation::openPanel(const QString& _tit
     closePanel();
     auto layout = column(form);
     auto header = row(layout);
-    header->addWidget(icon(u8"\U000f0156", tr("Cancel"), [this] { closePanel(); }));
+    header->addWidget(icon(u8"\U000f0156", tr("Close"), [this] { closePanel(); }));
     header->addWidget(label<Subtitle1Label>(_title), 1);
     panel->show();
     updateWidth();
@@ -539,6 +638,7 @@ QVBoxLayout* ProjectChecklistView::Implementation::openPanel(const QString& _tit
 
 void ProjectChecklistView::Implementation::closePanel()
 {
+    selectedCategory = selectedIndex = -1;
     if (selectedRule) {
         selectedRule->setBackgroundColor(Qt::transparent);
         selectedRule.clear();
@@ -563,13 +663,24 @@ void ProjectChecklistView::Implementation::confirm(const QString& _title, const 
     connect(dialog, &Dialog::disappeared, dialog, &Dialog::deleteLater);
 }
 
-void ProjectChecklistView::Implementation::save()
+void ProjectChecklistView::Implementation::save(bool _finish)
 {
-    if (model && editable) {
-        model->setComplianceChecklist(checklist);
-        model->saveChanges();
+    if (!model || !editable) {
+        return;
     }
-    closePanel();
+    {
+        // Не закрываем форму в ответ на собственное изменение модели.
+        QScopedValueRollback<bool> guard(publishing, true);
+        model->setComplianceChecklist(checklist);
+    }
+    if (_finish) {
+        flushTimer.stop();
+        model->saveChanges();
+        closePanel();
+        showCategories();
+    } else if (!flushTimer.isActive()) {
+        flushTimer.start();
+    }
 }
 
 void ProjectChecklistView::Implementation::editCategory(int _index)
@@ -583,7 +694,7 @@ void ProjectChecklistView::Implementation::editCategory(int _index)
     type->setReadOnly(_index >= 0);
     layout->addWidget(name);
     layout->addWidget(type);
-    layout->addWidget(button(tr("Save category"), [this, _index, name, type] {
+    auto apply = [this, _index, name, type](bool _finish) {
         const auto title = name->text().trimmed();
         if (title.isEmpty()) {
             name->setError(tr("Enter a name"));
@@ -596,6 +707,7 @@ void ProjectChecklistView::Implementation::editCategory(int _index)
                 return;
             }
         }
+        name->clearError();
         if (_index < 0) {
             Category category;
             category.name = title;
@@ -604,8 +716,9 @@ void ProjectChecklistView::Implementation::editCategory(int _index)
         } else {
             checklist.categories[_index].name = title;
         }
-        save();
-    }), 0, Qt::AlignRight);
+        save(_finish);
+    };
+    addSaveButton(layout, tr("Save category"), _index >= 0, { name }, apply);
     if (_index >= 0) {
         layout->addWidget(button(tr("Delete category"), [this, _index] {
             confirm(tr("Delete the category and all its rules?"), [this, _index] {
@@ -626,7 +739,7 @@ void ProjectChecklistView::Implementation::editValues(int _index)
     auto layout = openPanel(locations ? tr("Primary locations") : tr("Main characters"));
     auto values = namesField(locations, group.values);
     layout->addWidget(values);
-    layout->addWidget(button(tr("Save"), [this, _index, values] {
+    auto apply = [this, _index, values](bool _finish) {
         auto& category = checklist.categories[_index];
         const auto entries = names(values);
         const bool required = std::any_of(
@@ -636,9 +749,11 @@ void ProjectChecklistView::Implementation::editValues(int _index)
             values->setError(tr("Add at least one entry"));
             return;
         }
+        values->clearError();
         category.values = entries;
-        save();
-    }), 0, Qt::AlignRight);
+        save(_finish);
+    };
+    addSaveButton(layout, tr("Save"), true, { values }, apply);
     layout->addStretch();
     values->setFocus();
 }
@@ -657,7 +772,7 @@ void ProjectChecklistView::Implementation::editLine(int _category, int _index)
     layout->addWidget(locations);
     layout->addWidget(characters);
     layout->addWidget(threshold);
-    layout->addWidget(button(tr("Save storyline"), [=] {
+    auto apply = [=](bool _finish) {
         BusinessLayer::ComplianceLine edited;
         edited.name = name->text().trimmed();
         edited.locations = names(locations);
@@ -672,28 +787,34 @@ void ProjectChecklistView::Implementation::editLine(int _category, int _index)
                                                  : tr("This name is already in use"));
             return;
         }
+        name->clearError();
         if (edited.locations.isEmpty() && edited.characters.isEmpty()) {
             locations->setError(tr("Add a location or character"));
             return;
         }
-        if (!number(threshold, edited.thresholdEighths, 1)) {
+        locations->clearError();
+        if (!number(threshold, edited.thresholdEighths, _finish, 1)) {
             return;
         }
         if (_index < 0) {
             category.lines.append(edited);
         } else {
             for (auto& rule : category.rules) {
-                if (rule.lineName == line.name) {
+                if (rule.lineName == category.lines.at(_index).name) {
                     rule.lineName = edited.name;
                 }
             }
             category.lines[_index] = edited;
         }
-        save();
-    }), 0, Qt::AlignRight);
+        save(_finish);
+    };
+    addSaveButton(layout, tr("Save storyline"), _index >= 0,
+                  { name, locations, characters, threshold }, apply);
     if (_index >= 0) {
         layout->addWidget(button(tr("Delete storyline"), [=] {
-            for (const auto& rule : checklist.categories.at(_category).rules) {
+            const auto& group = checklist.categories.at(_category);
+            const auto& line = group.lines.at(_index);
+            for (const auto& rule : group.rules) {
                 if (rule.lineName == line.name) {
                     name->setError(tr("Reassign or delete this storyline’s rules first"));
                     return;
@@ -714,6 +835,8 @@ void ProjectChecklistView::Implementation::editRule(int _category, int _index)
     const auto& group = checklist.categories.at(_category);
     const auto original = group.rules.value(_index);
     auto layout = openPanel(_index < 0 ? tr("Add rule") : tr("Edit rule"));
+    selectedCategory = _category;
+    selectedIndex = _index;
     QStringList groups;
     QVector<int> indices;
     for (int i = 0; i < checklist.categories.size(); ++i) {
@@ -727,6 +850,7 @@ void ProjectChecklistView::Implementation::editRule(int _category, int _index)
     auto name = field(tr("Rule name"), original.name);
     auto strict = new CheckBox;
     strict->setText(tr("Strict rule"));
+    strict->setAccessibleName(tr("Strict rule"));
     strict->setChecked(original.isStrict);
     strict->setBackgroundColor(DesignSystem::color().background());
     strict->setTextColor(DesignSystem::color().onBackground());
@@ -739,6 +863,7 @@ void ProjectChecklistView::Implementation::editRule(int _category, int _index)
     layout->addLayout(parameters);
     auto configure = [=] {
         clear(parameters);
+        const auto original = checklist.categories.at(_category).rules.value(_index);
         const int target = indices.value(category->currentIndex().row(), _category);
         const auto& destination = checklist.categories.at(target);
         auto types = Category::ruleTypes(destination.type);
@@ -803,20 +928,20 @@ void ProjectChecklistView::Implementation::editRule(int _category, int _index)
                 shared->setVisible(selected != Type::SceneMaxCharactersCount);
             }
         };
-        connect(type, &ComboBox::currentIndexChanged, type, updateFields);
+        connect(type, &TextField::textChanged, type, updateFields);
         updateFields();
 
-        parameters->addWidget(button(tr("Save rule"), [=] {
+        auto apply = [=](bool _finish) {
             Rule rule;
             rule.type = types.value(type->currentIndex().row());
             rule.name = name->text().trimmed();
             rule.isStrict = strict->isChecked();
             const auto info = condition(rule.type);
             const int limit = info.percent ? 100 : 999999;
-            if (!minimum->isHidden() && !number(minimum, rule.minimumValue, 0, limit)) {
+            if (!minimum->isHidden() && !number(minimum, rule.minimumValue, _finish, 0, limit)) {
                 return;
             }
-            if (!maximum->isHidden() && !number(maximum, rule.maximumValue, 0, limit)) {
+            if (!maximum->isHidden() && !number(maximum, rule.maximumValue, _finish, 0, limit)) {
                 return;
             }
             if (info.bounds == Bounds::Range && rule.maximumValue < rule.minimumValue) {
@@ -827,7 +952,8 @@ void ProjectChecklistView::Implementation::editRule(int _category, int _index)
                 rule.minimumValue *= 60;
                 rule.maximumValue *= 60;
             }
-            if (rule.type == Type::LongScenes && !number(threshold, rule.thresholdSeconds, 1)) {
+            if (rule.type == Type::LongScenes
+                && !number(threshold, rule.thresholdSeconds, _finish, 1)) {
                 return;
             }
             if (line) {
@@ -840,6 +966,7 @@ void ProjectChecklistView::Implementation::editRule(int _category, int _index)
                     values->setError(tr("Add at least one entry"));
                     return;
                 }
+                values->clearError();
                 destination.values = entries;
             }
             if (_index >= 0 && target == _category) {
@@ -851,13 +978,16 @@ void ProjectChecklistView::Implementation::editRule(int _category, int _index)
                 destination.rules.append(rule);
             }
             collapsed.remove(target);
-            save();
-        }), 0, Qt::AlignRight);
+            save(_finish);
+        };
+        addSaveButton(parameters, tr("Save rule"), _index >= 0 && target == _category,
+                      { name, type, line, units, threshold, minimum, maximum, values }, apply, strict);
     };
-    connect(category, &ComboBox::currentIndexChanged, category, configure);
+    connect(category, &TextField::textChanged, category, configure);
     configure();
     if (_index >= 0) {
         layout->addWidget(button(tr("Delete rule"), [=] {
+            const auto& original = checklist.categories.at(_category).rules.at(_index);
             const auto title = original.name.isEmpty() ? description(original) : original.name;
             confirm(tr("Delete “%1”?").arg(title), [this, _category, _index] {
                 checklist.categories[_category].rules.removeAt(_index);
@@ -898,7 +1028,14 @@ void ProjectChecklistView::setModel(Model* _model)
     d->collapsed.clear();
     d->search->clear();
     if (_model) {
-        connect(_model, &Model::complianceChecklistChanged, this, [this] { d->refresh(); });
+        connect(_model, &Model::complianceChecklistChanged, this,
+                [this] { d->reloadChecklist(); });
+        connect(_model, &Model::contentsChanged, this, [this] {
+            if (d->flushTimer.isActive()) {
+                d->flushTimer.stop();
+                d->showCategories();
+            }
+        });
         connect(_model, &Model::modelReset, this, [this] { d->refresh(); });
         connect(_model, &QObject::destroyed, this, [this] { d->refresh(); });
     }

@@ -16386,6 +16386,11 @@ Discuss everything with fellow community of writers, share your work in progress
         <translation>Каждое имя с новой строки</translation>
     </message>
     <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="205"/>
+        <source>Changes are saved automatically</source>
+        <translation>Изменения сохраняются автоматически</translation>
+    </message>
+    <message>
         <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="200"/>
         <source>Enter an integer from %1 to %2</source>
         <translation>Введите целое число от %1 до %2</translation>
@@ -16494,6 +16499,11 @@ Discuss everything with fellow community of writers, share your work in progress
         <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="514"/>
         <source>Edit rule</source>
         <translation>Редактировать правило</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="631"/>
+        <source>Close</source>
+        <translation>Закрыть</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="532"/>
