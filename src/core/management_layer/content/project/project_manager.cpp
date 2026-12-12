@@ -2530,8 +2530,13 @@ ProjectManager::ProjectManager(QObject* _parent, QWidget* _parentWidget,
                     const auto removedItemIndex = d->projectStructureModel->index(row, 0, _parent);
                     const auto removedItem
                         = d->projectStructureModel->itemForIndex(removedItemIndex);
-                    characters->addCharacterModel(qobject_cast<BusinessLayer::CharacterModel*>(
-                        d->modelsFacade.modelFor(removedItem->uuid())));
+                    auto character = qobject_cast<BusinessLayer::CharacterModel*>(
+                        d->modelsFacade.modelFor(removedItem->uuid()));
+                    if (d->projectStructureModel->isChangesApplyingInProcess()) {
+                        characters->attachCharacterModel(character);
+                    } else {
+                        characters->addCharacterModel(character);
+                    }
                 }
             }
             //
@@ -3034,7 +3039,7 @@ ProjectManager::ProjectManager(QObject* _parent, QWidget* _parentWidget,
                     const auto characterToSelectName = _newName;
                     const auto item = d->projectStructureModel->itemForUuid(document->uuid());
                     charactersModel->removeCharacterModel(
-                        qobject_cast<BusinessLayer::CharacterModel*>(_character));
+                        qobject_cast<BusinessLayer::CharacterModel*>(_character), _oldName);
                     d->modelsFacade.removeModelFor(document);
                     DataStorageLayer::StorageFacade::documentStorage()->removeDocument(document);
                     d->projectStructureModel->removeItem(item);
@@ -4688,7 +4693,7 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
         auto charactersModel = static_cast<BusinessLayer::CharactersModel*>(documentModel);
         for (int index = 0; index < charactersItem->childCount(); ++index) {
             auto characterModel = d->modelsFacade.modelFor(charactersItem->childAt(index)->uuid());
-            charactersModel->addCharacterModel(
+            charactersModel->attachCharacterModel(
                 qobject_cast<BusinessLayer::CharacterModel*>(characterModel));
         }
         break;
@@ -4697,7 +4702,7 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
     case Domain::DocumentObjectType::Character: {
         static_cast<BusinessLayer::CharactersModel*>(
             d->modelsFacade.modelFor(Domain::DocumentObjectType::Characters))
-            ->addCharacterModel(static_cast<BusinessLayer::CharacterModel*>(documentModel));
+            ->attachCharacterModel(static_cast<BusinessLayer::CharacterModel*>(documentModel));
         break;
     }
 

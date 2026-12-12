@@ -9,6 +9,7 @@
 
 #include <QDomDocument>
 #include <QPointF>
+#include <QScopedValueRollback>
 
 
 namespace BusinessLayer {
@@ -24,6 +25,29 @@ const QLatin1String kRectKey("rect");
 const QLatin1String kPositionKey("position");
 const QLatin1String kLineTypeKey("line");
 const QLatin1String kColorKey("color");
+
+// Схема может загрузиться раньше документов отдельных персонажей. Её состав и порядок
+// нельзя восстанавливать по списку уже загруженных моделей.
+struct CharactersLayout {
+    QStringList names;
+    QHash<QString, QPointF> positions;
+};
+
+CharactersLayout readLayout(const QDomElement& _document)
+{
+    CharactersLayout layout;
+    for (auto node = _document.firstChildElement(kCharacterKey); !node.isNull();
+         node = node.nextSiblingElement(kCharacterKey)) {
+        const auto name = TextHelper::fromHtmlEscaped(node.attribute(kNameKey));
+        layout.names.append(name);
+        const auto position = node.attribute(kPositionKey).split(';');
+        if (position.size() == 2) {
+            layout.positions.insert(name, QPointF(position.first().toDouble(),
+                                                  position.last().toDouble()));
+        }
+    }
+    return layout;
+}
 } // namespace
 
 
@@ -32,7 +56,8 @@ class CharactersModel::Implementation
 public:
     QVector<CharactersGroup> charactersGroups;
     QVector<CharacterModel*> characterModels;
-    QHash<QString, QPointF> charactersPositions;
+    CharactersLayout layout;
+    bool isAttachingCharacter = false;
 };
 
 
@@ -87,10 +112,27 @@ CharactersModel::CharactersModel(QObject* _parent)
             &CharactersModel::updateDocumentContent);
 }
 
+void CharactersModel::attachCharacterModel(CharacterModel* _characterModel)
+{
+    // Сцена может сообщить о перемещении при создании карточки в обработчике rowsInserted.
+    // До загрузки схемы это лишь временная позиция.
+    QScopedValueRollback attaching(d->isAttachingCharacter, true);
+    addCharacterModel(_characterModel);
+}
+
 void CharactersModel::addCharacterModel(CharacterModel* _characterModel)
 {
-    if (_characterModel == nullptr || _characterModel->name().isEmpty()
-        || d->characterModels.contains(_characterModel)) {
+    if (_characterModel == nullptr || _characterModel->name().isEmpty()) {
+        return;
+    }
+
+    const auto name = _characterModel->name();
+    if (!d->isAttachingCharacter && !d->layout.names.contains(name)) {
+        d->layout.names.append(name);
+        updateDocumentContent();
+    }
+
+    if (d->characterModels.contains(_characterModel)) {
         return;
     }
 
@@ -99,16 +141,30 @@ void CharactersModel::addCharacterModel(CharacterModel* _characterModel)
     d->characterModels.append(_characterModel);
     endInsertRows();
 
-    connect(_characterModel, &CharacterModel::nameChanged, this,
-            &CharactersModel::updateDocumentContent);
+    connect(_characterModel, &CharacterModel::nameChanged, this, &CharactersModel::renameCharacter);
 }
 
-void CharactersModel::removeCharacterModel(CharacterModel* _characterModel)
+void CharactersModel::renameCharacter(const QString& _newName, const QString& _oldName)
 {
-    if (_characterModel == nullptr || !d->characterModels.contains(_characterModel)) {
+    const auto index = d->layout.names.indexOf(_oldName);
+    if (index < 0) {
         return;
     }
 
+    if (d->layout.names.contains(_newName)) {
+        d->layout.names.removeAt(index);
+        d->layout.positions.remove(_oldName);
+    } else {
+        d->layout.names[index] = _newName;
+        if (d->layout.positions.contains(_oldName)) {
+            d->layout.positions.insert(_newName, d->layout.positions.take(_oldName));
+        }
+    }
+    updateDocumentContent();
+}
+
+void CharactersModel::removeCharacterModel(CharacterModel* _characterModel, const QString& _oldName)
+{
     const int itemRowIndex = d->characterModels.indexOf(_characterModel);
     if (itemRowIndex == -1) {
         return;
@@ -116,10 +172,14 @@ void CharactersModel::removeCharacterModel(CharacterModel* _characterModel)
 
     beginRemoveRows({}, itemRowIndex, itemRowIndex);
     d->characterModels.remove(itemRowIndex);
+    const auto name = _oldName.isEmpty() ? _characterModel->name() : _oldName;
+    if (!exists(name)) {
+        d->layout.names.removeAll(name);
+    }
     endRemoveRows();
 
     disconnect(_characterModel, &CharacterModel::nameChanged, this,
-               &CharactersModel::updateDocumentContent);
+               &CharactersModel::renameCharacter);
 }
 
 void CharactersModel::createCharacter(const QString& _name, const QByteArray& _content)
@@ -153,6 +213,15 @@ void CharactersModel::moveCharacter(const QString& _name, int _index)
                 break;
             }
 
+            if (indexCorrected < 0 || indexCorrected >= d->characterModels.size()) {
+                return;
+            }
+            const auto from = d->layout.names.indexOf(nameCorrected);
+            const auto to = d->layout.names.indexOf(d->characterModels.at(indexCorrected)->name());
+            if (from >= 0 && to >= 0) {
+                d->layout.names.move(from, to);
+                updateDocumentContent();
+            }
             d->characterModels.move(index, indexCorrected);
             break;
         }
@@ -259,16 +328,24 @@ QVector<CharactersGroup> CharactersModel::charactersGroups() const
 QPointF CharactersModel::characterPosition(const QString& _name,
                                            const QPointF& _defaultPosition) const
 {
-    return d->charactersPositions.value(_name, _defaultPosition);
+    return d->layout.positions.value(_name, _defaultPosition);
 }
 
 void CharactersModel::setCharacterPosition(const QString& _name, const QPointF& _position)
 {
-    if (d->charactersPositions.value(_name) == _position) {
+    if (d->isAttachingCharacter) {
         return;
     }
 
-    d->charactersPositions[_name] = _position;
+    const auto current = d->layout.positions.constFind(_name);
+    if (current != d->layout.positions.cend() && current.value() == _position) {
+        return;
+    }
+
+    if (current == d->layout.positions.cend() && !d->layout.names.contains(_name)) {
+        d->layout.names.append(_name);
+    }
+    d->layout.positions[_name] = _position;
     emit characterPositionChanged(_name, _position);
 }
 
@@ -363,38 +440,25 @@ void CharactersModel::initDocument()
     //
     // Считываем информацию о персонажах
     //
+    if (!document()->content().isEmpty()) {
+        d->layout = readLayout(documentNode);
+    }
     int characterIndex = 0;
-    auto characterNode = documentNode.firstChildElement(kCharacterKey);
-    while (!characterNode.isNull() && characterNode.nodeName() == kCharacterKey) {
-        const auto characterName = TextHelper::fromHtmlEscaped(characterNode.attribute(kNameKey));
-        //
-        // ... упорядочиваем персонажей
-        //
-        for (int index = 0; index < d->characterModels.size(); ++index) {
-            if (d->characterModels.at(index)->name() == characterName) {
-                d->characterModels.move(
-                    index,
-                    std::min(characterIndex++, static_cast<int>(d->characterModels.size() - 1)));
+    for (const auto& name : std::as_const(d->layout.names)) {
+        for (int index = characterIndex; index < d->characterModels.size(); ++index) {
+            if (d->characterModels.at(index)->name() == name) {
+                d->characterModels.move(index, characterIndex++);
+                break;
             }
         }
-        //
-        // ... запоминаем позиции персонажей на схеме
-        //
-        QPointF position;
-        const auto positionText = characterNode.attribute(kPositionKey);
-        if (!positionText.isEmpty()) {
-            const auto positions = positionText.split(";");
-            Q_ASSERT(positions.size() == 2);
-            position = QPointF(positions.constFirst().toDouble(), positions.constLast().toDouble());
-        }
-        d->charactersPositions[characterName] = position;
-
-        characterNode = characterNode.nextSiblingElement();
     }
 }
 
 void CharactersModel::clearDocument()
 {
+    for (auto character : std::as_const(d->characterModels)) {
+        disconnect(character, &CharacterModel::nameChanged, this, &CharactersModel::renameCharacter);
+    }
     d.reset(new Implementation);
 }
 
@@ -419,13 +483,18 @@ QByteArray CharactersModel::toXml() const
                              : QString()))
                    .toUtf8();
     }
-    for (const auto& character : std::as_const(d->characterModels)) {
-        const auto characterPosition = this->characterPosition(character->name());
-        xml += QString("<%1 %2=\"%3\" %4=\"%5;%6\"/>\n")
-                   .arg(kCharacterKey, kNameKey, TextHelper::toHtmlEscaped(character->name()),
-                        kPositionKey, QString::number(characterPosition.x()),
-                        QString::number(characterPosition.y()))
+    for (const auto& name : std::as_const(d->layout.names)) {
+        xml += QString("<%1 %2=\"%3\"")
+                   .arg(kCharacterKey, kNameKey, TextHelper::toHtmlEscaped(name))
                    .toUtf8();
+        const auto position = d->layout.positions.constFind(name);
+        if (position != d->layout.positions.cend()) {
+            xml += QString(" %1=\"%2;%3\"")
+                       .arg(kPositionKey, QString::number(position->x()),
+                            QString::number(position->y()))
+                       .toUtf8();
+        }
+        xml += "/>\n";
     }
     xml += QString("</%1>").arg(kDocumentKey).toUtf8();
     return xml;
@@ -442,8 +511,13 @@ ChangeCursor CharactersModel::applyPatch(const QByteArray& _patch)
     // Cчитываем изменённые данные
     //
     QDomDocument domDocument;
-    domDocument.setContent(newContent);
+    if (!domDocument.setContent(newContent)) {
+        return {};
+    }
     const auto documentNode = domDocument.firstChildElement(kDocumentKey);
+    if (documentNode.isNull()) {
+        return {};
+    }
     //
     // Группы персонажей
     //
@@ -494,44 +568,16 @@ ChangeCursor CharactersModel::applyPatch(const QByteArray& _patch)
     //
     // Положения персонажей
     //
-    auto characterNode = documentNode.firstChildElement(kCharacterKey);
-    QHash<QString, QPointF> newCharactersPositions;
-    while (!characterNode.isNull() && characterNode.nodeName() == kCharacterKey) {
-        const auto characterName = TextHelper::fromHtmlEscaped(characterNode.attribute(kNameKey));
-        const auto positionText = characterNode.attribute(kPositionKey).split(";");
-        Q_ASSERT(positionText.size() == 2);
-        const QPointF position(positionText.constFirst().toDouble(),
-                               positionText.constLast().toDouble());
-        newCharactersPositions[characterName] = position;
-
-        characterNode = characterNode.nextSiblingElement();
-    }
-    //
-    // ... корректируем текущие положения
-    //
-    const auto characterNames = d->charactersPositions.keys();
-    for (int positionIndex = 0; positionIndex < characterNames.size(); ++positionIndex) {
-        const auto& character = characterNames.at(positionIndex);
-        const auto& position = d->charactersPositions[character];
-        //
-        // ... если такая позиция осталась актуальной, то оставим её в списке текущих
-        //     и удалим из списка новых
-        //
-        if (newCharactersPositions.value(character) == position) {
-            newCharactersPositions.remove(character);
+    const auto oldPositions = d->layout.positions;
+    d->layout = readLayout(documentNode);
+    for (const auto& name : std::as_const(d->layout.names)) {
+        if (!d->layout.positions.contains(name)) {
+            continue;
         }
-        //
-        // ... если такой позиции нет в списке новых, то удалим её из списка текущих
-        //
-        else {
-            setCharacterPosition(character, position);
+        const auto position = d->layout.positions.value(name);
+        if (!oldPositions.contains(name) || oldPositions.value(name) != position) {
+            emit characterPositionChanged(name, position);
         }
-    }
-    //
-    // ... добавляем новые положения
-    //
-    for (auto iter = newCharactersPositions.begin(); iter != newCharactersPositions.end(); ++iter) {
-        setCharacterPosition(iter.key(), iter.value());
     }
 
     return {};

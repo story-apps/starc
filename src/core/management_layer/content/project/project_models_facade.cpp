@@ -1577,7 +1577,7 @@ BusinessLayer::AbstractModel* ProjectModelsFacade::modelFor(Domain::DocumentObje
                     }
 
                     auto characterModel = modelFor(characterDocument);
-                    charactersModel->addCharacterModel(
+                    charactersModel->attachCharacterModel(
                         qobject_cast<BusinessLayer::CharacterModel*>(characterModel));
                 }
 

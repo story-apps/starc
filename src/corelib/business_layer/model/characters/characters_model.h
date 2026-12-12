@@ -42,14 +42,19 @@ public:
     ~CharactersModel() override;
 
     /**
-     * @brief Добавить модель персонажа
+     * @brief Подключить загруженную модель персонажа без изменения схемы
+     */
+    void attachCharacterModel(CharacterModel* _characterModel);
+
+    /**
+     * @brief Добавить персонажа в список и на схему
      */
     void addCharacterModel(CharacterModel* _characterModel);
 
     /**
-     * @brief Удалить модель персонажа
+     * @brief Удалить модель персонажа, при слиянии указать его имя до переименования
      */
-    void removeCharacterModel(CharacterModel* _characterModel);
+    void removeCharacterModel(CharacterModel* _characterModel, const QString& _oldName = {});
 
     /**
      * @brief Создать персонажа с заданным именем
@@ -134,6 +139,8 @@ protected:
     /** @} */
 
 private:
+    void renameCharacter(const QString& _newName, const QString& _oldName);
+
     class Implementation;
     QScopedPointer<Implementation> d;
 };
