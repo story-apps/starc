@@ -1847,7 +1847,7 @@ QMimeData* ScreenplayTextEdit::createMimeDataFromSelection() const
     // Добавим HTML
     //
     {
-        QByteArray text = "<!DOCTYPE html><html><head></head><body>";
+        QByteArray text = "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body>";
         auto printBlock = [&text](const QTextCursor& _cursor, const QString& _text) {
             auto toString = [](Qt::Alignment _alignment) {
                 switch (_alignment) {
