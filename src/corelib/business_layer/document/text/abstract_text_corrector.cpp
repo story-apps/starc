@@ -37,10 +37,10 @@ public:
     struct {
         bool isValid = false;
         int position = 0;
-        int lenght = 0;
+        int length = 0;
         int end() const
         {
-            return position + lenght;
+            return position + length;
         }
     } plannedCorrection;
 
@@ -149,28 +149,23 @@ void AbstractTextCorrector::clear()
 
 void AbstractTextCorrector::planCorrection(int _position, int _charsRemoved, int _charsAdded)
 {
+    const auto length = std::max(_charsRemoved, _charsAdded);
+
     //
     // Если корректировка ещё не была запланирована, то просто заполняем информацию
     // об изменённой части текстового документ
     //
     if (!d->plannedCorrection.isValid) {
-        d->plannedCorrection = { true, _position, std::max(_charsRemoved, _charsAdded) };
+        d->plannedCorrection = { true, _position, length };
+        return;
     }
+
     //
-    // А если уже была запланирована, то расширим выделение
+    // А если уже была запланирована, то расширим выделение в обе стороны
     //
-    else if (d->plannedCorrection.position >= _position) {
-        const auto newPosition = _position;
-        const auto newLenght = std::max(_charsRemoved, _charsAdded);
-        if (newPosition < d->plannedCorrection.position) {
-            d->plannedCorrection.lenght += d->plannedCorrection.position - newPosition;
-            d->plannedCorrection.position = newPosition;
-        }
-        const auto newEnd = newPosition + newLenght;
-        if (newEnd > d->plannedCorrection.end()) {
-            d->plannedCorrection.lenght = newEnd - d->plannedCorrection.position;
-        }
-    }
+    const auto end = std::max(d->plannedCorrection.end(), _position + length);
+    d->plannedCorrection.position = std::min(d->plannedCorrection.position, _position);
+    d->plannedCorrection.length = end - d->plannedCorrection.position;
 }
 
 void AbstractTextCorrector::planFullCorrection()
@@ -196,7 +191,7 @@ void AbstractTextCorrector::makePlannedCorrection(quint64 _contentRevision)
         return;
     }
 
-    makeCorrections(d->plannedCorrection.position, d->plannedCorrection.lenght);
+    makeCorrections(d->plannedCorrection.position, d->plannedCorrection.length);
 
     d->lastContentRevision = _contentRevision;
     d->plannedCorrection = {};
