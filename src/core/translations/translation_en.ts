@@ -4143,16 +4143,6 @@ Please visit our official website &quot;starc.app&quot; and download the last ve
         <source>Generating image</source>
         <translation>Generating image</translation>
     </message>
-    <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="974"/>
-        <source>Not enough cloud storage to save changes.</source>
-        <translation>Not enough cloud storage to save changes.</translation>
-    </message>
-    <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="979"/>
-        <source>The server rejected the changes. They have not been saved to the cloud.</source>
-        <translation>The server rejected the changes. They have not been saved to the cloud.</translation>
-    </message>
 </context>
 <context>
     <name>ManagementLayer::ComicBookTextStructureManager</name>
@@ -12159,10 +12149,6 @@ This action can&apos;t be canceled.</source>
     <message>
         <source>Synchronized</source>
         <translation>Synchronized</translation>
-    </message>
-    <message>
-        <source>Active in this project</source>
-        <translation>Active in this project</translation>
     </message>
     <message>
         <source>Go to collaborator’s position</source>
