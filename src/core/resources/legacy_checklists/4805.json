@@ -1,0 +1,38 @@
+[
+  {
+    "type": 0,
+    "name": "Общие требования",
+    "rules": [
+      {
+        "type": 1,
+        "min": 1380,
+        "max": 1500,
+        "strict": true
+      },
+      {
+        "type": 2,
+        "min": 16,
+        "max": 24,
+        "strict": true
+      },
+      {
+        "type": 3,
+        "min": 40,
+        "max": 80,
+        "strict": true
+      }
+    ]
+  },
+  {
+    "type": 1,
+    "name": "Требования к персонажам",
+    "rules": [
+      {
+        "type": 5,
+        "min": 0,
+        "max": 5,
+        "strict": false
+      }
+    ]
+  }
+]

@@ -2,6 +2,7 @@
 
 #include "../abstract_model.h"
 
+#include <business_layer/compliance/compliance_checklist.h>
 #include <domain/starcloud_api.h>
 
 
@@ -81,6 +82,13 @@ public:
     ChronometerOptions chronometerOptionsForScreenplay() const;
     void setChronometerOptionsForScreenplay(const ChronometerOptions& _options);
     Q_SIGNAL void chronometerOptionsForScreenplayChanged(const ChronometerOptions& _options);
+
+    const ComplianceChecklist& complianceChecklist() const;
+    void setComplianceChecklist(const ComplianceChecklist& _checklist);
+    Q_SIGNAL void complianceChecklistChanged();
+
+    // Старые проекты без настроенного чек-листа получают исходный набор правил.
+    void importLegacyChecklist(const QByteArray& _json);
 
     //
     // Модель структуры

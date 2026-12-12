@@ -32,6 +32,7 @@ const QLatin1String kShowScenesNumbersOnRightKey("show_scenes_numbers_on_right")
 const QLatin1String kShowDialoguesNumbersKey("show_dialogues_numbers");
 const QLatin1String kCorrectSceneCharacters("correct_scene_characters");
 const QLatin1String kCorrectTextOnPageBreaks("correct_text_on_page_breaks");
+const QLatin1String kChecklistKey("compliance_checklist");
 const QLatin1String kChronomertyOptionsKey("chronmetry_options");
 } // namespace
 
@@ -65,6 +66,10 @@ public:
         bool correctTextOnPageBreaks = false;
         ChronometerOptions chronometerOptions;
     } screenplay;
+
+    ComplianceChecklist checklist;
+    ComplianceChecklist legacyChecklist;
+    bool hasChecklist = false;
 
     StructureModel* structureModel = nullptr;
 
@@ -199,10 +204,13 @@ ProjectInformationModel::ProjectInformationModel(QObject* _parent)
               kCorrectSceneCharacters,
               kCorrectTextOnPageBreaks,
               kChronomertyOptionsKey,
+              kChecklistKey,
           },
           _parent)
     , d(new Implementation)
 {
+    connect(this, &ProjectInformationModel::complianceChecklistChanged, this,
+            &ProjectInformationModel::updateDocumentContent);
     connect(this, &ProjectInformationModel::nameChanged, this,
             &ProjectInformationModel::updateDocumentContent);
     connect(this, &ProjectInformationModel::loglineChanged, this,
@@ -648,6 +656,29 @@ void ProjectInformationModel::setStructureModel(StructureModel* _model)
     d->structureModel = _model;
 }
 
+const ComplianceChecklist& ProjectInformationModel::complianceChecklist() const
+{
+    return d->hasChecklist ? d->checklist : d->legacyChecklist;
+}
+
+void ProjectInformationModel::setComplianceChecklist(const ComplianceChecklist& _checklist)
+{
+    if (d->hasChecklist && d->checklist.toJson() == _checklist.toJson()) {
+        return;
+    }
+
+    d->hasChecklist = true;
+    d->checklist = _checklist;
+    emit complianceChecklistChanged();
+}
+
+void ProjectInformationModel::importLegacyChecklist(const QByteArray& _json)
+{
+    if (!d->hasChecklist) {
+        d->legacyChecklist = ComplianceChecklist::fromJson(_json);
+    }
+}
+
 QVector<Domain::ProjectCollaboratorInfo> ProjectInformationModel::collaborators() const
 {
     return d->collaborators;
@@ -714,6 +745,9 @@ void ProjectInformationModel::initDocument()
     QDomDocument domDocument;
     domDocument.setContent(document()->content());
     const auto documentNode = domDocument.firstChildElement(kDocumentKey);
+    const auto checklist = documentNode.firstChildElement(kChecklistKey);
+    d->hasChecklist = !checklist.isNull();
+    d->checklist = ComplianceChecklist::fromJson(checklist.text().toUtf8());
     d->name = documentNode.firstChildElement(kNameKey).text();
     d->logline = documentNode.firstChildElement(kLoglineKey).text();
     d->cover.uuid = QUuid::fromString(documentNode.firstChildElement(kCoverKey).text());
@@ -784,10 +818,13 @@ void ProjectInformationModel::clearDocument()
     // Сохраняем указатель на модель структуры, чтобы после очистки восстановить его
     //
     auto structureModel = d->structureModel;
+    // При повторной загрузке того же документа сохраняем параметры миграции.
+    const auto legacyChecklist = document() ? d->legacyChecklist : ComplianceChecklist{};
 
     d.reset(new Implementation);
 
     d->structureModel = structureModel;
+    d->legacyChecklist = legacyChecklist;
 }
 
 QByteArray ProjectInformationModel::toXml() const
@@ -853,6 +890,12 @@ QByteArray ProjectInformationModel::toXml() const
     writeBoolTag(kShowDialoguesNumbersKey, d->screenplay.showDialoguesNumbers);
     writeBoolTag(kCorrectSceneCharacters, d->screenplay.correctSceneCharacters);
     writeBoolTag(kCorrectTextOnPageBreaks, d->screenplay.correctTextOnPageBreaks);
+    if (d->hasChecklist) {
+        // Не допускаем XML-теги и конец CDATA в пользовательских строках.
+        auto json = d->checklist.toJson();
+        json.replace("<", "\\u003c").replace(">", "\\u003e");
+        writeTag(kChecklistKey, QString::fromUtf8(json));
+    }
     writeChronometerOptions(kChronomertyOptionsKey, d->screenplay.chronometerOptions);
     xml += QString("</%1>").arg(kDocumentKey).toUtf8();
     return xml;
@@ -935,6 +978,14 @@ ChangeCursor ProjectInformationModel::applyPatch(const QByteArray& _patch)
     if (const auto coverNode = documentNode.firstChildElement(kCoverKey); !coverNode.isNull()) {
         const auto coverUuid = QUuid(coverNode.text());
         setCover(coverUuid, imageWrapper()->load(coverUuid));
+    }
+    if (const auto checklist = documentNode.firstChildElement(kChecklistKey); !checklist.isNull()) {
+        setComplianceChecklist(ComplianceChecklist::fromJson(checklist.text().toUtf8()));
+    } else if (changes.first.xml.contains("<compliance_checklist>")) {
+        // Отмена самого первого добавления в документ без чек-листа.
+        d->hasChecklist = false;
+        d->checklist = {};
+        emit complianceChecklistChanged();
     }
     setBool(kOverrideSystemSettingsKey,
             std::bind(&M::setOverrideCommonSettingsForScreenplay, this, _1));

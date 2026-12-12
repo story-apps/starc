@@ -12,7 +12,8 @@ bool operator==(const ComplianceRule& _lhs, const ComplianceRule& _rhs)
 {
     return _lhs.type == _rhs.type && _lhs.name == _rhs.name && _lhs.isStrict == _rhs.isStrict
         && _lhs.minimumValue == _rhs.minimumValue && _lhs.maximumValue == _rhs.maximumValue
-        && _lhs.textValues == _rhs.textValues;
+        && _lhs.textValues == _rhs.textValues && _lhs.lineName == _rhs.lineName
+        && _lhs.lines == _rhs.lines && _lhs.thresholdSeconds == _rhs.thresholdSeconds;
 }
 
 bool ComplianceCheckResultItemSceneCharacter::isValid() const
@@ -115,11 +116,6 @@ void ComplianceChecker::Implementation::startChecker()
     checker = new BusinessLayer::ComplianceCheckerImpl;
     checker->moveToThread(checkerThread);
     connect(checkerThread, &QThread::started, checker, &ComplianceCheckerImpl::init);
-    connect(checkerThread, &QThread::started, q, [this] {
-        emit q->screenplayChanged(information, screenplay);
-        emit q->rulesChanged(rules);
-    });
-
     connect(q, &ComplianceChecker::screenplayChanged, checker,
             &ComplianceCheckerImpl::setScreenplay);
     connect(q, &ComplianceChecker::rulesChanged, checker, &ComplianceCheckerImpl::setRules);
@@ -129,6 +125,10 @@ void ComplianceChecker::Implementation::startChecker()
     connect(checkerThread, &QThread::finished, checker, &ComplianceChecker::deleteLater);
 
     checkerThread->start();
+    // Отправляем начальные данные один раз на каждый запуск. Соединения с предыдущим
+    // проверяющим удаляются вместе с ним при очистке чек-листа.
+    emit q->screenplayChanged(information, screenplay);
+    emit q->rulesChanged(rules);
 }
 
 void ComplianceChecker::Implementation::stopChecker()

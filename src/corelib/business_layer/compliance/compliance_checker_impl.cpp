@@ -1,6 +1,5 @@
 #include "compliance_checker_impl.h"
 
-#include <business_layer/document/screenplay/text/screenplay_text_document.h>
 #include <business_layer/model/screenplay/screenplay_information_model.h>
 #include <business_layer/model/screenplay/screenplay_synopsis_model.h>
 #include <business_layer/model/screenplay/screenplay_title_page_model.h>
@@ -8,20 +7,13 @@
 #include <business_layer/model/screenplay/text/screenplay_text_model.h>
 #include <business_layer/model/screenplay/text/screenplay_text_model_scene_item.h>
 #include <business_layer/model/screenplay/text/screenplay_text_model_text_item.h>
-#include <business_layer/templates/screenplay_template.h>
-#include <business_layer/templates/templates_facade.h>
-#include <data_layer/storage/settings_storage.h>
-#include <data_layer/storage/storage_facade.h>
+#include <business_layer/templates/text_template.h>
 #include <domain/document_object.h>
 #include <domain/objects_builder.h>
-#include <ui/widgets/text_edit/page/page_text_edit.h>
 #include <utils/helpers/eighths_helper.h>
 #include <utils/helpers/text_helper.h>
 #include <utils/helpers/time_helper.h>
 
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QRegularExpression>
 #include <QtMath>
 
@@ -38,33 +30,22 @@ struct LocationChecker {
      */
     bool contains(const ComplianceCheckResultItemScene& _scene) const
     {
-        const auto sceneLocation = ScreenplaySceneHeadingParser::location(_scene.heading);
-        return locationsFull.contains(sceneLocation)
-            || (!locationsStartsWith.isEmpty()
-                && sceneLocation.contains(QRegularExpression(locationsStartsWith)));
+        const auto location = ScreenplaySceneHeadingParser::location(_scene.heading);
+        if (locationsFull.contains(location)) {
+            return true;
+        }
+        for (const auto& prefix : prefixes) {
+            if (location.startsWith(prefix)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     QSet<QString> locationsFull;
-    QString locationsStartsWith;
+    QStringList prefixes;
 };
 
-/**
- * @brief Параметры линии
- */
-struct Line {
-    /**
-     * @brief Валидна ли линия
-     */
-    bool isValid() const
-    {
-        return !name.isEmpty();
-    }
-
-    QString name;
-    int longSceneThreshold = 0;
-    LocationChecker locations;
-    QSet<QString> characters;
-};
 } // namespace
 
 class ComplianceCheckerImpl::Implementation
@@ -141,6 +122,10 @@ void ComplianceCheckerImpl::setScreenplay(const QByteArray& _information,
 {
     d->informationModel->setDocumentContent(_information);
     d->screenplayModel->setDocumentContent(_screenplay);
+    // Сигналы модели заблокированы. Обновляем нумерацию и счётчики явно,
+    // без создания виджета редактора в рабочем потоке.
+    d->screenplayModel->updateNumbering();
+    d->screenplayModel->recalculateCounters();
 
     startChecking();
 }
@@ -158,28 +143,6 @@ void ComplianceCheckerImpl::startChecking()
         return;
     }
 
-    //
-    // Подготовим текстовый документ, для определения страниц сцен
-    //
-    const auto& screenplayTemplate
-        = TemplatesFacade::screenplayTemplate(d->screenplayModel->informationModel()->templateId());
-    PageTextEdit screenplayTextEdit;
-    screenplayTextEdit.setUsePageMode(true);
-    screenplayTextEdit.setPageSpacing(0);
-    screenplayTextEdit.setPageFormat(screenplayTemplate.pageSizeId());
-    screenplayTextEdit.setPageMarginsMm(screenplayTemplate.pageMargins());
-    ScreenplayTextDocument screenplayDocument;
-    screenplayTextEdit.setDocument(&screenplayDocument);
-    screenplayDocument.setModel(d->screenplayModel);
-    screenplayDocument.setCorrectionOptions(
-        settingsValue(DataStorageLayer::kComponentsScreenplayEditorCorrectSceneCharactersKey)
-            .toBool(),
-        settingsValue(DataStorageLayer::kComponentsScreenplayEditorContinueDialogueKey).toBool(),
-        settingsValue(DataStorageLayer::kComponentsScreenplayEditorCorrectTextOnPageBreaksKey)
-            .toBool());
-    //
-    // ... и собираем статистику
-    //
     QVector<ComplianceCheckResultItemScene> scenes;
     ComplianceCheckResultItemScene lastScene;
     QSet<QString> characters;
@@ -208,7 +171,8 @@ void ComplianceCheckerImpl::startChecking()
                         = static_cast<ScreenplayTextModelSceneItem*>(textItem->parent());
                     lastScene.uuid = sceneItem->uuid();
                     lastScene.heading = sceneItem->heading();
-                    lastScene.number = sceneItem->number()->text;
+                    lastScene.number
+                        = sceneItem->number().value_or(TextModelGroupItem::Number()).text;
                     lastScene.duration = sceneItem->duration();
                     lastScene.eighths = sceneItem->eighths();
                     break;
@@ -266,47 +230,57 @@ void ComplianceCheckerImpl::startChecking()
     };
     auto fillLocations = [](const QStringList& _values) {
         LocationChecker result;
-        for (const auto& location : _values) {
+        for (const auto& value : _values) {
+            const auto location = TextHelper::smartToUpper(value.trimmed());
             if (location.endsWith("*")) {
-                if (result.locationsStartsWith.isEmpty()) {
-                    result.locationsStartsWith += "^(";
-                } else {
-                    result.locationsStartsWith += "|";
-                }
-                result.locationsStartsWith += location.chopped(1);
+                result.prefixes.append(location.chopped(1));
             } else {
-                result.locationsFull.insert(TextHelper::smartToUpper(location.trimmed()));
+                result.locationsFull.insert(location);
             }
-        }
-        if (!result.locationsStartsWith.isEmpty()) {
-            result.locationsStartsWith += ")";
-            result.locationsStartsWith.replace(".", "[.]");
         }
         return result;
     };
-    auto fillLines = [&fillLocations](const ComplianceRule& _rule) {
-        QVector<Line> lines;
-        const auto linesJson
-            = QJsonDocument::fromJson(_rule.textValues.constLast().toUtf8()).array();
-        for (const auto& lineJsonData : linesJson) {
-            const auto lineJson = lineJsonData.toObject();
-            Line line;
-            line.name = lineJson["name"].toString();
-            line.longSceneThreshold = lineJson["long_scene_threshold"].toInt();
-            QStringList locations;
-            const auto locationsJson = lineJson["locations"].toArray();
-            for (const auto& locationJsonData : locationsJson) {
-                locations.append(locationJsonData.toString());
+    auto distributeScenes = [&scenes, &fillLocations](const QVector<ComplianceLine>& _lines) {
+        QHash<QString, LocationChecker> locations;
+        QHash<QString, QSet<QString>> characters;
+        for (const auto& line : _lines) {
+            locations.insert(line.name, fillLocations(line.locations));
+            for (const auto& name : line.characters) {
+                characters[line.name].insert(TextHelper::smartToUpper(name.trimmed()));
             }
-            line.locations = fillLocations(locations);
-            const auto charactersJson = lineJson["characters"].toArray();
-            for (const auto& characterJsonData : charactersJson) {
-                line.characters.insert(characterJsonData.toString());
-            }
-
-            lines.append(line);
         }
-        return lines;
+
+        // Локация имеет приоритет. Если совпадений нет, выбираем линию с наибольшим
+        // числом персонажей сцены. Пустое имя используется для прочих сцен.
+        QHash<QString, QVector<ComplianceCheckResultItemScene>> result;
+        for (const auto& scene : scenes) {
+            QString bestLine;
+            int mostCharacters = 0;
+            for (const auto& line : _lines) {
+                if (locations[line.name].contains(scene)) {
+                    bestLine = line.name;
+                    break;
+                }
+                int count = 0;
+                for (const auto& character : std::as_const(characters[line.name])) {
+                    if (scene.character(character).isValid()) {
+                        ++count;
+                    }
+                }
+                if (count > mostCharacters) {
+                    mostCharacters = count;
+                    bestLine = line.name;
+                }
+            }
+            result[bestLine].append(scene);
+        }
+        return result;
+    };
+    auto percentage = [](qreal _value, qreal _total) {
+        return _total > 0 ? _value * 100 / _total : 0.0;
+    };
+    auto scenePercent = [&scenes, &percentage](int _count) {
+        return static_cast<int>(percentage(_count, scenes.size()));
     };
     auto scenesDuration = [](const QVector<ComplianceCheckResultItemScene>& _scenes) {
         std::chrono::milliseconds duration{};
@@ -403,7 +377,7 @@ void ComplianceCheckerImpl::startChecking()
                 result.items.append(sceneItem);
                 result.subtitle
                     = tr("%1% scenes out of range (%2 from %3)")
-                          .arg(QString::number(sceneItem.scenes.size() * 100 / scenes.size()),
+                          .arg(QString::number(scenePercent(sceneItem.scenes.size())),
                                QString::number(sceneItem.scenes.size()),
                                QString::number(scenes.size()));
             }
@@ -464,7 +438,7 @@ void ComplianceCheckerImpl::startChecking()
                 result.items.append(sceneItem);
                 result.subtitle
                     = tr("%1% scenes out of range (%2 from %3)")
-                          .arg(QString::number(sceneItem.scenes.size() * 100 / scenes.size()),
+                          .arg(QString::number(scenePercent(sceneItem.scenes.size())),
                                QString::number(sceneItem.scenes.size()),
                                QString::number(scenes.size()));
             }
@@ -488,8 +462,9 @@ void ComplianceCheckerImpl::startChecking()
             }
 
             const auto scenesInSecondaryLocationsPercent
-                = sceneItem.scenes.size() * 100 / scenes.size();
-            const auto scenesInPrimaryLocationsPercent = 100 - scenesInSecondaryLocationsPercent;
+                = scenePercent(sceneItem.scenes.size());
+            const auto scenesInPrimaryLocationsPercent
+                = scenes.isEmpty() ? 0 : 100 - scenesInSecondaryLocationsPercent;
             if (scenesInPrimaryLocationsPercent >= rule.minimumValue) {
                 result.status = ComplianceCheckResultStatus::Passed;
             } else {
@@ -596,7 +571,7 @@ void ComplianceCheckerImpl::startChecking()
             }
 
             const auto nightScenesInSecondaryLocationsPercent
-                = sceneItem.scenes.size() * 100 / scenes.size();
+                = scenePercent(sceneItem.scenes.size());
             if (nightScenesInSecondaryLocationsPercent <= rule.maximumValue) {
                 result.status = ComplianceCheckResultStatus::Passed;
             } else {
@@ -612,12 +587,7 @@ void ComplianceCheckerImpl::startChecking()
         }
 
         case BusinessLayer::ComplianceRuleType::LongScenes: {
-            //
-            // Считать параметры
-            //
-            const auto lines = fillLines(rule);
-            const auto line = lines.constFirst();
-            const auto longSceneThreshold = std::chrono::seconds{ line.longSceneThreshold };
+            const auto longSceneThreshold = std::chrono::seconds{ rule.thresholdSeconds };
 
             //
             // Сформировать результат проверки для необходимой линии
@@ -641,8 +611,8 @@ void ComplianceCheckerImpl::startChecking()
 
             const auto totalScenesDuration = scenesDuration(scenes);
             const auto longScenesDuration = scenesDuration(longScenes);
-            const auto longScenesDurationPercent = longScenesDuration.count() * 100
-                / static_cast<qreal>(totalScenesDuration.count());
+            const auto longScenesDurationPercent
+                = percentage(longScenesDuration.count(), totalScenesDuration.count());
             if (longScenesDurationPercent >= rule.minimumValue) {
                 result.status = ComplianceCheckResultStatus::Passed;
             } else {
@@ -691,79 +661,28 @@ void ComplianceCheckerImpl::startChecking()
         }
 
         case BusinessLayer::ComplianceRuleType::ScenesDistributionByLocationsAndCharacters: {
-            //
-            // Считать параметры линий
-            //
-            const auto lines = fillLines(rule);
-            QHash<QString, QVector<ComplianceCheckResultItemScene>> linesToScenes;
-            QVector<ComplianceCheckResultItemScene> otherScenes;
-
-            //
-            // Определить распределение сцен по линиям
-            //
-            for (const auto& scene : std::as_const(scenes)) {
-                bool sceneDistributed = false;
-                //
-                // ... если сцена происходит в локации конкретной линии
-                //
-                for (const auto& line : lines) {
-                    if (line.locations.contains(scene)) {
-                        linesToScenes[line.name].append(scene);
-                        sceneDistributed = true;
-                        break;
-                    }
-                }
-                if (sceneDistributed) {
-                    continue;
-                }
-
-                //
-                // ... если в сцене преобладают персонажи конкретной линии
-                //
-                Line lineWithMostCharacters;
-                int lineWithMostCharactersCount = 0;
-                for (const auto& line : lines) {
-                    int lineCharactersCount = 0;
-                    for (const auto& character : line.characters) {
-                        if (scene.character(character).isValid()) {
-                            ++lineCharactersCount;
-                        }
-                    }
-
-                    if (lineCharactersCount > lineWithMostCharactersCount) {
-                        lineWithMostCharacters = line;
-                    }
-                }
-                if (lineWithMostCharacters.isValid()) {
-                    linesToScenes[lineWithMostCharacters.name].append(scene);
-                    continue;
-                }
-
-                //
-                // ... остальное откладываем в список несортированных сцен
-                //
-                otherScenes.append(scene);
-            }
+            const auto linesToScenes = distributeScenes(rule.lines);
+            const auto otherScenes = linesToScenes.value({});
 
             //
             // Сформировать результат проверки для необходимой линии
             //
             result.title
                 = tr("%1 pages amount from %2% to %3% of all pages")
-                      .arg(rule.textValues.constFirst(), QString::number(rule.minimumValue),
+                      .arg(rule.lineName, QString::number(rule.minimumValue),
                            QString::number(rule.maximumValue));
 
             const auto totalScenesEighths = scenesEighths(scenes);
             const auto targetLineScenesEighths
-                = scenesEighths(linesToScenes[rule.textValues.constFirst()]);
+                = scenesEighths(linesToScenes[rule.lineName]);
             const auto targetLineScenesEighthsPercent
-                = targetLineScenesEighths * 100 / totalScenesEighths;
+                = percentage(targetLineScenesEighths, totalScenesEighths);
             if (targetLineScenesEighthsPercent >= rule.minimumValue
                 && targetLineScenesEighthsPercent <= rule.maximumValue) {
                 result.status = ComplianceCheckResultStatus::Passed;
             } else {
                 result.status = failedStatus(rule);
-                for (const auto& line : lines) {
+                for (const auto& line : rule.lines) {
                     ComplianceCheckResultItem lineItem;
                     lineItem.type = ComplianceCheckResultItemType::Other;
                     lineItem.scenes = linesToScenes[line.name];
@@ -802,72 +721,20 @@ void ComplianceCheckerImpl::startChecking()
         }
 
         case BusinessLayer::ComplianceRuleType::LongScenesByLocationsAndCharacters: {
-            //
-            // Считать параметры линий
-            //
-            const auto lines = fillLines(rule);
-            QHash<QString, QVector<ComplianceCheckResultItemScene>> linesToScenes;
-            QVector<ComplianceCheckResultItemScene> otherScenes;
-
-            //
-            // Определить распределение сцен по линиям
-            //
-            for (const auto& scene : std::as_const(scenes)) {
-                bool sceneDistributed = false;
-                //
-                // ... если сцена происходит в локации конкретной линии
-                //
-                for (const auto& line : lines) {
-                    if (line.locations.contains(scene)) {
-                        linesToScenes[line.name].append(scene);
-                        sceneDistributed = true;
-                        break;
-                    }
-                }
-                if (sceneDistributed) {
-                    continue;
-                }
-
-                //
-                // ... если в сцене преобладают персонажи конкретной линии
-                //
-                Line lineWithMostCharacters;
-                int lineWithMostCharactersCount = 0;
-                for (const auto& line : lines) {
-                    int lineCharactersCount = 0;
-                    for (const auto& character : line.characters) {
-                        if (scene.character(character).isValid()) {
-                            ++lineCharactersCount;
-                        }
-                    }
-
-                    if (lineCharactersCount > lineWithMostCharactersCount) {
-                        lineWithMostCharacters = line;
-                    }
-                }
-                if (lineWithMostCharacters.isValid()) {
-                    linesToScenes[lineWithMostCharacters.name].append(scene);
-                    continue;
-                }
-
-                //
-                // ... остальное откладываем в список несортированных сцен
-                //
-                otherScenes.append(scene);
-            }
+            const auto linesToScenes = distributeScenes(rule.lines);
 
             //
             // Сформировать результат проверки для необходимой линии
             //
             auto longSceneThreshold = 0;
-            for (const auto& line : lines) {
-                if (line.name == rule.textValues.constFirst()) {
-                    longSceneThreshold = line.longSceneThreshold;
+            for (const auto& line : rule.lines) {
+                if (line.name == rule.lineName) {
+                    longSceneThreshold = line.thresholdEighths;
                     break;
                 }
             }
             result.title = tr("Long scenes of %1 (from %2) shouldn't be less %3%")
-                               .arg(rule.textValues.constFirst(),
+                               .arg(rule.lineName,
                                     EighthsHelper::toStringWithPostfix(longSceneThreshold),
                                     QString::number(rule.minimumValue));
 
@@ -876,7 +743,7 @@ void ComplianceCheckerImpl::startChecking()
             //
             QVector<ComplianceCheckResultItemScene> shortScenes;
             QVector<ComplianceCheckResultItemScene> longScenes;
-            for (const auto& scene : linesToScenes[rule.textValues.constFirst()]) {
+            for (const auto& scene : linesToScenes[rule.lineName]) {
                 if (scene.eighths < longSceneThreshold) {
                     shortScenes.append(scene);
                 } else {
@@ -885,9 +752,9 @@ void ComplianceCheckerImpl::startChecking()
             }
 
             const auto totalScenesEighths
-                = scenesEighths(linesToScenes[rule.textValues.constFirst()]);
+                = scenesEighths(linesToScenes[rule.lineName]);
             const auto longScenesEighths = scenesEighths(longScenes);
-            const auto longScenesEighthsPercent = longScenesEighths * 100 / totalScenesEighths;
+            const auto longScenesEighthsPercent = percentage(longScenesEighths, totalScenesEighths);
             if (longScenesEighthsPercent >= rule.minimumValue) {
                 result.status = ComplianceCheckResultStatus::Passed;
             } else {
@@ -913,6 +780,9 @@ void ComplianceCheckerImpl::startChecking()
         }
         }
 
+        if (!rule.name.isEmpty()) {
+            result.title = rule.name;
+        }
         results.append(result);
     }
 

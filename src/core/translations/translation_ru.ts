@@ -5783,6 +5783,11 @@ This action can&apos;t be canceled.</source>
         <translation>Параметры проекта</translation>
     </message>
     <message>
+        <location filename="../management_layer/plugins_builder.cpp" line="589"/>
+        <source>Screenplay checklist</source>
+        <translation>Чек-лист сценария</translation>
+    </message>
+    <message>
         <location filename="../management_layer/plugins_builder.cpp" line="585"/>
         <source>Project collaborators</source>
         <translation>Соавторы</translation>
@@ -16281,6 +16286,389 @@ Discuss everything with fellow community of writers, share your work in progress
         <location filename="../management_layer/plugins/project_collaborators/ui/project_collaborators_view.cpp" line="397"/>
         <source>Role</source>
         <translation>Роль</translation>
+    </message>
+</context>
+<context>
+    <name>Ui::ProjectChecklistView</name>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="51"/>
+        <source>Screenplay duration (sec)</source>
+        <translation>Длительность сценария (сек.)</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="53"/>
+        <source>Number of scenes</source>
+        <translation>Количество сцен</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="55"/>
+        <source>Scene duration (sec)</source>
+        <translation>Длительность сцены (сек.)</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="57"/>
+        <source>Characters speak in each scene they appear in</source>
+        <translation>У персонажей есть реплики во всех сценах с их участием</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="60"/>
+        <source>Characters per scene</source>
+        <translation>Персонажей в сцене</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="62"/>
+        <source>Scenes in primary locations (%)</source>
+        <translation>Сцены в основных локациях (%)</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="65"/>
+        <source>Additional locations</source>
+        <translation>Дополнительные локации</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="67"/>
+        <source>Scenes per additional location</source>
+        <translation>Сцен на дополнительную локацию</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="69"/>
+        <source>Night scenes in additional locations (%)</source>
+        <translation>Ночные сцены в дополнительных локациях (%)</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="72"/>
+        <source>Long scenes by duration (%)</source>
+        <translation>Доля длинных сцен по времени (%)</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="74"/>
+        <source>Screenplay pages</source>
+        <translation>Количество страниц сценария</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="76"/>
+        <source>Storyline share of pages (%)</source>
+        <translation>Доля страниц линии (%)</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="78"/>
+        <source>Long scenes in storyline (%)</source>
+        <translation>Доля длинных сцен в линии (%)</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="92"/>
+        <source>from %1 sec</source>
+        <translation>от %1 сек.</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="102"/>
+        <source>Screenplay duration · %1–%2 min</source>
+        <translation>Длительность сценария · %1–%2 мин.</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="184"/>
+        <source>Locations</source>
+        <translation>Локации</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="185"/>
+        <source>Characters</source>
+        <translation>Персонажи</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="189"/>
+        <source>One per line. Use * at the end for a prefix.</source>
+        <translation>По одной в строке. Пример — ДОМ. *</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="190"/>
+        <source>One name per line</source>
+        <translation>Каждое имя с новой строки</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="200"/>
+        <source>Enter an integer from %1 to %2</source>
+        <translation>Введите целое число от %1 до %2</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="318"/>
+        <source>Undo</source>
+        <translation>Отменить</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="319"/>
+        <source>Redo</source>
+        <translation>Повторить</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="323"/>
+        <source>Add rule</source>
+        <translation>Добавить правило</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="330"/>
+        <source>Add category</source>
+        <translation>Добавить категорию</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="332"/>
+        <source>Search</source>
+        <translation>Поиск</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="365"/>
+        <source>No rules yet</source>
+        <translation>Правила не заданы</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="365"/>
+        <source>No matches</source>
+        <translation>Ничего не найдено</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="402"/>
+        <source>Edit category</source>
+        <translation>Редактировать категорию</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="405"/>
+        <source>Rules: %1</source>
+        <translation>Правил — %1</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="414"/>
+        <source>Storylines</source>
+        <translation>Сюжетные линии</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="415"/>
+        <source>Primary locations</source>
+        <translation>Основные локации</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="415"/>
+        <source>Main characters</source>
+        <translation>Основные персонажи</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="420"/>
+        <source>Add storyline</source>
+        <translation>Добавить линию</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="422"/>
+        <source>Configure</source>
+        <translation>Настроить</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="434"/>
+        <source>%1 characters, %2 locations</source>
+        <translation>Персонажи — %1, локации — %2</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="442"/>
+        <source>Edit storyline</source>
+        <translation>Редактировать линию</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="448"/>
+        <source>Rules</source>
+        <translation>Правила</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="498"/>
+        <source>Strict rule</source>
+        <translation>Строгое правило</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="507"/>
+        <source>Move up</source>
+        <translation>Переместить вверх</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="508"/>
+        <source>Move down</source>
+        <translation>Переместить вниз</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="514"/>
+        <source>Edit rule</source>
+        <translation>Редактировать правило</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="532"/>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="555"/>
+        <source>Delete</source>
+        <translation>Удалить</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="579"/>
+        <source>Category name</source>
+        <translation>Название категории</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="580"/>
+        <source>Category type</source>
+        <translation>Тип категории</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="581"/>
+        <source>General requirements</source>
+        <translation>Общие требования</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="586"/>
+        <source>Save category</source>
+        <translation>Сохранить категорию</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="589"/>
+        <source>Enter a name</source>
+        <translation>Введите название</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="595"/>
+        <source>This name is already in use</source>
+        <translation>Это название уже используется</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="610"/>
+        <source>Delete category</source>
+        <translation>Удалить категорию</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="611"/>
+        <source>Delete the category and all its rules?</source>
+        <translation>Удалить категорию и все её правила?</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="629"/>
+        <source>Save</source>
+        <translation>Сохранить</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="636"/>
+        <source>Add at least one entry</source>
+        <translation>Добавьте хотя бы одно название</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="651"/>
+        <source>Storyline name</source>
+        <translation>Название линии</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="654"/>
+        <source>Long scene threshold (eighths of a page)</source>
+        <translation>Длинная сцена от (восьмых долей страницы)</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="660"/>
+        <source>Save storyline</source>
+        <translation>Сохранить линию</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="676"/>
+        <source>Add a location or character</source>
+        <translation>Добавьте локацию или персонажа</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="695"/>
+        <source>Delete storyline</source>
+        <translation>Удалить линию</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="698"/>
+        <source>Reassign or delete this storyline’s rules first</source>
+        <translation>Сначала перенесите или удалите правила линии</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="702"/>
+        <source>Delete “%1”?</source>
+        <translation>Удалить «%1»?</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="726"/>
+        <source>Category</source>
+        <translation>Категория</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="727"/>
+        <source>Rule name</source>
+        <translation>Название правила</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="748"/>
+        <source>Screenplay duration</source>
+        <translation>Длительность сценария</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="750"/>
+        <source>Scene duration</source>
+        <translation>Длительность сцены</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="760"/>
+        <source>Condition</source>
+        <translation>Условие</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="766"/>
+        <source>Storyline</source>
+        <translation>Линия</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="771"/>
+        <source>Time unit</source>
+        <translation>Единица времени</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="771"/>
+        <source>Seconds</source>
+        <translation>Секунды</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="771"/>
+        <source>Minutes</source>
+        <translation>Минуты</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="773"/>
+        <source>Long scene threshold (sec)</source>
+        <translation>Длинная сцена от (сек.)</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="779"/>
+        <source>Minimum</source>
+        <translation>Минимум</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="780"/>
+        <source>Maximum</source>
+        <translation>Максимум</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="791"/>
+        <source>Shared by all rules in this category</source>
+        <translation>Общий список для всех правил категории</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="809"/>
+        <source>Save rule</source>
+        <translation>Сохранить правило</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="823"/>
+        <source>Maximum is below minimum</source>
+        <translation>Максимум меньше минимума</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_checklist/project_checklist_view.cpp" line="860"/>
+        <source>Delete rule</source>
+        <translation>Удалить правило</translation>
     </message>
 </context>
 <context>

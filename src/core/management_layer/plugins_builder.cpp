@@ -35,6 +35,7 @@ enum ViewType {
 
 const QString kProjectInformationMime = QStringLiteral("application/x-starc/editor/project/information");
 const QString kProjectParametersMime = QStringLiteral("application/x-starc/editor/project/parameters");
+const QString kProjectChecklistMime = QStringLiteral("application/x-starc/editor/project/checklist");
 const QString kProjectCollaboratorsMime = QStringLiteral("application/x-starc/editor/project/collaborators");
 
 const QString kCharactersRelationsMime = QStringLiteral("application/x-starc/editor/characters/relations");
@@ -157,6 +158,7 @@ const QHash<QString, QString> kEditorToNavigator
 const QHash<QString, QVector<PluginsBuilder::EditorInfo>> kDocumentToEditors
     = { { "application/x-starc/document/project",    { { kProjectInformationMime, u8"\U000f02fd" },
                                                        { kProjectParametersMime, u8"\U000f0493" } ,
+                                                       { kProjectChecklistMime, u8"\U000f0756" },
                                                        { kProjectCollaboratorsMime, u8"\U000f0b58" } } },
         //
         { "application/x-starc/document/screenplay", { { "application/x-starc/editor/screenplay/information", u8"\U000f02fd" },
@@ -247,6 +249,7 @@ const QHash<QString, QVector<PluginsBuilder::EditorInfo>> kDocumentToEditors
 const QHash<QString, QString> kMimeToPlugin
     = { { kProjectInformationMime, "*projectinformationplugin*" },
         { kProjectParametersMime, "*projectparametersplugin*" },
+        { kProjectChecklistMime, "*projectchecklistplugin*" },
         { kProjectCollaboratorsMime, "*projectcollaboratorsplugin*" },
         //
         { kSimpleTextFolderEditorMime, "*simpletextplugin*" },
@@ -564,7 +567,8 @@ QVector<PluginsBuilder::EditorInfo> PluginsBuilder::editorsInfoFor(const QString
     if (!_isProjectRemote) {
         editors.erase(std::remove_if(editors.begin(), editors.end(),
                                      [](const auto& _editorInfo) {
-                                         return _editorInfo.mimeType == kProjectCollaboratorsMime;
+                                         return _editorInfo.mimeType == kProjectChecklistMime
+                                             || _editorInfo.mimeType == kProjectCollaboratorsMime;
                                      }),
                       editors.end());
     }
@@ -581,6 +585,8 @@ QString PluginsBuilder::editorDescription(const QString& _documentMimeType,
                   QApplication::translate("ProjectPluginsBuilder", "Information about project") },
                 { kProjectParametersMime,
                   QApplication::translate("ProjectPluginsBuilder", "Project parameters") },
+                { kProjectChecklistMime,
+                  QApplication::translate("ProjectPluginsBuilder", "Screenplay checklist") },
                 { kProjectCollaboratorsMime,
                   QApplication::translate("ProjectPluginsBuilder", "Project collaborators") } } },
             //

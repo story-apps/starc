@@ -62,6 +62,7 @@
 #include <QAction>
 #include <QApplication>
 #include <QDateTime>
+#include <QFile>
 #include <QHBoxLayout>
 #include <QSet>
 #include <QShortcut>
@@ -476,7 +477,17 @@ public:
     /**
      * @brief Правила проверки для текущего проекта
      */
-    QVector<BusinessLayer::ComplianceRule> projectComplianceRules;
+    QPointer<BusinessLayer::ProjectInformationModel> projectInformation;
+    bool canBeSentForChecking = false;
+
+    void updatePluginsProjectInfo()
+    {
+        const auto rules = isProjectRemote && projectInformation
+            ? projectInformation->complianceChecklist().rules()
+            : QVector<BusinessLayer::ComplianceRule>{};
+        pluginsBuilder.setProjectInfo(isProjectRemote, isProjectOwner, allowGrantAccessToProject,
+                                      canBeSentForChecking, rules);
+    }
 
     /**
      * @brief Текущий режим редактирования документов
@@ -3715,6 +3726,19 @@ void ProjectManager::loadCurrentProject(BusinessLayer::ProjectsModelProjectItem*
         emit projectCoverChanged(projectInformationModel->cover());
     }
     projectInformationModel->setStructureModel(d->projectStructureModel);
+    d->projectInformation = projectInformationModel;
+    d->canBeSentForChecking = false;
+    if (d->isProjectRemote) {
+        QFile legacy(QString(":/legacy_checklists/%1").arg(_project->id()));
+        if (legacy.open(QIODevice::ReadOnly)) {
+            projectInformationModel->importLegacyChecklist(legacy.readAll());
+        }
+        auto refreshRules = [this] { d->updatePluginsProjectInfo(); };
+        connect(projectInformationModel,
+                &BusinessLayer::ProjectInformationModel::complianceChecklistChanged, this,
+                refreshRules);
+        connect(projectInformationModel, &QAbstractItemModel::modelReset, this, refreshRules);
+    }
 
     //
     // Восстанавливаем состояние проекта
@@ -3740,7 +3764,6 @@ void ProjectManager::updateCurrentProject(BusinessLayer::ProjectsModelProjectIte
     d->allowGrantAccessToProject
         = d->isProjectOwner || (projectTeam != nullptr && projectTeam->allowGrantAccessToProject());
     d->isReviewEnabled = _project->isReviewEnabled();
-    d->projectComplianceRules = _project->complianceRules();
     d->editingMode = _project->editingMode();
     d->editingPermissions = _project->editingPermissions();
     d->pluginsBuilder.setEditingPermissions(d->editingPermissions);
@@ -5570,6 +5593,16 @@ void ProjectManager::showView(const QModelIndex& _itemIndex, const QString& _vie
                             _defaultMimeType)
                   .toString();
     }
+    if (sourceItem->type() == Domain::DocumentObjectType::Project) {
+        const auto editors = d->pluginsBuilder.editorsInfoFor(
+            Domain::mimeTypeFor(sourceItem->type()), d->isProjectRemote);
+        if (std::none_of(editors.cbegin(), editors.cend(),
+                         [&viewMimeType](const auto& editor) {
+                             return editor.mimeType == viewMimeType;
+                         })) {
+            viewMimeType = editors.constFirst().mimeType;
+        }
+    }
     d->toolBar->setCurrentViewMimeType(viewMimeType);
 
     //
@@ -5615,13 +5648,11 @@ void ProjectManager::showView(const QModelIndex& _itemIndex, const QString& _vie
     // на весь проект, либо на конкретный документ
     //
     Log::trace("[ProjectManager] Set project info");
-    const bool canBeSentForChecking = d->isReviewEnabled
+    d->canBeSentForChecking = d->isReviewEnabled
         && (d->editingMode == DocumentEditingMode::Edit
             || d->editingPermissions.value(itemForShow->uuid(), DocumentEditingMode::Read)
                 == DocumentEditingMode::Edit);
-    d->pluginsBuilder.setProjectInfo(d->isProjectRemote, d->isProjectOwner,
-                                     d->allowGrantAccessToProject, canBeSentForChecking,
-                                     d->projectComplianceRules);
+    d->updatePluginsProjectInfo();
     Log::trace("[ProjectManager] Set editing mode");
     view->setEditingMode(d->documentEditingMode(itemForShow));
     Log::trace("[ProjectManager] Set view cursors");

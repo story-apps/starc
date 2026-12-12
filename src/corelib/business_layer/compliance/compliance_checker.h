@@ -10,36 +10,49 @@
 namespace BusinessLayer {
 
 /**
- * @brief Типы правил
+ * @brief Типы правил. Числовые значения сохраняются в документе проекта.
  */
 enum class CORE_LIBRARY_EXPORT ComplianceRuleType {
-    Undefined,
+    Undefined = 0,
     //
     // Правила ориентирующиеся на хронометраж
     //
     // RCode 2026-05-22
     //
-    TotalDuration, //!< Хронометраж серии
-    ScenesCount, //!< Количество сцен в серии
-    SceneDuration, //!< Хронометраж сцены
-    CharacterShouldSpeakInEveryScene, //!< Реплики персонажа
-    SceneMaxCharactersCount, //!< Количество персонажей в сцене
-    PrimaryLocationsPercent, //!< Процент сцен в основных локациях
-    SecondaryLocationsCount, //!< Количество дополнительных локаций
-    SecondaryLocationsSceneCount, //!< Количество сцен в дополнительных локациях
-    SecondaryLocationsNightScenePercent, //!< Количество ночных сцен в дополнительных локациях
+    TotalDuration = 1, //!< Хронометраж серии
+    ScenesCount = 2, //!< Количество сцен в серии
+    SceneDuration = 3, //!< Хронометраж сцены
+    CharacterShouldSpeakInEveryScene = 4, //!< Реплики персонажа
+    SceneMaxCharactersCount = 5, //!< Количество персонажей в сцене
+    PrimaryLocationsPercent = 6, //!< Процент сцен в основных локациях
+    SecondaryLocationsCount = 7, //!< Количество дополнительных локаций
+    SecondaryLocationsSceneCount = 8, //!< Количество сцен в дополнительных локациях
+    SecondaryLocationsNightScenePercent = 9, //!< Количество ночных сцен в дополнительных локациях
     //
     // RCode 2026-11-19
     //
-    LongScenes, //!< Длительность сцен
+    LongScenes = 10, //!< Длительность сцен
     //
     // Правила ориентирующиеся на количество страниц
     //
     // RCode дополнительные по моей инициативе 2026-07-16 ИЕС
     //
-    TotalPages, //!< Количество страниц серии
-    ScenesDistributionByLocationsAndCharacters, //!< Распределение сцен по линиям
-    LongScenesByLocationsAndCharacters, //!< Длительность сцен в линиях
+    TotalPages = 11, //!< Количество страниц серии
+    ScenesDistributionByLocationsAndCharacters = 12, //!< Распределение сцен по линиям
+    LongScenesByLocationsAndCharacters = 13, //!< Длительность сцен в линиях
+};
+
+struct CORE_LIBRARY_EXPORT ComplianceLine {
+    QString name;
+    QStringList locations;
+    QStringList characters;
+    int thresholdEighths = 16;
+
+    bool operator==(const ComplianceLine& _other) const
+    {
+        return name == _other.name && locations == _other.locations
+            && characters == _other.characters && thresholdEighths == _other.thresholdEighths;
+    }
 };
 
 /**
@@ -57,7 +70,7 @@ struct CORE_LIBRARY_EXPORT ComplianceRule {
     QString name;
 
     /**
-     * @brief Трогое ли правило (от этого зависит иконка в чекере, если не выполнено)
+     * @brief Строгое ли правило (от этого зависит иконка в чекере, если не выполнено)
      */
     bool isStrict = true;
 
@@ -75,6 +88,9 @@ struct CORE_LIBRARY_EXPORT ComplianceRule {
      * @brief Текстовое значение для правила
      */
     QStringList textValues;
+    QString lineName;
+    QVector<ComplianceLine> lines;
+    int thresholdSeconds = 0;
 };
 
 /**

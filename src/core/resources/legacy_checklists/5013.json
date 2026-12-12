@@ -1,0 +1,27 @@
+[
+  {
+    "type": 0,
+    "name": "Общие требования",
+    "rules": [
+      {
+        "type": 1,
+        "min": 2385,
+        "max": 2460,
+        "strict": true
+      },
+      {
+        "type": 2,
+        "min": 22,
+        "max": 24,
+        "strict": true
+      },
+      {
+        "type": 10,
+        "min": 80,
+        "max": 0,
+        "strict": false,
+        "seconds": 105
+      }
+    ]
+  }
+]

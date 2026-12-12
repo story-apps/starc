@@ -1,4 +1,14 @@
 <RCC>
+    <qresource prefix="/legacy_checklists">
+        <file alias="3661">resources/legacy_checklists/3661.json</file>
+        <file alias="4568">resources/legacy_checklists/4568.json</file>
+        <file alias="4702">resources/legacy_checklists/4568.json</file>
+        <file alias="4805">resources/legacy_checklists/4805.json</file>
+        <file alias="4827">resources/legacy_checklists/4805.json</file>
+        <file alias="5013">resources/legacy_checklists/5013.json</file>
+        <file alias="5019">resources/legacy_checklists/5019.json</file>
+        <file alias="4566">resources/legacy_checklists/4566.json</file>
+    </qresource>
     <qresource prefix="/images">
         <file alias="movie-poster">resources/images/movie-poster.jpg</file>
         <file alias="logo">resources/images/logo.png</file>
