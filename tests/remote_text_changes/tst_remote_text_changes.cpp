@@ -1,5 +1,6 @@
 #include <business_layer/chronometry/chronometer.h>
 #include <business_layer/document/screenplay/text/screenplay_text_document.h>
+#include <business_layer/model/characters/characters_model.h>
 #include <business_layer/model/screenplay/screenplay_dictionaries_model.h>
 #include <business_layer/model/screenplay/screenplay_information_model.h>
 #include <business_layer/model/screenplay/text/screenplay_text_model.h>
@@ -22,6 +23,7 @@
 #include <QLoggingCategory>
 #include <QScopeGuard>
 #include <QTextBlock>
+#include <QTextFrame>
 #include <QtTest>
 
 #include <memory>
@@ -227,6 +229,109 @@ private slots:
 
         model.removeItem(middleGroup);
         QCOMPARE(numbers(), (QStringList{ "1", "2", "3" }));
+    }
+
+    void undoBeforeSplitDialogue_data()
+    {
+        QTest::addColumn<QString>("paragraph");
+        QTest::addColumn<bool>("sceneCharacters");
+        QTest::newRow("parenthetical") << "quietly" << false;
+        QTest::newRow("action") << "A pause." << false;
+        QTest::newRow("scene-characters") << "quietly" << true;
+    }
+
+    void undoBeforeSplitDialogue()
+    {
+        QFETCH(QString, paragraph);
+        QFETCH(bool, sceneCharacters);
+        const QByteArray xml = R"(<document mime-type="application/x-starc/document/screenplay/text" version="1.0">
+<scene uuid="{8840c180-d371-4ec3-b11f-b1b92129d88b}" plots=""><content>
+<scene_heading><v>INT. ROOM</v></scene_heading>
+<action><v>One.</v></action>
+<action><v>Two.</v></action>
+<action><v>Three.</v></action>
+<action><v>A pause.</v></action>
+<character><v>ALEX</v></character>
+<parenthetical><v>quietly</v></parenthetical>
+<dialogue><v>First line
+Second line
+Third line. Fourth line
+Fifth line
+Last line</v></dialogue>
+<action><v>Silence.</v></action>
+</content></scene></document>)";
+        std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::ScreenplayText, xml, {}));
+        ScreenplayInformationModel information;
+        ScreenplayDictionariesModel dictionaries;
+        CharactersModel characters;
+        TestModel model;
+        model.setCharactersModel(&characters);
+        model.setInformationModel(&information);
+        model.setDictionariesModel(&dictionaries);
+        model.setDocument(data.get());
+
+        QByteArray undoPatch, redoPatch;
+        Ui::ScreenplayTextEdit editor;
+        editor.setUsePageMode(true);
+        editor.setCorrectionOptions(false, false, false);
+        editor.initWithModel(&model);
+        auto document = editor.document();
+        // Leave four lines for a five-line dialogue, plus half a line for rounding.
+        const auto lineHeight = document->find("First line").blockFormat().lineHeight();
+        auto frameFormat = document->rootFrame()->frameFormat();
+        frameFormat.setMargin(0);
+        document->rootFrame()->setFrameFormat(frameFormat);
+        document->setPageSize({ 800, lineHeight * (sceneCharacters ? 17.5 : 16.5) });
+        editor.setCorrectionOptions(sceneCharacters, false, true);
+        model.reassignContent();
+
+        // Supply the editor's undo request with the actual change recorded by the model.
+        connect(&model, &TestModel::contentsChanged, &editor,
+                [&](const QByteArray& undo, const QByteArray& redo) {
+                    if (!model.isUndoInProcess() && !model.isRedoInProcess()) {
+                        undoPatch = undo;
+                        redoPatch = redo;
+                    }
+                });
+        connect(&model, &TestModel::undoRequested, &editor,
+                [&](int) { model.undoChange(undoPatch, redoPatch); });
+
+        const auto split = [&] {
+            return document->find("First line").blockFormat().boolProperty(
+                       TextBlockStyle::PropertyIsBreakCorrectionStart)
+                && document->find("Last line").blockFormat().boolProperty(
+                    TextBlockStyle::PropertyIsBreakCorrectionEnd);
+        };
+        QVERIFY(split());
+        const auto firstHalf = document->find("First line").block();
+        QVERIFY(firstHalf.next().blockFormat().boolProperty(
+            TextBlockStyle::PropertyIsCorrectionContinued));
+        QVERIFY(firstHalf.next().next().blockFormat().boolProperty(
+            TextBlockStyle::PropertyIsCorrectionCharacter));
+        const auto originalXml = model.toXml();
+        const auto original = document->toPlainText();
+        auto cursor = document->find(paragraph);
+        QVERIFY(!cursor.isNull());
+        cursor.movePosition(QTextCursor::StartOfBlock);
+        cursor.movePosition(QTextCursor::NextBlock, QTextCursor::KeepAnchor);
+        editor.setTextCursor(cursor);
+        QTest::keyClick(&editor, Qt::Key_Delete);
+        QVERIFY(document->find(paragraph).isNull());
+        QVERIFY(!split());
+        const auto shortened = document->toPlainText();
+
+        editor.undo();
+        QVERIFY(!undoPatch.isEmpty());
+        QCOMPARE(model.toXml(), originalXml);
+        QVERIFY(split());
+        QCOMPARE(document->toPlainText(), original);
+        QCoreApplication::processEvents();
+        QCOMPARE(document->toPlainText(), original);
+        editor.redo();
+        QCOMPARE(document->toPlainText(), shortened);
+        editor.undo();
+        QCOMPARE(document->toPlainText(), original);
     }
 
     void dualDialoguePagination_data()

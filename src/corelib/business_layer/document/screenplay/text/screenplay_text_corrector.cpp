@@ -1167,6 +1167,11 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         //
         const QTextBlockFormat blockFormat = block.blockFormat();
         const qreal blockLineHeight = blockFormat.lineHeight();
+        // Блок участников мог быть вставлен в той же транзакции. До её завершения
+        // Qt ещё не рассчитал его строки, но они уже занимают место на странице.
+        if (blockType == TextParagraphType::SceneCharacters && block.layout()->lineCount() == 0) {
+            updateBlockLayout(currentBlockWidth(), block);
+        }
         const int blockLineCount = block.layout()->lineCount();
         //
         // ... если блок первый на странице, то для него не нужно учитывать верхний отступ
