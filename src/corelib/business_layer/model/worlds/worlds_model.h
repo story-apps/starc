@@ -84,7 +84,7 @@ public:
     /**
      * @brief Группы миров
      */
-    void createWorldsGroup(const QUuid& _groupId);
+    void createWorldsGroup(const QUuid& _groupId, const QRectF& _rect = {});
     void updateWorldsGroup(const WorldsGroup& _group);
     void removeWorldsGroup(const QUuid& _groupId);
     QVector<WorldsGroup> worldsGroups() const;

@@ -89,7 +89,7 @@ public:
     /**
      * @brief Группы локаций
      */
-    void createLocationsGroup(const QUuid& _groupId);
+    void createLocationsGroup(const QUuid& _groupId, const QRectF& _rect = {});
     void updateLocationsGroup(const LocationsGroup& _group);
     void removeLocationsGroup(const QUuid& _groupId);
     QVector<LocationsGroup> locationsGroups() const;

@@ -32,6 +32,11 @@ public:
     /** @} */
 
     /**
+     * @brief Область заданного размера в координатах сцены по центру вьюпорта
+     */
+    QRectF centeredSceneRect(const QSizeF& _size) const;
+
+    /**
      * @brief Центрировать вьюпорт на заданном элементе
      */
     void animateCenterOn(QGraphicsItem* _item);

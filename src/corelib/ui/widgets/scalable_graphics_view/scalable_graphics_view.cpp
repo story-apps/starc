@@ -68,8 +68,21 @@ void ScalableGraphicsView::zoomOut()
     scaleView(qreal(-0.05));
 }
 
+QRectF ScalableGraphicsView::centeredSceneRect(const QSizeF& _size) const
+{
+    QRectF rect({}, _size);
+    rect.moveCenter(mapToScene(viewport()->rect()).boundingRect().center());
+    return rect;
+}
+
 void ScalableGraphicsView::animateCenterOn(QGraphicsItem* _item)
 {
+    // Не сдвигаем уже центрированный элемент при округлении координат прокрутки.
+    const auto itemCenter = viewportTransform().map(_item->sceneBoundingRect().center());
+    if (itemCenter == QRectF(viewport()->rect()).center()) {
+        return;
+    }
+
     const qreal width = viewport()->width();
     const qreal height = viewport()->height();
     const QPointF viewPoint
