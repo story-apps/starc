@@ -92,6 +92,12 @@ KeyPressHandlerFacade* KeyPressHandlerFacade::instance(ScreenplayTextEdit* _edit
     static QHash<ScreenplayTextEdit*, KeyPressHandlerFacade*> instances;
     if (!instances.contains(_editor)) {
         instances.insert(_editor, new KeyPressHandlerFacade(_editor));
+        //
+        // Обработчики и их модели подсказок принадлежат конкретному редактору.
+        // Новый редактор может получить тот же адрес после удаления предыдущего.
+        //
+        QObject::connect(_editor, &QObject::destroyed,
+                         [_editor] { delete instances.take(_editor); });
     }
 
     return instances.value(_editor);
