@@ -335,6 +335,166 @@ Last line</v></dialogue>
         QCOMPARE(document->toPlainText(), original);
     }
 
+    void deleteWordAtDialogueContinuation()
+    {
+        const QByteArray xml = R"(<document mime-type="application/x-starc/document/screenplay/text" version="1.0">
+<scene uuid="{8840c180-d371-4ec3-b11f-b1b92129d88b}" plots=""><content>
+<scene_heading><v>INT. ROOM</v></scene_heading>
+<action><v>One.</v></action>
+<action><v>Two.</v></action>
+<action><v>Three.</v></action>
+<action><v>A pause.</v></action>
+<character><v>ALEX</v></character>
+<parenthetical><v>quietly</v></parenthetical>
+<dialogue><v>First line
+Second line
+Third line. Fourth line
+Fifth line
+Last line</v></dialogue>
+<action><v>Silence.</v></action>
+</content></scene></document>)";
+        std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::ScreenplayText, xml, {}));
+        ScreenplayInformationModel information;
+        ScreenplayDictionariesModel dictionaries;
+        TestModel model;
+        model.setInformationModel(&information);
+        model.setDictionariesModel(&dictionaries);
+        model.setDocument(data.get());
+
+        Ui::ScreenplayTextEdit editor;
+        editor.setUsePageMode(true);
+        editor.setCorrectionOptions(false, false, false);
+        editor.initWithModel(&model);
+        auto document = editor.document();
+        const auto lineHeight = document->find("First line").blockFormat().lineHeight();
+        auto frameFormat = document->rootFrame()->frameFormat();
+        frameFormat.setMargin(0);
+        document->rootFrame()->setFrameFormat(frameFormat);
+        document->setPageSize({ 800, lineHeight * 16.5 });
+        editor.setCorrectionOptions(false, false, true);
+        model.reassignContent();
+
+        QByteArray undoPatch, redoPatch;
+        connect(&model, &TestModel::contentsChanged, &editor,
+                [&](const QByteArray& undo, const QByteArray& redo) {
+                    if (!model.isUndoInProcess() && !model.isRedoInProcess()) {
+                        undoPatch = undo;
+                        redoPatch = redo;
+                    }
+                });
+        connect(&model, &TestModel::undoRequested, &editor,
+                [&](int) { model.undoChange(undoPatch, redoPatch); });
+        const auto original = model.toXml();
+        const auto continuation = document->find("Fourth line").block();
+        QVERIFY(continuation.blockFormat().boolProperty(
+            TextBlockStyle::PropertyIsBreakCorrectionEnd));
+        QVERIFY(continuation.previous().blockFormat().boolProperty(
+            TextBlockStyle::PropertyIsCorrectionCharacter));
+        editor.setTextCursor(QTextCursor(continuation));
+        QTest::keySequence(&editor, QKeySequence(QKeySequence::DeleteStartOfWord));
+        model.saveChanges();
+        const auto saved = data->content();
+        QVERIFY(saved.contains("Fourth line"));
+        QVERIFY(saved.contains("Last line"));
+        QVERIFY(!saved.contains("Third line."));
+        editor.undo();
+        QCOMPARE(model.toXml(), original);
+        editor.redo();
+        QCOMPARE(model.toXml(), saved);
+        model.setDocumentContent(saved);
+        const auto lastLine = document->find("Last line").block();
+        QVERIFY(lastLine.isValid());
+        QVERIFY(TextBlockStyle::forBlock(lastLine) == TextParagraphType::Dialogue);
+        QCOMPARE(lastLine.next().text(), QString("Silence."));
+        QVERIFY(TextBlockStyle::forBlock(lastLine.next()) == TextParagraphType::Action);
+    }
+
+    void toggleLastDualDialogue()
+    {
+        const QByteArray xml = R"(<document mime-type="application/x-starc/document/screenplay/text" version="1.0">
+<scene uuid="{8840c180-d371-4ec3-b11f-b1b92129d88b}" plots=""><content>
+<scene_heading><v>INT. ROOM</v></scene_heading>
+<character><v>JOHN</v></character>
+<dialogue><v>Last words.</v></dialogue>
+</content></scene></document>)";
+        std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::ScreenplayText, xml, {}));
+        ScreenplayInformationModel information;
+        ScreenplayDictionariesModel dictionaries;
+        TestModel model;
+        model.setInformationModel(&information);
+        model.setDictionariesModel(&dictionaries);
+        model.setDocument(data.get());
+        Ui::ScreenplayTextEdit editor;
+        editor.initWithModel(&model);
+        const auto original = model.toXml();
+        editor.setTextCursor(QTextCursor(editor.document()->lastBlock()));
+        QTest::keyClick(&editor, Qt::Key_D, Qt::ControlModifier);
+        QVERIFY(editor.textCursor().currentTable());
+        model.saveChanges();
+        QTest::keyClick(&editor, Qt::Key_D, Qt::ControlModifier);
+        QVERIFY(!editor.textCursor().currentTable());
+        model.saveChanges();
+        QCOMPARE(data->content(), original);
+        model.setDocumentContent(data->content());
+        const auto lastBlock = editor.document()->lastBlock();
+        QCOMPARE(lastBlock.text(), QString("Last words."));
+        QVERIFY(TextBlockStyle::forBlock(lastBlock) == TextParagraphType::Dialogue);
+    }
+
+    void mergeDualDialogueColumns_data()
+    {
+        QTest::addColumn<bool>("trailingParagraph");
+        QTest::newRow("at-end") << false;
+        QTest::newRow("before-action") << true;
+    }
+
+    void mergeDualDialogueColumns()
+    {
+        QFETCH(bool, trailingParagraph);
+        QByteArray xml = R"(<document mime-type="application/x-starc/document/screenplay/text" version="1.0">
+<scene uuid="{8840c180-d371-4ec3-b11f-b1b92129d88b}" plots=""><content>
+<scene_heading><v>INT. ROOM</v></scene_heading>
+<splitter type="start"/>
+<dialogue><params ifc="true"/><v>Left words.</v></dialogue>
+<parenthetical><params ifc="false"/><v>quietly</v></parenthetical>
+<splitter type="end"/>)";
+        if (trailingParagraph) {
+            xml += "<action><v>Afterwards.</v></action>";
+        }
+        xml += "</content></scene></document>";
+        std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::ScreenplayText, xml, {}));
+        ScreenplayInformationModel information;
+        ScreenplayDictionariesModel dictionaries;
+        TestModel model;
+        model.setInformationModel(&information);
+        model.setDictionariesModel(&dictionaries);
+        model.setDocument(data.get());
+        Ui::ScreenplayTextEdit editor;
+        editor.initWithModel(&model);
+        auto document = editor.document();
+        editor.setTextCursor(document->find("Left words."));
+        QVERIFY(editor.textCursor().currentTable());
+        QTest::keyClick(&editor, Qt::Key_D, Qt::ControlModifier);
+        model.saveChanges();
+        const auto saved = data->content();
+        QVERIFY(!saved.contains("<splitter"));
+        model.setDocumentContent(saved);
+        const auto left = document->find("Left words.").block();
+        const auto right = document->find("quietly").block();
+        QVERIFY(left.isValid());
+        QVERIFY(right.isValid());
+        QCOMPARE(left.next(), right);
+        QVERIFY(TextBlockStyle::forBlock(left) == TextParagraphType::Dialogue);
+        QVERIFY(TextBlockStyle::forBlock(right) == TextParagraphType::Parenthetical);
+        if (trailingParagraph) {
+            QCOMPARE(right.next().text(), QString("Afterwards."));
+            QVERIFY(TextBlockStyle::forBlock(right.next()) == TextParagraphType::Action);
+        }
+    }
+
     void dualDialoguePagination_data()
     {
         QTest::addColumn<QString>("column");
