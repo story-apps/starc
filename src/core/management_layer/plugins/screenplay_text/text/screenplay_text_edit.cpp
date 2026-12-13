@@ -742,6 +742,30 @@ void ScreenplayTextEdit::keyPressEvent(QKeyEvent* _event)
     }
 
     //
+    // В начале продолжения реплики предыдущее слово находится до служебных блоков
+    // разрыва страницы. Не даём Qt склеить текст с блоком продолжения имени персонажа.
+    //
+    if (_event == QKeySequence::DeleteStartOfWord) {
+        auto cursor = textCursor();
+        if (!cursor.hasSelection() && cursor.atBlockStart()
+            && cursor.blockFormat().boolProperty(TextBlockStyle::PropertyIsBreakCorrectionEnd)) {
+            auto previous = cursor.block().previous();
+            while (previous.isValid()
+                   && previous.blockFormat().boolProperty(TextBlockStyle::PropertyIsCorrection)) {
+                previous = previous.previous();
+            }
+            if (!previous.isValid() || previous.text().isEmpty()
+                || !previous.blockFormat().boolProperty(
+                    TextBlockStyle::PropertyIsBreakCorrectionStart)) {
+                _event->accept();
+                return;
+            }
+            cursor.setPosition(previous.position() + previous.length() - 1);
+            setTextCursor(cursor);
+        }
+    }
+
+    //
     // Если активен режим отслеживания изменений, то обработаем случаи удаления текста,
     // чтобы вместо удаления, текст лишь помечался удалённым
     //

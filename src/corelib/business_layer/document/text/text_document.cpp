@@ -1958,6 +1958,7 @@ int TextDocument::mergeParagraph(const TextCursor& _cursor)
     // Выделяем и сохраняем текст из первой ячейки
     //
     cursor.movePosition(QTextCursor::NextBlock);
+    const auto firstColumnType = TextBlockStyle::forCursor(cursor);
     QTextTable* table = cursor.currentTable();
     while (table != nullptr && table->cellAt(cursor).column() == 0) {
         cursor.movePosition(QTextCursor::NextBlock, QTextCursor::KeepAnchor);
@@ -1972,6 +1973,7 @@ int TextDocument::mergeParagraph(const TextCursor& _cursor)
     // Выделяем и сохраняем текст из второй ячейки
     //
     cursor.movePosition(QTextCursor::NextBlock);
+    const auto secondColumnType = TextBlockStyle::forCursor(cursor);
     while (cursor.movePosition(QTextCursor::NextBlock, QTextCursor::KeepAnchor))
         ;
     cursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
@@ -2008,15 +2010,21 @@ int TextDocument::mergeParagraph(const TextCursor& _cursor)
     // В противном случае, вставляем тексты обеих колонок сохраняя порядок следования текста
     //
     else {
-        if (!secondColumnData.isEmpty()) {
-            cursor.insertBlock({});
-            insertFromMime(cursor.position(), secondColumnData);
+        //
+        // При вставке одного абзаца модель сохраняет тип блока назначения. Задаём его
+        // до вставки, иначе абзац с неопределённым типом пропадёт при сохранении.
+        //
+        const auto insertColumn = [&](TextParagraphType _type, const QString& _data) {
+            if (_data.isEmpty()) {
+                return;
+            }
+            const auto& style = d->documentTemplate().paragraphStyle(_type);
             cursor.setPosition(insertPosition);
-        }
-        if (!firstColumnData.isEmpty()) {
-            cursor.insertBlock({});
-            insertFromMime(cursor.position(), firstColumnData);
-        }
+            cursor.insertBlock(style.blockFormat(), style.charFormat());
+            insertFromMime(cursor.position(), _data);
+        };
+        insertColumn(secondColumnType, secondColumnData);
+        insertColumn(firstColumnType, firstColumnData);
     }
 
     //
