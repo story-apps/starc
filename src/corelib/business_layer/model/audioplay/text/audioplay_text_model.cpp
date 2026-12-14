@@ -618,7 +618,8 @@ void AudioplayTextModel::recalculateNumbering()
                     case TextParagraphType::Dialogue:
                     case TextParagraphType::Lyrics: {
                         if (textItem->setNumber(dialogueNumber)) {
-                            updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
+                            const auto index = indexForItem(textItem);
+                            emit dataChanged(index, index, { TextModelTextItem::TextNumberRole });
                         }
                         break;
                     }
