@@ -379,7 +379,14 @@ void AudioplayTextEdit::addParagraph(BusinessLayer::TextParagraphType _type,
     //
     // Вставляем параграф на уровне модели
     //
-    d->document.addParagraph(_type, textCursor());
+    const auto insertTable = (_type == TextParagraphType::Character
+                              || _type == TextParagraphType::Dialogue)
+        && !textCursor().hasSelection() && textCursor().atBlockEnd();
+    if (insertTable) {
+        setTextCursor(d->document.addDialogueTable(textCursor(), _type));
+    } else {
+        d->document.addParagraph(_type, textCursor());
+    }
 
     //
     // ... при необходимости восстанавливаем режим изоляции
@@ -391,7 +398,7 @@ void AudioplayTextEdit::addParagraph(BusinessLayer::TextParagraphType _type,
     //
     // Если вставляется персонаж, то разделяем страницу, для добавления реплики
     //
-    if (_type == BusinessLayer::TextParagraphType::Character) {
+    if (!insertTable && _type == BusinessLayer::TextParagraphType::Character) {
         const auto cursorPosition = textCursor().position();
         d->document.splitParagraph(textCursor());
         auto cursor = textCursor();
@@ -403,7 +410,7 @@ void AudioplayTextEdit::addParagraph(BusinessLayer::TextParagraphType _type,
     //
     // Если вставляется реплика, то разделяем страницу и ставим курсор во вторую колонку
     //
-    else if (_type == BusinessLayer::TextParagraphType::Dialogue) {
+    else if (!insertTable && _type == BusinessLayer::TextParagraphType::Dialogue) {
         const auto cursorPosition = textCursor().position();
         d->document.splitParagraph(textCursor());
         auto cursor = textCursor();
@@ -862,12 +869,11 @@ void AudioplayTextEdit::paintEvent(QPaintEvent* _event)
         }
     }
     //
-    // ... идём до начала сцены
+    // Начинаем с первой колонки, даже если на верхней границе видна только
+    // часть длинной реплики. Цвета сцены можно получить у самого блока.
     //
-    while (TextBlockStyle::forBlock(topBlock) != TextParagraphType::SceneHeading
-           && TextBlockStyle::forBlock(topBlock) != TextParagraphType::SequenceHeading
-           && topBlock != document()->firstBlock()) {
-        topBlock = topBlock.previous();
+    if (const auto table = QTextCursor(topBlock).currentTable()) {
+        topBlock = table->firstCursorPosition().block();
     }
 
     //
@@ -914,7 +920,7 @@ void AudioplayTextEdit::paintEvent(QPaintEvent* _event)
         const QRectF viewportGeometry = viewport()->geometry();
         int previousSceneBlockBottom = 0;
         int lastSceneBlockBottom = 0;
-        QVector<QColor> lastSceneColors;
+        auto lastSceneColors = d->document.itemColors(topBlock);
         QColor lastCharacterColor;
         int lastCharacterColorWithNumberRectBottom = 0;
 
