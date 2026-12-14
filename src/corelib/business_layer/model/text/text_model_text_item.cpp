@@ -735,8 +735,10 @@ bool TextModelTextItem::setNumber(int _number)
 
     const auto newNumber
         = QString(QLocale().textDirection() == Qt::LeftToRight ? "%1." : ".%1").arg(_number);
+    // Номер вычисляется для отображения и не входит в XML. Модель уведомит
+    // представления об изменении TextNumberRole, не пересчитывая содержимое
+    // всей родительской сцены для каждой перенумерованной реплики.
     d->number = { _number, newNumber };
-    markChanged();
     return true;
 }
 

@@ -565,8 +565,10 @@ void ComicBookTextModel::recalculateNumbering()
 
                     case TextParagraphType::Dialogue:
                     case TextParagraphType::Lyrics: {
-                        textItem->setNumber(dialogueNumber);
-                        updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
+                        if (textItem->setNumber(dialogueNumber)) {
+                            const auto index = indexForItem(textItem);
+                            emit dataChanged(index, index, { TextModelTextItem::TextNumberRole });
+                        }
                         break;
                     }
 
