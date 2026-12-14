@@ -70,6 +70,7 @@ public:
 
     QPointer<BusinessLayer::AudioplayTextModel> model;
     BusinessLayer::AudioplayTextDocument document;
+    KeyProcessingLayer::KeyPressHandlerFacade keyHandler;
 
     bool showBlockNumbers = false;
     bool continueBlockNumber = false;
@@ -85,6 +86,7 @@ public:
 
 AudioplayTextEdit::Implementation::Implementation(AudioplayTextEdit* _q)
     : q(_q)
+    , keyHandler(_q)
 {
 }
 
@@ -729,22 +731,22 @@ void AudioplayTextEdit::keyPressEvent(QKeyEvent* _event)
     //
     // Получим обработчик
     //
-    auto handler = KeyProcessingLayer::KeyPressHandlerFacade::instance(this);
+    auto& handler = d->keyHandler;
 
     //
     // Подготовка к обработке
     //
-    handler->prepare(_event);
+    handler.prepare(_event);
 
     //
     // Предварительная обработка
     //
-    handler->prepareForHandle(_event);
+    handler.prepareForHandle(_event);
 
     //
     // Отправить событие в базовый класс
     //
-    if (handler->needSendEventToBaseClass()) {
+    if (handler.needSendEventToBaseClass()) {
         const int positionBeforeEventHandling = textCursor().position();
         if (keyPressEventReimpl(_event)) {
             _event->accept();
@@ -762,7 +764,7 @@ void AudioplayTextEdit::keyPressEvent(QKeyEvent* _event)
     // Обработка
     //
     if (!_event->isAccepted()) {
-        handler->handle(_event);
+        handler.handle(_event);
         updateTypewriterScroll();
     }
 
@@ -774,15 +776,15 @@ void AudioplayTextEdit::keyPressEvent(QKeyEvent* _event)
     //
     // Убедимся, что курсор виден
     //
-    if (handler->needEnsureCursorVisible()) {
+    if (handler.needEnsureCursorVisible()) {
         ensureCursorVisible();
     }
 
     //
     // Подготовим следующий блок к обработке
     //
-    if (handler->needPrehandle()) {
-        handler->prehandle();
+    if (handler.needPrehandle()) {
+        handler.prehandle();
     }
 }
 

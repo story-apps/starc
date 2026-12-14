@@ -87,18 +87,6 @@ KeyPressHandlerFacade::Implementation::Implementation(Ui::ScreenplayTextEdit* _e
 // ****
 
 
-KeyPressHandlerFacade* KeyPressHandlerFacade::instance(ScreenplayTextEdit* _editor)
-{
-    static QHash<ScreenplayTextEdit*, KeyPressHandlerFacade*> instances;
-    if (!instances.contains(_editor)) {
-        instances.insert(_editor, new KeyPressHandlerFacade(_editor));
-        QObject::connect(_editor, &QObject::destroyed,
-                         [_editor] { delete instances.take(_editor); });
-    }
-
-    return instances.value(_editor);
-}
-
 KeyPressHandlerFacade::~KeyPressHandlerFacade() = default;
 
 void KeyPressHandlerFacade::prepare(QKeyEvent* _event)
