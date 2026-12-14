@@ -171,16 +171,16 @@ protected:
      */
     virtual void processModelReset();
 
+    /**
+     * @brief Вставить таблицу в заданном курсоре
+     */
+    void insertTable(const TextCursor& _cursor);
+
 private:
     /**
      * @brief Обновить содержимое модели, при изменение текста документа
      */
     void updateModelOnContentChange(int _position, int _charsRemoved, int _charsAdded);
-
-    /**
-     * @brief Вставить таблицу в заданном курсоре
-     */
-    void insertTable(const TextCursor& _cursor);
 
     /**
      * @brief Задать состояние изменения документа

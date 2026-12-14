@@ -11,6 +11,7 @@
 #include <domain/document_object.h>
 
 #include <QKeyEvent>
+#include <QSet>
 #include <QStringList>
 #include <QStringListModel>
 #include <QTextBlock>
@@ -301,50 +302,47 @@ void CharacterHandler::complete(const QString& _currentBlockText,
     //
     QString sectionText;
 
-    QTextCursor cursor = editor()->textCursor();
     QStringList charactersToComplete;
+    QSet<QString> seen;
     //
-    // Определим персонажей сцены
+    // Для подсказок нужен только текст блоков. Перемещение курсора через все
+    // ячейки длинной сцены заставляет Qt вычислять его положение в каждой из них.
     //
-    cursor.movePosition(QTextCursor::PreviousBlock);
-    while (!cursor.atStart()
-           && TextBlockStyle::forBlock(cursor.block()) != TextParagraphType::SceneHeading) {
-        if (TextBlockStyle::forBlock(cursor.block()) == TextParagraphType::Character) {
-            const QString characterName
-                = BusinessLayer::AudioplayCharacterParser::name(cursor.block().text());
-            if (!characterName.isEmpty() && !charactersToComplete.contains(characterName)) {
-                //
-                // Персонажа, который говорил встречный диалог ставим выше,
-                // т.к. высока вероятность того, что они общаются
-                //
-                if (charactersToComplete.size() == 1) {
-                    charactersToComplete.prepend(characterName);
-                }
-                //
-                // Остальных персонажей наполняем просто по очереди в тексте
-                //
-                else {
-                    charactersToComplete.append(characterName);
-                }
+    for (auto block = editor()->textCursor().block().previous(); block.isValid();
+         block = block.previous()) {
+        const auto type = TextBlockStyle::forBlock(block);
+        if (type == TextParagraphType::SceneHeading) {
+            break;
+        }
+        if (type != TextParagraphType::Character) {
+            continue;
+        }
+        const auto name = BusinessLayer::AudioplayCharacterParser::name(block.text());
+        if (name.isEmpty() || seen.contains(name)) {
+            continue;
+        }
+        seen.insert(name);
+        // Собеседника последнего говорившего предлагаем первым.
+        if (charactersToComplete.size() == 1) {
+            charactersToComplete.prepend(name);
+        } else {
+            charactersToComplete.append(name);
+        }
+    }
+
+    if (const auto characters = editor()->characters()) {
+        for (int row = 0; row < characters->rowCount(); ++row) {
+            const auto name = characters->index(row, 0).data().toString();
+            if (!seen.contains(name)) {
+                seen.insert(name);
+                charactersToComplete.append(name);
             }
         }
-        cursor.movePosition(QTextCursor::PreviousBlock);
-        cursor.movePosition(QTextCursor::StartOfBlock);
     }
 
-    //
-    // Все остальные персонажи
-    //
-    for (int characterRow = 0; characterRow < editor()->characters()->rowCount(); ++characterRow) {
-        const auto characterIndex = editor()->characters()->index(characterRow, 0);
-        const auto characterName
-            = editor()->characters()->data(characterIndex, Qt::DisplayRole).toString();
-        if (!charactersToComplete.contains(characterName)) {
-            charactersToComplete.append(characterName);
-        }
+    if (m_completerModel->stringList() != charactersToComplete) {
+        m_completerModel->setStringList(charactersToComplete);
     }
-
-    m_completerModel->setStringList(charactersToComplete);
     sectionModel = m_completerModel;
     sectionText = BusinessLayer::AudioplayCharacterParser::name(_currentBlockText);
 
