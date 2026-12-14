@@ -84,6 +84,7 @@ public:
 
     QPointer<BusinessLayer::ScreenplayTextModel> model;
     BusinessLayer::ScreenplayTextDocument document;
+    KeyProcessingLayer::KeyPressHandlerFacade keyHandler;
 
     bool showSceneNumber = false;
     bool showSceneNumberOnLeft = false;
@@ -101,6 +102,7 @@ public:
 
 ScreenplayTextEdit::Implementation::Implementation(ScreenplayTextEdit* _q)
     : q(_q)
+    , keyHandler(_q)
 {
     document.setTreatmentDocument(false);
 }
@@ -830,22 +832,22 @@ void ScreenplayTextEdit::keyPressEvent(QKeyEvent* _event)
     //
     // Получим обработчик
     //
-    auto handler = KeyProcessingLayer::KeyPressHandlerFacade::instance(this);
+    auto& handler = d->keyHandler;
 
     //
     // Подготовка к обработке
     //
-    handler->prepare(_event);
+    handler.prepare(_event);
 
     //
     // Предварительная обработка
     //
-    handler->prepareForHandle(_event);
+    handler.prepareForHandle(_event);
 
     //
     // Отправить событие в базовый класс
     //
-    if (handler->needSendEventToBaseClass()) {
+    if (handler.needSendEventToBaseClass()) {
         const int positionBeforeEventHandling = textCursor().position();
         if (keyPressEventReimpl(_event)) {
             _event->accept();
@@ -863,7 +865,7 @@ void ScreenplayTextEdit::keyPressEvent(QKeyEvent* _event)
     // Обработка
     //
     if (!_event->isAccepted()) {
-        handler->handle(_event);
+        handler.handle(_event);
         updateTypewriterScroll();
     }
 
@@ -875,15 +877,15 @@ void ScreenplayTextEdit::keyPressEvent(QKeyEvent* _event)
     //
     // Убедимся, что курсор виден
     //
-    if (handler->needEnsureCursorVisible()) {
+    if (handler.needEnsureCursorVisible()) {
         ensureCursorVisible();
     }
 
     //
     // Подготовим следующий блок к обработке
     //
-    if (handler->needPrehandle()) {
-        handler->prehandle();
+    if (handler.needPrehandle()) {
+        handler.prehandle();
     }
 }
 
