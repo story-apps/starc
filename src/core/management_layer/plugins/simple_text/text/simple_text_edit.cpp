@@ -74,6 +74,7 @@ public:
 
     QPointer<BusinessLayer::SimpleTextModel> model;
     BusinessLayer::SimpleTextDocument document;
+    KeyProcessingLayer::KeyPressHandlerFacade keyHandler;
 
     struct {
         bool isEnabled = false;
@@ -86,6 +87,7 @@ public:
 
 SimpleTextEdit::Implementation::Implementation(SimpleTextEdit* _q)
     : q(_q)
+    , keyHandler(_q)
 {
 }
 
@@ -623,22 +625,22 @@ void SimpleTextEdit::keyPressEvent(QKeyEvent* _event)
     //
     // Получим обработчик
     //
-    auto handler = KeyProcessingLayer::KeyPressHandlerFacade::instance(this);
+    auto& handler = d->keyHandler;
 
     //
     // Подготовка к обработке
     //
-    handler->prepare(_event);
+    handler.prepare(_event);
 
     //
     // Предварительная обработка
     //
-    handler->prepareForHandle(_event);
+    handler.prepareForHandle(_event);
 
     //
     // Отправить событие в базовый класс
     //
-    if (handler->needSendEventToBaseClass()) {
+    if (handler.needSendEventToBaseClass()) {
         const int positionBeforeEventHandling = textCursor().position();
         if (keyPressEventReimpl(_event)) {
             _event->accept();
@@ -656,7 +658,7 @@ void SimpleTextEdit::keyPressEvent(QKeyEvent* _event)
     // Обработка
     //
     if (!_event->isAccepted()) {
-        handler->handle(_event);
+        handler.handle(_event);
         updateTypewriterScroll();
     }
 
@@ -668,15 +670,15 @@ void SimpleTextEdit::keyPressEvent(QKeyEvent* _event)
     //
     // Убедимся, что курсор виден
     //
-    if (handler->needEnsureCursorVisible()) {
+    if (handler.needEnsureCursorVisible()) {
         ensureCursorVisible();
     }
 
     //
     // Подготовим следующий блок к обработке
     //
-    if (handler->needPrehandle()) {
-        handler->prehandle();
+    if (handler.needPrehandle()) {
+        handler.prehandle();
     }
 }
 
@@ -736,45 +738,7 @@ void SimpleTextEdit::paintEvent(QPaintEvent* _event)
     const qreal leftDelta = (isLeftToRight ? -1 : 1) * horizontalScroll();
     qreal verticalMargin = 0;
 
-
-    //
-    // Определим начальный блок на экране
-    //
-    QTextBlock topBlock = document()->lastBlock();
-    {
-        const auto topCursor = cursorForPositionReimpl(viewport()->mapFromParent(QPoint(0, 0)));
-        if (topBlock.blockNumber() > topCursor.block().blockNumber()) {
-            topBlock = topCursor.block();
-        }
-    }
-    //
-    // ... идём до начала сцены
-    //
-    while (TextBlockStyle::forBlock(topBlock) != TextParagraphType::ChapterHeading1
-           && TextBlockStyle::forBlock(topBlock) != TextParagraphType::ChapterHeading2
-           && TextBlockStyle::forBlock(topBlock) != TextParagraphType::ChapterHeading3
-           && TextBlockStyle::forBlock(topBlock) != TextParagraphType::ChapterHeading4
-           && TextBlockStyle::forBlock(topBlock) != TextParagraphType::ChapterHeading5
-           && TextBlockStyle::forBlock(topBlock) != TextParagraphType::ChapterHeading6
-           && topBlock != document()->firstBlock()) {
-        topBlock = topBlock.previous();
-    }
-
-    //
-    // Определим последний блок на экране
-    //
-    QTextBlock bottomBlock = document()->firstBlock();
-    {
-        const auto bottomCursor
-            = cursorForPositionReimpl(viewport()->mapFromParent(QPoint(0, viewport()->height())));
-        if (bottomBlock.blockNumber() < bottomCursor.block().blockNumber()) {
-            bottomBlock = bottomCursor.block();
-        }
-    }
-    if (bottomBlock == document()->firstBlock()) {
-        bottomBlock = document()->lastBlock();
-    }
-    bottomBlock = bottomBlock.next();
+    const auto [topBlock, bottomBlock] = blocksForPainting();
 
     //
     // Прорисовка дополнительных элементов редактора
@@ -794,8 +758,7 @@ void SimpleTextEdit::paintEvent(QPaintEvent* _event)
             const QRectF viewportGeometry = viewport()->geometry();
             int previousSceneBlockBottom = 0;
             int lastSceneBlockBottom = 0;
-            QVector<QColor> lastSceneColors;
-            bool isLastBlockSceneHeadingWithNumberAtRight = false;
+            auto lastSceneColors = d->document.sectionColors(topBlock);
             //
             auto setPainterPen = [&painter, &block, this](const QColor& _color) {
                 painter.setPen(ColorHelper::transparent(
@@ -811,6 +774,10 @@ void SimpleTextEdit::paintEvent(QPaintEvent* _event)
                 //
                 // Стиль текущего блока
                 //
+                if (!block.isVisible()) {
+                    block = block.next();
+                    continue;
+                }
                 const auto blockType = TextBlockStyle::forBlock(block);
 
                 cursor.setPosition(block.position());

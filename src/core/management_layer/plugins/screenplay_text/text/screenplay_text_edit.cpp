@@ -479,11 +479,7 @@ void ScreenplayTextEdit::addParagraph(BusinessLayer::TextParagraphType _type,
     if (cursor.atBlockEnd() && !d->document.isBeatsVisible()
         && (_type == TextParagraphType::SceneHeading || _type == TextParagraphType::SequenceFooter
             || _type == TextParagraphType::ActHeading)) {
-        while (cursor.block().next().isValid() && !cursor.block().next().isVisible()) {
-            moveCursor(QTextCursor::NextBlock);
-            moveCursor(QTextCursor::EndOfBlock);
-            cursor = textCursor();
-        }
+        movePastHiddenBlocks();
     }
 
     d->document.addParagraph(_type, textCursor());
@@ -568,12 +564,8 @@ void ScreenplayTextEdit::setCurrentParagraphType(TextParagraphType _type)
                 //
                 // ... и передвигаем курсор для вставки вырезанной части
                 //
+                movePastHiddenBlocks();
                 cursor = textCursor();
-                while (cursor.block().next().isValid() && !cursor.block().next().isVisible()) {
-                    moveCursor(QTextCursor::NextBlock);
-                    moveCursor(QTextCursor::EndOfBlock);
-                    cursor = textCursor();
-                }
                 //
                 // ... добавляем блок и вставляем данные из буфера обмена
                 //
@@ -617,12 +609,8 @@ void ScreenplayTextEdit::setCurrentParagraphType(TextParagraphType _type)
             //
             // ... и передвигаем курсор для вставки вырезанной части
             //
+            moveBackToVisibleBlock();
             cursor = textCursor();
-            while (cursor.block().isValid() && !cursor.block().isVisible()) {
-                moveCursor(QTextCursor::PreviousBlock);
-                moveCursor(QTextCursor::EndOfBlock);
-                cursor = textCursor();
-            }
             //
             // ... добавляем блок и вставляем данные из буфера обмена
             //
@@ -994,52 +982,7 @@ void ScreenplayTextEdit::paintEvent(QPaintEvent* _event)
     const qreal splitterX = leftDelta + textLeft
         + (textRight - textLeft) * d->screenplayTemplate().leftHalfOfPageWidthPercents() / 100;
 
-
-    //
-    // Определим начальный блок на экране
-    //
-    QTextBlock topBlock = document()->lastBlock();
-    {
-        const auto topCursor = cursorForPositionReimpl(viewport()->mapFromParent(QPoint(0, 0)));
-        if (topBlock.blockNumber() > topCursor.block().blockNumber()) {
-            topBlock = topCursor.block();
-        }
-    }
-    //
-    // ... идём до начала сцены
-    //
-    while (TextBlockStyle::forBlock(topBlock) != TextParagraphType::SceneHeading
-           && TextBlockStyle::forBlock(topBlock) != TextParagraphType::SequenceHeading
-           && TextBlockStyle::forBlock(topBlock) != TextParagraphType::ActHeading
-           && topBlock != document()->firstBlock()) {
-        topBlock = topBlock.previous();
-    }
-
-    //
-    // Определим последний блок на экране
-    //
-    QTextBlock bottomBlock = document()->firstBlock();
-    {
-        const auto bottomCursor
-            = cursorForPositionReimpl(viewport()->mapFromParent(QPoint(0, viewport()->height())));
-        if (bottomBlock.blockNumber() < bottomCursor.block().blockNumber()) {
-            bottomBlock = bottomCursor.block();
-        }
-    }
-    if (bottomBlock == document()->firstBlock()) {
-        bottomBlock = document()->lastBlock();
-    }
-    bottomBlock = bottomBlock.next();
-    //
-    // ... в случае, если блок попал в таблицу, нужно дойти до конца таблицы
-    //
-    {
-        BusinessLayer::TextCursor bottomCursor(document());
-        bottomCursor.setPosition(bottomBlock.position());
-        while (bottomCursor.inTable() && bottomCursor.movePosition(QTextCursor::NextBlock)) {
-            bottomBlock = bottomCursor.block();
-        }
-    }
+    const auto [topBlock, bottomBlock] = blocksForPainting();
 
     //
     // Прорисовка дополнительных элементов редактора
@@ -1059,7 +1002,7 @@ void ScreenplayTextEdit::paintEvent(QPaintEvent* _event)
         const QRectF viewportGeometry = viewport()->geometry();
         int previousSceneBlockBottom = 0;
         int lastSceneBlockBottom = 0;
-        QVector<QColor> lastSceneColors;
+        auto lastSceneColors = d->document.sectionColors(topBlock);
         struct {
             bool isPainted = true;
             QString text;

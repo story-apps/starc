@@ -2,6 +2,8 @@
 
 #include <ui/widgets/text_edit/base/base_text_edit.h>
 
+#include <QTextBlock>
+
 namespace BusinessLayer {
 class TextDocument;
 enum class TextParagraphType;
@@ -47,7 +49,8 @@ public:
     QStringList characterSuggestions(const QAbstractItemModel* _characters,
                                      BusinessLayer::TextParagraphType _boundary,
                                      QString (*_name)(const QString&),
-                                     const QStringList& _commonCharacters = {}) const;
+                                     const QStringList& _commonCharacters = {},
+                                     QStringList (*_sceneCharacters)(const QString&) = nullptr) const;
 
 protected:
     /**
@@ -61,6 +64,21 @@ protected:
      * @brief Первый блок для отрисовки декораций с учётом начала видимой реплики
      */
     QTextBlock firstBlockForDialoguePainting() const;
+
+    /**
+     * @brief Диапазон декораций от первого блока до блока за нижней границей экрана
+     */
+    struct PaintBlocks {
+        QTextBlock first;
+        QTextBlock end;
+    };
+    PaintBlocks blocksForPainting() const;
+
+    /**
+     * @brief Перейти через скрытые блоки, установив курсор только в конечную позицию
+     */
+    void movePastHiddenBlocks();
+    void moveBackToVisibleBlock();
 
     /**
      * @brief Сохранить и восстановить состояние редактора

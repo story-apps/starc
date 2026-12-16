@@ -99,15 +99,29 @@ void ScriptTextEdit::setShowSuggestionsInEmptyBlocks(bool _show)
 QStringList ScriptTextEdit::characterSuggestions(const QAbstractItemModel* _characters,
                                                  TextParagraphType _boundary,
                                                  QString (*_name)(const QString&),
-                                                 const QStringList& _commonCharacters) const
+                                                 const QStringList& _commonCharacters,
+                                                 QStringList (*_sceneCharacters)(const QString&)) const
 {
     QStringList names;
     QSet<QString> seen;
+    auto appendName = [&names, &seen](const QString& _name) {
+        if (!seen.contains(_name)) {
+            seen.insert(_name);
+            names.append(_name);
+        }
+    };
+
     // Обход блоков не требует вычисления позиции курсора в каждой ячейке.
     for (auto block = textCursor().block().previous(); block.isValid(); block = block.previous()) {
         const auto type = TextBlockStyle::forBlock(block);
         if (type == _boundary) {
             break;
+        }
+        if (type == TextParagraphType::SceneCharacters && _sceneCharacters) {
+            for (const auto& name : _sceneCharacters(block.text())) {
+                appendName(name);
+            }
+            continue;
         }
         if (type != TextParagraphType::Character) {
             continue;
@@ -125,12 +139,6 @@ QStringList ScriptTextEdit::characterSuggestions(const QAbstractItemModel* _char
         }
     }
 
-    auto appendName = [&names, &seen](const QString& _name) {
-        if (!seen.contains(_name)) {
-            seen.insert(_name);
-            names.append(_name);
-        }
-    };
     if (_characters) {
         for (int row = 0; row < _characters->rowCount(); ++row) {
             appendName(_characters->index(row, 0).data().toString());
@@ -211,15 +219,14 @@ void ScriptTextEdit::insertScriptParagraph(BusinessLayer::TextDocument& _documen
     }
 }
 
-QTextBlock ScriptTextEdit::firstBlockForDialoguePainting() const
+static QTextBlock firstDialogueBlock(const QTextCursor& _cursor)
 {
-    const auto cursor = cursorForPositionReimpl(viewport()->mapFromParent(QPoint(0, 0)));
-    if (const auto table = cursor.currentTable()) {
+    if (const auto table = _cursor.currentTable()) {
         return table->firstCursorPosition().block();
     }
 
     // В одноколоночном шаблоне цвет видимой части реплики задаёт имя над ней.
-    const auto topBlock = cursor.block();
+    const auto topBlock = _cursor.block();
     for (auto block = topBlock; block.isValid(); block = block.previous()) {
         const auto type = TextBlockStyle::forBlock(block);
         if (type == TextParagraphType::Character) {
@@ -231,6 +238,64 @@ QTextBlock ScriptTextEdit::firstBlockForDialoguePainting() const
         }
     }
     return topBlock;
+}
+
+QTextBlock ScriptTextEdit::firstBlockForDialoguePainting() const
+{
+    return firstDialogueBlock(cursorForPositionReimpl(viewport()->mapFromParent(QPoint(0, 0))));
+}
+
+ScriptTextEdit::PaintBlocks ScriptTextEdit::blocksForPainting() const
+{
+    // В межстрочном промежутке Qt может выбрать следующую строку, когда
+    // над ней ещё видна часть предыдущего абзаца и его декораций.
+    const auto top = viewport()->mapFromParent(QPoint(0, -fontMetrics().height()));
+    auto first = firstDialogueBlock(cursorForPositionReimpl(top));
+    // Подпись скрытого бита рисуется на первом видимом абзаце после него.
+    const auto previous = first.previous();
+    if (previous.isValid() && !previous.isVisible()
+        && TextBlockStyle::forBlock(previous) == TextParagraphType::BeatHeading) {
+        first = previous;
+    }
+
+    const auto bottom = cursorForPositionReimpl(
+        viewport()->mapFromParent(QPoint(0, viewport()->height())));
+    auto last = bottom.block();
+    // Вторая колонка параллельного диалога тоже может быть видна.
+    if (const auto table = bottom.currentTable()) {
+        last = table->lastCursorPosition().block();
+    }
+    return { first, last.next() };
+}
+
+void ScriptTextEdit::movePastHiddenBlocks()
+{
+    auto cursor = textCursor();
+    auto block = cursor.block();
+    for (auto next = block.next(); next.isValid() && !next.isVisible(); next = next.next()) {
+        block = next;
+    }
+    if (block != cursor.block()) {
+        cursor.setPosition(block.position() + block.length() - 1);
+        // Это позиция вставки за скрытым текстом. Обычная установка курсора
+        // перенесёт его назад в видимый абзац и нарушит порядок текста.
+        const auto scroll = verticalScroll();
+        setTextCursorForced(cursor);
+        setVerticalScroll(scroll);
+    }
+}
+
+void ScriptTextEdit::moveBackToVisibleBlock()
+{
+    auto cursor = textCursor();
+    auto block = cursor.block();
+    while (block.isValid() && !block.isVisible()) {
+        block = block.previous();
+    }
+    if (block.isValid() && block != cursor.block()) {
+        cursor.setPosition(block.position() + block.length() - 1);
+        setTextCursorAndKeepScrollBars(cursor);
+    }
 }
 
 void ScriptTextEdit::setTextCursorAndKeepScrollBars(const QTextCursor& _cursor)

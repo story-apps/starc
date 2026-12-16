@@ -1428,7 +1428,7 @@ QColor TextDocument::itemColor(const QTextBlock& _forBlock) const
     return color;
 }
 
-QVector<QColor> TextDocument::itemColors(const QTextBlock& _forBlock) const
+static QVector<QColor> parentColors(const QTextBlock& _forBlock, bool _includeBeats)
 {
     if (_forBlock.userData() == nullptr) {
         return {};
@@ -1452,6 +1452,10 @@ QVector<QColor> TextDocument::itemColors(const QTextBlock& _forBlock) const
             itemParentColor = folderItem->color();
         } else if (itemParent->type() == TextModelItemType::Group) {
             const auto groupItem = static_cast<const TextModelGroupItem*>(itemParent);
+            if (!_includeBeats && groupItem->groupType() == TextGroupType::Beat) {
+                itemParent = itemParent->parent();
+                continue;
+            }
             itemParentColor = groupItem->color();
         }
 
@@ -1460,6 +1464,16 @@ QVector<QColor> TextDocument::itemColors(const QTextBlock& _forBlock) const
         itemParent = itemParent->parent();
     }
     return colors;
+}
+
+QVector<QColor> TextDocument::itemColors(const QTextBlock& _forBlock) const
+{
+    return parentColors(_forBlock, true);
+}
+
+QVector<QColor> TextDocument::sectionColors(const QTextBlock& _forBlock) const
+{
+    return parentColors(_forBlock, false);
 }
 
 QString TextDocument::groupTitle(const QTextBlock& _forBlock) const
