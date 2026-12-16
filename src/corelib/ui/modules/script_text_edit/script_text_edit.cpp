@@ -9,12 +9,15 @@
 #include <utils/helpers/text_helper.h>
 #include <utils/tools/debouncer.h>
 
+#include <QAbstractItemModel>
 #include <QAbstractTextDocumentLayout>
 #include <QPainter>
 #include <QRegularExpression>
+#include <QSet>
 #include <QTextTable>
 
 using BusinessLayer::TextBlockStyle;
+using BusinessLayer::TextParagraphType;
 
 
 namespace Ui {
@@ -91,6 +94,143 @@ bool ScriptTextEdit::showSuggestionsInEmptyBlocks() const
 void ScriptTextEdit::setShowSuggestionsInEmptyBlocks(bool _show)
 {
     d->showSuggestionsInEmptyBlocks = _show;
+}
+
+QStringList ScriptTextEdit::characterSuggestions(const QAbstractItemModel* _characters,
+                                                 TextParagraphType _boundary,
+                                                 QString (*_name)(const QString&),
+                                                 const QStringList& _commonCharacters) const
+{
+    QStringList names;
+    QSet<QString> seen;
+    // Обход блоков не требует вычисления позиции курсора в каждой ячейке.
+    for (auto block = textCursor().block().previous(); block.isValid(); block = block.previous()) {
+        const auto type = TextBlockStyle::forBlock(block);
+        if (type == _boundary) {
+            break;
+        }
+        if (type != TextParagraphType::Character) {
+            continue;
+        }
+        const auto name = _name(block.text());
+        if (name.isEmpty() || seen.contains(name) || _commonCharacters.contains(name)) {
+            continue;
+        }
+        seen.insert(name);
+        // Собеседника последнего говорившего предлагаем первым.
+        if (names.size() == 1) {
+            names.prepend(name);
+        } else {
+            names.append(name);
+        }
+    }
+
+    auto appendName = [&names, &seen](const QString& _name) {
+        if (!seen.contains(_name)) {
+            seen.insert(_name);
+            names.append(_name);
+        }
+    };
+    if (_characters) {
+        for (int row = 0; row < _characters->rowCount(); ++row) {
+            appendName(_characters->index(row, 0).data().toString());
+        }
+    }
+    for (const auto& name : _commonCharacters) {
+        appendName(name);
+    }
+    return names;
+}
+
+void ScriptTextEdit::insertScriptParagraph(BusinessLayer::TextDocument& _document,
+                                           TextParagraphType _type, const QTextCursor& _cursor,
+                                           bool _placeDialoguesInTable)
+{
+    // Перед вставкой выходим из таблицы, сохранив остаток реплики при разбиении.
+    QString mimeDataToMove;
+    if (BusinessLayer::TextCursor cursor = _cursor; cursor.inTable()) {
+        Q_ASSERT(!cursor.inFirstColumn());
+        cursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
+        if (cursor.hasSelection()) {
+            mimeDataToMove = _document.mimeFromSelection(cursor.selectionStart(),
+                                                         cursor.selectionEnd());
+            cursor.removeSelectedText();
+        }
+        cursor.movePosition(QTextCursor::NextBlock);
+        Q_ASSERT(!cursor.inTable());
+        setTextCursorForced(cursor);
+    }
+
+    // На время изменения заголовка снимаем изоляцию.
+    static const QSet<TextParagraphType> headerTypes = {
+        TextParagraphType::SceneHeading,    TextParagraphType::BeatHeading,
+        TextParagraphType::PageHeading,     TextParagraphType::PanelHeading,
+        TextParagraphType::SequenceHeading, TextParagraphType::SequenceFooter,
+        TextParagraphType::ActHeading,      TextParagraphType::ActFooter,
+    };
+    const bool needReisolate = _document.visibleTopLeveLItem().isValid()
+        && (headerTypes.contains(TextBlockStyle::forBlock(textCursor().block()))
+            || headerTypes.contains(_type));
+    if (needReisolate) {
+        _document.setVisibleTopLevelItem({});
+    }
+
+    const bool dialogueTable = _placeDialoguesInTable
+        && (_type == TextParagraphType::Character || _type == TextParagraphType::Dialogue);
+    const bool insertEmptyTable = dialogueTable && !textCursor().hasSelection()
+        && textCursor().atBlockEnd();
+    if (insertEmptyTable) {
+        setTextCursor(_document.addDialogueTable(textCursor(), _type));
+    } else {
+        _document.addParagraph(_type, textCursor());
+    }
+
+    if (needReisolate) {
+        _document.setVisibleTopLevelItem(_document.itemIndex(textCursor().block()));
+    }
+
+    // Когда новый абзац уже содержит текст, переносим его вместе с форматированием.
+    if (dialogueTable && !insertEmptyTable) {
+        const auto position = textCursor().position();
+        _document.splitParagraph(textCursor());
+        auto cursor = textCursor();
+        cursor.setPosition(position + 1);
+        setTextCursor(cursor);
+        if (_type == TextParagraphType::Dialogue) {
+            _document.setParagraphType(TextParagraphType::Character, cursor);
+        }
+        cursor.movePosition(QTextCursor::NextBlock);
+        _document.setParagraphType(TextParagraphType::Dialogue, cursor);
+        if (_type == TextParagraphType::Dialogue) {
+            setTextCursor(cursor);
+        }
+    }
+
+    if (!mimeDataToMove.isEmpty()) {
+        _document.insertFromMime(textCursor().position(), mimeDataToMove);
+    }
+}
+
+QTextBlock ScriptTextEdit::firstBlockForDialoguePainting() const
+{
+    const auto cursor = cursorForPositionReimpl(viewport()->mapFromParent(QPoint(0, 0)));
+    if (const auto table = cursor.currentTable()) {
+        return table->firstCursorPosition().block();
+    }
+
+    // В одноколоночном шаблоне цвет видимой части реплики задаёт имя над ней.
+    const auto topBlock = cursor.block();
+    for (auto block = topBlock; block.isValid(); block = block.previous()) {
+        const auto type = TextBlockStyle::forBlock(block);
+        if (type == TextParagraphType::Character) {
+            return block;
+        }
+        if (type != TextParagraphType::Dialogue && type != TextParagraphType::Parenthetical
+            && type != TextParagraphType::Lyrics) {
+            break;
+        }
+    }
+    return topBlock;
 }
 
 void ScriptTextEdit::setTextCursorAndKeepScrollBars(const QTextCursor& _cursor)

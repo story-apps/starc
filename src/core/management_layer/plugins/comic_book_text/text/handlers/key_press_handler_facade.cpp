@@ -66,16 +66,6 @@ KeyPressHandlerFacade::Implementation::Implementation(Ui::ComicBookTextEdit* _ed
 // ****
 
 
-KeyPressHandlerFacade* KeyPressHandlerFacade::instance(ComicBookTextEdit* _editor)
-{
-    static QHash<ComicBookTextEdit*, KeyPressHandlerFacade*> instances;
-    if (!instances.contains(_editor)) {
-        instances.insert(_editor, new KeyPressHandlerFacade(_editor));
-    }
-
-    return instances.value(_editor);
-}
-
 KeyPressHandlerFacade::~KeyPressHandlerFacade() = default;
 
 void KeyPressHandlerFacade::prepare(QKeyEvent* _event)

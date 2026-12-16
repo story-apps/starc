@@ -16,7 +16,6 @@
 #include <QTextBlock>
 #include <QTimer>
 
-using BusinessLayer::TextBlockStyle;
 using BusinessLayer::TextParagraphType;
 using Ui::StageplayTextEdit;
 
@@ -340,61 +339,13 @@ void CharacterHandler::complete(const QString& _currentBlockText,
         return;
     }
 
-    //
-    // Получим модель подсказок для текущей секции и выведем пользователю
-    //
-    QAbstractItemModel* sectionModel = 0;
-    //
-    // ... в соответствии со введённым в секции текстом
-    //
-    QString sectionText;
-
-    QTextCursor cursor = editor()->textCursor();
-    QStringList charactersToComplete;
-    //
-    // Определим персонажей сцены
-    //
-    cursor.movePosition(QTextCursor::PreviousBlock);
-    while (!cursor.atStart()
-           && TextBlockStyle::forBlock(cursor.block()) != TextParagraphType::SceneHeading) {
-        if (TextBlockStyle::forBlock(cursor.block()) == TextParagraphType::Character) {
-            const QString characterName
-                = BusinessLayer::StageplayCharacterParser::name(cursor.block().text());
-            if (!characterName.isEmpty() && !charactersToComplete.contains(characterName)) {
-                //
-                // Персонажа, который говорил встречный диалог ставим выше,
-                // т.к. высока вероятность того, что они общаются
-                //
-                if (charactersToComplete.size() == 1) {
-                    charactersToComplete.prepend(characterName);
-                }
-                //
-                // Остальных персонажей наполняем просто по очереди в тексте
-                //
-                else {
-                    charactersToComplete.append(characterName);
-                }
-            }
-        }
-        cursor.movePosition(QTextCursor::PreviousBlock);
-        cursor.movePosition(QTextCursor::StartOfBlock);
+    const auto suggestions = editor()->characterSuggestions(
+        editor()->characters(), TextParagraphType::SceneHeading,
+        BusinessLayer::StageplayCharacterParser::name);
+    if (m_completerModel->stringList() != suggestions) {
+        m_completerModel->setStringList(suggestions);
     }
-
-    //
-    // Все остальные персонажи
-    //
-    for (int characterRow = 0; characterRow < editor()->characters()->rowCount(); ++characterRow) {
-        const auto characterIndex = editor()->characters()->index(characterRow, 0);
-        const auto characterName
-            = editor()->characters()->data(characterIndex, Qt::DisplayRole).toString();
-        if (!charactersToComplete.contains(characterName)) {
-            charactersToComplete.append(characterName);
-        }
-    }
-
-    m_completerModel->setStringList(charactersToComplete);
-    sectionModel = m_completerModel;
-    sectionText = BusinessLayer::StageplayCharacterParser::name(_currentBlockText);
+    const auto sectionText = BusinessLayer::StageplayCharacterParser::name(_currentBlockText);
 
     //
     // Дополним текст
@@ -409,8 +360,8 @@ void CharacterHandler::complete(const QString& _currentBlockText,
     //
     QMetaObject::invokeMethod(
         editor(),
-        [this, sectionModel, sectionText, cursorMovement] {
-            editor()->complete(sectionModel, sectionText, cursorMovement);
+        [this, sectionText, cursorMovement] {
+            editor()->complete(m_completerModel, sectionText, cursorMovement);
         },
         Qt::QueuedConnection);
 }
