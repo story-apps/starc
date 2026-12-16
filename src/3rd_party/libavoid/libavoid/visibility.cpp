@@ -33,6 +33,9 @@
 
 #include <algorithm>
 #include <cfloat>
+#include <iterator>
+#include <unordered_map>
+#include <vector>
 
 #include "libavoid/shape.h"
 #include "libavoid/debug.h"
@@ -47,7 +50,7 @@
 namespace Avoid {
 
 
-static void vertexSweep(VertInf *vert);
+static void vertexSweep(VertInf *vert, bool translating = false);
 
 void Obstacle::computeVisibilityNaive(void)
 {
@@ -94,7 +97,7 @@ void Obstacle::computeVisibilityNaive(void)
 }
 
 
-void Obstacle::computeVisibilitySweep(void)
+void Obstacle::computeVisibilitySweep(bool translating)
 {
     if ( !(router()->InvisibilityGrph) )
     {
@@ -107,7 +110,7 @@ void Obstacle::computeVisibilitySweep(void)
 
     for (VertInf *i = startIter; i != endIter; i = i->lstNext)
     {
-        vertexSweep(i);
+        vertexSweep(i, translating);
     }
 }
 
@@ -207,7 +210,7 @@ class PointPair
         Point      centerPoint;
 };
 
-typedef std::set<PointPair > VertSet;
+typedef std::vector<PointPair> SweepPoints;
 
 
 class EdgePair
@@ -347,6 +350,34 @@ class isBoundingShape
 };
 
 
+// Consecutive rays usually meet the same edges in the same order. Move
+// only out-of-order edges, retaining the relative order of ties. Fall back
+// to merge sort if overlapping obstacles cause many inversions.
+static void orderSweepEdges(SweepEdgeList& edges)
+{
+    size_t budget = edges.size();
+    for (auto it = edges.begin(); it != edges.end(); )
+    {
+        auto current = it++;
+        auto before = current;
+        while (before != edges.begin() && *current < *std::prev(before))
+        {
+            if (budget == 0)
+            {
+                edges.sort();
+                return;
+            }
+            --budget;
+            --before;
+        }
+        if (before != current)
+        {
+            edges.splice(before, edges, current);
+        }
+    }
+}
+
+
 static bool sweepVisible(SweepEdgeList& T, const PointPair& point, 
         std::set<unsigned int>& onBorderIDs, int *blocker)
 {
@@ -433,7 +464,7 @@ static bool sweepVisible(SweepEdgeList& T, const PointPair& point,
 }
 
 
-static void vertexSweep(VertInf *vert)
+static void vertexSweep(VertInf *vert, bool translating)
 {
     Router *router = vert->_router;
     VertID& pID = vert->id;
@@ -445,7 +476,8 @@ static void vertexSweep(VertInf *vert)
 
     // List of shape (and maybe endpt) vertices, except p
     // Sort list, around
-    VertSet v;
+    SweepPoints v;
+    v.reserve(router->vertices.shapesSize() + router->vertices.connsSize());
 
     // Initialise the vertex list
     ShapeSet& ss = router->contains[centerID];
@@ -461,6 +493,13 @@ static void vertexSweep(VertInf *vert)
         else if (inf->id == dummyOrthogID)
         {
             // Don't include orthogonal dummy vertices.
+            continue;
+        }
+
+        // The helper is connected to its candidate pins only during A*.
+        // It is neither an obstacle nor a valid polyline waypoint.
+        if (inf->id.isDummyPinHelper())
+        {
             continue;
         }
 
@@ -481,40 +520,45 @@ static void vertexSweep(VertInf *vert)
             {
                 if (inf->id.isConnectionPin())
                 {
-                    v.insert(PointPair(centerPoint, inf));
+                    v.emplace_back(centerPoint, inf);
                 }
                 else if (centerID.isConnectionPin())
                 {
                     // Connection pins have visibility to everything.
-                    v.insert(PointPair(centerPoint, inf));
+                    v.emplace_back(centerPoint, inf);
                 }
                 else if (inf->id.objID == centerID.objID)
                 {
                     // Center is an endpoint, so only include the other
                     // endpoints or checkpoints from the matching connector.
-                    v.insert(PointPair(centerPoint, inf));
+                    v.emplace_back(centerPoint, inf);
                 }
             }
             else
             {
                 // Center is a shape vertex, so add all endpoint vertices.
-                v.insert(PointPair(centerPoint, inf));
+                v.emplace_back(centerPoint, inf);
             }
         }
         else
         {
             // Add shape vertex.
-            v.insert(PointPair(centerPoint, inf));
+            v.emplace_back(centerPoint, inf);
         }
     }
+    // Keep the first of equivalent points, as in the original ordered set.
+    std::stable_sort(v.begin(), v.end());
+    v.erase(std::unique(v.begin(), v.end(), [](const PointPair& a, const PointPair& b) {
+        return !(a < b) && !(b < a);
+    }), v.end());
     std::set<unsigned int> onBorderIDs;
 
     // Add edges to T that intersect the initial ray.
     SweepEdgeList e;
-    VertSet::const_iterator vbegin = v.begin();
-    VertSet::const_iterator vend = v.end();
+    SweepPoints::const_iterator vbegin = v.begin();
+    SweepPoints::const_iterator vend = v.end();
     const Point xaxis(DBL_MAX, centerInf->point.y);
-    for (VertSet::const_iterator t = vbegin; t != vend; ++t)
+    for (SweepPoints::const_iterator t = vbegin; t != vend; ++t)
     {
         VertInf *k = t->vInf;
 
@@ -562,30 +606,29 @@ static void vertexSweep(VertInf *vert)
     // Start the actual sweep.
     db_printf("SWEEP: "); centerID.db_print(); db_printf("\n");
 
+    // Each neighbour occurs once in this sweep. Index the existing edges
+    // once instead of scanning the adjacency lists for every candidate.
+    // Preserve the lookup priority of EdgeInf::existingEdge.
+    std::unordered_map<VertInf *, EdgeInf *> incident;
+    incident.reserve(centerInf->visListSize + centerInf->orthogVisListSize +
+            centerInf->invisListSize);
+    for (const EdgeInfList *edges : {&centerInf->visList,
+            &centerInf->orthogVisList, &centerInf->invisList})
+    {
+        for (EdgeInf *edge : *edges)
+        {
+            incident.emplace(edge->otherVert(centerInf), edge);
+        }
+    }
+
     isBoundingShape isBounding(ss);
-    for (VertSet::const_iterator t = vbegin; t != vend; ++t)
+    for (SweepPoints::const_iterator t = vbegin; t != vend; ++t)
     {
         VertInf *currInf = (*t).vInf;
         VertID& currID = currInf->id;
         Point&  currPt = currInf->point;
 
         const double& currDist = (*t).distance;
-
-        EdgeInf *edge = EdgeInf::existingEdge(centerInf, currInf);
-        if (edge == nullptr)
-        {
-            edge = new EdgeInf(centerInf, currInf);
-        }
-
-        for (SweepEdgeList::iterator c = e.begin(); c != e.end(); ++c)
-        {
-            (*c).setCurrAngle(*t);
-        }
-        e.sort();
-
-        // Check visibility.
-        int blocker = 0;
-        bool currVisible = sweepVisible(e, *t, onBorderIDs, &blocker);
 
         bool cone1 = true, cone2 = true;
         if (!(centerID.isConnPt()))
@@ -601,35 +644,47 @@ static void vertexSweep(VertInf *vert)
                     currInf->shNext->point, centerPoint);
         }
 
-        if (!cone1 || !cone2)
+        const auto existing = incident.find(currInf);
+        EdgeInf *edge = existing == incident.end() ? nullptr : existing->second;
+        const bool valid = cone1 && cone2;
+        if (translating && valid && edge && !currID.isConnPt() &&
+                currID.objID != centerID.objID)
         {
-            if (router->InvisibilityGrph)
-            {
-                db_printf("\tSetting invisibility edge... \n\t\t");
-                edge->addBlocker(0);
-                edge->db_print();
-            }
-        }
-        else
-        {
-            if (currVisible)
-            {
-                db_printf("\tSetting visibility edge... \n\t\t");
-                edge->setDist(currDist);
-                edge->db_print();
-            }
-            else if (router->InvisibilityGrph)
-            {
-                db_printf("\tSetting invisibility edge... \n\t\t");
-                edge->addBlocker(blocker);
-                edge->db_print();
-            }
-        }
-        
-        if (!(edge->added()) && !(router->InvisibilityGrph))
-        {
+            // Different obstacles are reactivated one at a time. An
+            // existing edge to another corner was retained from the old
+            // graph. If its direction became valid, insert it afresh to
+            // preserve the normal order for resolving equal-cost paths.
             delete edge;
             edge = nullptr;
+        }
+        if (!edge)
+        {
+            edge = new EdgeInf(centerInf, currInf);
+        }
+
+        // Even when a ray is skipped, process its side insertions and
+        // removals below. Refresh distances before the next valid ray.
+        if (!translating || valid)
+        {
+            for (auto& side : e)
+            {
+                side.setCurrAngle(*t);
+            }
+            orderSweepEdges(e);
+        }
+
+        int blocker = 0;
+        if (valid && sweepVisible(e, *t, onBorderIDs, &blocker))
+        {
+            edge->setDist(currDist);
+        }
+        else if (router->InvisibilityGrph)
+        {
+            edge->addBlocker(blocker);
+        }
+        else if (!edge->added())
+        {
+            delete edge;
         }
 
         if (!(currID.isConnPt()))

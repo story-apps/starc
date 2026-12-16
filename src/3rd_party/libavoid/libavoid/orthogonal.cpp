@@ -26,6 +26,7 @@
 #include <cstdlib>
 #include <cfloat>
 #include <cmath>
+#include <map>
 #include <set>
 #include <list>
 #include <algorithm>
@@ -2458,54 +2459,6 @@ static ShiftSegmentList linesort(bool nudgeFinalSegments,
 
 typedef std::list<ShiftSegment *> ShiftSegmentPtrList;
 
-class PotentialSegmentConstraint
-{
-    public:
-        PotentialSegmentConstraint(size_t index1, size_t index2,
-                const Variables& vs)
-            : index1(index1),
-              index2(index2),
-              vs(vs)
-        {
-        }
-
-        bool operator<(const PotentialSegmentConstraint rhs) const
-        {
-            return sepDistance() < rhs.sepDistance();
-        }
-        double sepDistance(void) const
-        {
-            if (!stillValid())
-            {
-                return 0;
-            }
-            return fabs(vs[index1]->finalPosition - vs[index2]->finalPosition);
-        }
-        bool stillValid(void) const
-        {
-            return (index1 != index2);
-        }
-        void rewriteIndex(size_t oldIndex, size_t newIndex)
-        {
-            if (index1 == oldIndex)
-            {
-                index1 = newIndex;
-            }
-
-            if (index2 == oldIndex)
-            {
-                index2 = newIndex;
-            }
-        }
-
-        size_t index1;
-        size_t index2;
-
-    private:
-        const Variables& vs;
-};
-
-
 class ImproveOrthogonalRoutes
 {
 public:
@@ -2672,7 +2625,7 @@ void ImproveOrthogonalRoutes::nudgeOrthogonalRoutes(size_t dimension,
         }
 
         // Process these segments.
-        std::list<size_t> freeIndexes;
+        Variable *firstFree = nullptr;
         Variables vs;
         Constraints cs;
         Constraints gapcs;
@@ -2725,16 +2678,23 @@ void ImproveOrthogonalRoutes::nudgeOrthogonalRoutes(size_t dimension,
 
             if (justUnifying)
             {
-                // Just doing centring, not nudging.
-                // Record the index of the variable so we can use it as
-                // a segment to potentially constrain to other segments.
-                if (currSegment->variable->weight == freeWeight)
+                // Unification has no channel or separation constraints.
+                // All free variables in this region can therefore coincide.
+                // Connect them to one representative with n-1 equalities
+                // and solve once. updatePositionsFromSolver still clamps
+                // each segment to its own channel.
+                Variable *variable = currSegment->variable;
+                if (variable->weight == freeWeight)
                 {
-                    freeIndexes.push_back(index);
+                    if (firstFree)
+                    {
+                        cs.push_back(new Constraint(firstFree, variable, 0, true));
+                    }
+                    else
+                    {
+                        firstFree = variable;
+                    }
                 }
-                // Thus, we don't need to constrain position against other
-                // segments.
-                prevVars.push_back(&(*currSegment));
                 continue;
             }
 
@@ -2835,39 +2795,13 @@ void ImproveOrthogonalRoutes::nudgeOrthogonalRoutes(size_t dimension,
             prevVars.push_back(&(*currSegment));
         }
 
-        std::list<PotentialSegmentConstraint> potentialConstraints;
-        if (justUnifying)
-        {
-            for (std::list<size_t>::iterator curr = freeIndexes.begin();
-                    curr != freeIndexes.end(); ++curr)
-            {
-                for (std::list<size_t>::iterator curr2 = curr;
-                        curr2 != freeIndexes.end(); ++curr2)
-                {
-                    if (curr == curr2)
-                    {
-                        continue;
-                    }
-                    potentialConstraints.push_back(
-                            PotentialSegmentConstraint(*curr, *curr2, vs));
-                }
-            }
-        }
 #ifdef NUDGE_DEBUG
         for (unsigned i = 0;i < vs.size(); ++i)
         {
             fprintf(stderr, "-vs[%d]=%f\n", i, vs[i]->desiredPosition);
         }
 #endif
-        // Repeatedly try solving this.  There are two cases:
-        //  -  When Unifying, we greedily place as many free segments as
-        //     possible at the same positions, that way they have more
-        //     accurate nudging orders determined for them in the Nudging
-        //     stage.
-        //  -  When Nudging, if we can't fit all the segments with the
-        //     default nudging distance we try smaller separation
-        //     distances till we find a solution that is satisfied.
-        bool justAddedConstraint = false;
+        // Only nudging may need retries with smaller separation distances.
         bool satisfied;
 
         typedef std::pair<size_t, size_t> UnsatisfiedRange;
@@ -2960,72 +2894,7 @@ void ImproveOrthogonalRoutes::nudgeOrthogonalRoutes(size_t dimension,
             }
 #endif
 
-            if (justUnifying)
-            {
-                // When we're centring, we'd like to greedily place as many
-                // segments as possible at the same positions, that way they
-                // have more accurate nudging orders determined for them.
-                //
-                // We do this by taking pairs of adjoining free segments and
-                // attempting to constrain them to have the same position,
-                // starting from the closest up to the furthest.
-
-                if (justAddedConstraint)
-                {
-                    COLA_ASSERT(potentialConstraints.size() > 0);
-                    if (!satisfied)
-                    {
-                        // We couldn't satisfy the problem with the added
-                        // potential constraint, so we can't position these
-                        // segments together.  Roll back.
-                        potentialConstraints.pop_front();
-                        delete cs.back();
-                        cs.pop_back();
-                    }
-                    else
-                    {
-                        // We could position these two segments together.
-                        PotentialSegmentConstraint& pc =
-                                potentialConstraints.front();
-
-                        // Rewrite the indexes of these two variables to
-                        // one, so we need not worry about redundant
-                        // equality constraints.
-                        for (std::list<PotentialSegmentConstraint>::iterator
-                                it = potentialConstraints.begin();
-                                it != potentialConstraints.end(); ++it)
-                        {
-                            it->rewriteIndex(pc.index1, pc.index2);
-                        }
-                        potentialConstraints.pop_front();
-                    }
-                }
-                potentialConstraints.sort();
-                justAddedConstraint = false;
-
-                // Remove now invalid potential segment constraints.
-                // This could have been caused by the variable rewriting.
-                while (!potentialConstraints.empty() &&
-                       !potentialConstraints.front().stillValid())
-                {
-                    potentialConstraints.pop_front();
-                }
-
-                if (!potentialConstraints.empty())
-                {
-                    // We still have more possibilities to consider.
-                    // Create a constraint for this, add it, and mark as
-                    // unsatisfied, so the problem gets re-solved.
-                    PotentialSegmentConstraint& pc =
-                            potentialConstraints.front();
-                    COLA_ASSERT(pc.index1 != pc.index2);
-                    cs.push_back(new Constraint(vs[pc.index1], vs[pc.index2],
-                            0, true));
-                    satisfied = false;
-                    justAddedConstraint = true;
-                }
-            }
-            else
+            if (!justUnifying)
             {
                 if (!satisfied)
                 {
@@ -3088,9 +2957,11 @@ void ImproveOrthogonalRoutes::nudgeOrthogonalRoutes(size_t dimension,
                 }
             }
         }
-        while (!satisfied && (sepDist > 0.0001));
+        while (!justUnifying && !satisfied && (sepDist > 0.0001));
 
-        if (satisfied)
+        // With no usable separation the previous retry loop stopped before
+        // applying the first equality. Preserve that behaviour.
+        if (satisfied && !(justUnifying && !cs.empty() && sepDist <= 0.0001))
         {
 #ifdef NUDGE_DEBUG
             fprintf(stderr,"satisfied at nudgeDist = %g\n", sepDist);
@@ -3150,8 +3021,6 @@ void ImproveOrthogonalRoutes::buildOrthogonalNudgingOrderInfo(void)
     // Simplify routes.
     simplifyOrthogonalRoutes();
 
-    int crossingsN = 0;
-
     bool buildSharedPathInfo = false;
     if (!m_router->routingOption(Avoid::nudgeSharedPathsWithCommonEndPoint) &&
             m_shared_path_connectors_with_common_endpoints.empty())
@@ -3168,9 +3037,13 @@ void ImproveOrthogonalRoutes::buildOrthogonalNudgingOrderInfo(void)
 
     // Make a temporary copy of all the connector displayRoutes.
     RouteVector connRoutes(connRefs.size());
+    std::vector<Box> bounds(connRefs.size());
+    bool hasFixedRoutes = false;
     for (size_t ind = 0; ind < connRefs.size(); ++ind)
     {
         connRoutes[ind] = connRefs[ind]->displayRoute();
+        bounds[ind] = connRoutes[ind].offsetBoundingBox(0);
+        hasFixedRoutes |= connRefs[ind]->hasFixedRoute();
     }
 
     // Do segment splitting.
@@ -3184,7 +3057,12 @@ void ImproveOrthogonalRoutes::buildOrthogonalNudgingOrderInfo(void)
 
         for (size_t ind2 = 0; ind2 < connRefs.size(); ++ind2)
         {
-            if (ind1 == ind2)
+            // Splitting only inserts points on existing segments, so the
+            // original bounds remain valid. Touching routes must be kept.
+            const Box& a = bounds[ind1];
+            const Box& b = bounds[ind2];
+            if (ind1 == ind2 || a.max.x < b.min.x || b.max.x < a.min.x ||
+                    a.max.y < b.min.y || b.max.y < a.min.y)
             {
                 continue;
             }
@@ -3201,6 +3079,22 @@ void ImproveOrthogonalRoutes::buildOrthogonalNudgingOrderInfo(void)
         }
     }
 
+    // Orthogonal crossing detection only uses shared vertices. Fixed
+    // routes may cause additional splits during countForSegment, so in
+    // that case keep the full scan instead of using a stale index.
+    std::map<Point, std::vector<size_t> > routesAtPoint;
+    if (!hasFixedRoutes)
+    {
+        for (size_t i = 0; i < connRoutes.size(); ++i)
+        {
+            for (const Point& point : connRoutes[i].ps)
+            {
+                routesAtPoint[point].push_back(i);
+            }
+        }
+    }
+
+    std::vector<size_t> sharedWith(connRefs.size(), connRefs.size());
     for (size_t ind1 = 0; ind1 < connRefs.size(); ++ind1)
     {
         ConnRef *conn = connRefs[ind1];
@@ -3209,8 +3103,24 @@ void ImproveOrthogonalRoutes::buildOrthogonalNudgingOrderInfo(void)
             continue;
         }
 
+        // Mark candidates without changing the order of pair processing.
+        if (!hasFixedRoutes)
+        {
+            for (const Point& point : connRoutes[ind1].ps)
+            {
+                for (size_t other : routesAtPoint[point])
+                {
+                    sharedWith[other] = ind1;
+                }
+            }
+        }
+
         for (size_t ind2 = ind1 + 1; ind2 < connRefs.size(); ++ind2)
         {
+            if (!hasFixedRoutes && sharedWith[ind2] != ind1)
+            {
+                continue;
+            }
             ConnRef *conn2 = connRefs[ind2];
             if (conn2->routingType() != ConnType_Orthogonal)
             {
@@ -3219,7 +3129,6 @@ void ImproveOrthogonalRoutes::buildOrthogonalNudgingOrderInfo(void)
 
             Avoid::Polygon& route = connRoutes[ind1];
             Avoid::Polygon& route2 = connRoutes[ind2];
-            int crossings = 0;
             unsigned int crossingFlags = 0;
             ConnectorCrossings cross(route2, true, route, conn2, conn);
             cross.pointOrders = &m_point_orders;
@@ -3228,12 +3137,7 @@ void ImproveOrthogonalRoutes::buildOrthogonalNudgingOrderInfo(void)
                 const bool finalSegment = ((i + 1) == route.size());
                 cross.countForSegment(i, finalSegment);
 
-                crossings += cross.crossingCount;
                 crossingFlags |= cross.crossingFlags;
-            }
-            if (crossings > 0)
-            {
-                crossingsN += crossings;
             }
 
             if (buildSharedPathInfo &&

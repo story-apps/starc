@@ -232,7 +232,12 @@ void VertInf::removeFromGraph(const bool isConnVert)
         COLA_ASSERT(id.isConnPt());
     }
 
-    // For each vertex.
+    removeEdges(false);
+}
+
+
+void VertInf::removeEdges(bool keepConeEdges)
+{
     EdgeInfList::const_iterator finish = visList.end();
     EdgeInfList::const_iterator edge;
     while ((edge = visList.begin()) != finish)
@@ -250,11 +255,18 @@ void VertInf::removeFromGraph(const bool isConnVert)
         delete (*edge);
     }
 
-    finish = invisList.end();
-    while ((edge = invisList.begin()) != finish)
+    for (auto it = invisList.begin(); it != invisList.end(); )
     {
-        // Remove each invisibility edge
-        delete (*edge);
+        EdgeInf *invisible = *it++;
+        // Blocker 0 denotes an invalid direction at a corner. Removing
+        // a third obstacle cannot make such an edge visible. The sweep
+        // checks its directions again when both vertices are in place.
+        if (keepConeEdges && invisible->blocker() == 0 &&
+                !invisible->otherVert(this)->id.isConnPt())
+        {
+            continue;
+        }
+        delete invisible;
     }
 }
 

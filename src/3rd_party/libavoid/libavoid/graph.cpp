@@ -33,6 +33,7 @@
 #include "libavoid/vertices.h"
 #include "libavoid/router.h"
 #include "libavoid/assertions.h"
+#include <algorithm>
 
 
 using std::pair;
@@ -243,6 +244,7 @@ void EdgeInf::makeInactive(void)
         }
         else // if (invisible)
         {
+            m_router->invisGraph.unindexEdge(this);
             m_router->invisGraph.removeEdge(this);
             m_vert1->invisList.erase(m_pos1);
             m_vert1->invisListSize--;
@@ -348,6 +350,12 @@ void EdgeInf::addBlocker(int b)
         makeInactive();
         COLA_ASSERT(!m_added);
     }
+    EdgeList& graph = m_router->invisGraph;
+    if (m_added && m_blocker == b)
+    {
+        return;
+    }
+    const size_t order = m_added ? graph.unindexEdge(this) : graph.m_nextOrder++;
     if (!m_added)
     {
         m_visible = false;
@@ -355,6 +363,7 @@ void EdgeInf::addBlocker(int b)
     }
     m_dist = 0;
     m_blocker = b;
+    graph.indexEdge(this, order);
 }
 
 
@@ -380,7 +389,21 @@ void EdgeInf::db_print(void)
 }
 
 
+struct VisibilityObstacle
+{
+    VertInf *first;
+    VertInf *end;
+    Box bounds;
+};
+
+
 void EdgeInf::checkVis(void)
+{
+    checkVis(nullptr);
+}
+
+
+void EdgeInf::checkVis(const std::vector<VisibilityObstacle> *obstacles)
 {
     if (m_added && !m_visible)
     {
@@ -454,7 +477,7 @@ void EdgeInf::checkVis(void)
         }
     }
 
-    if (cone1 && cone2 && ((blocker = firstBlocker()) == 0))
+    if (cone1 && cone2 && ((blocker = firstBlocker(obstacles)) == 0))
     {
 
         // if i and j see each other, add edge
@@ -483,7 +506,7 @@ void EdgeInf::checkVis(void)
 }
 
 
-int EdgeInf::firstBlocker(void)
+int EdgeInf::firstBlocker(const std::vector<VisibilityObstacle> *obstacles)
 {
     ShapeSet ss = ShapeSet();
 
@@ -502,47 +525,61 @@ int EdgeInf::firstBlocker(void)
         ss.insert(contains[jID].begin(), contains[jID].end());
     }
 
+    const auto intersects = [&](VertInf *first, VertInf *end) {
+        if (ss.find(first->id.objID) != ss.end())
+        {
+            // An endpoint lies inside this obstacle.
+            return false;
+        }
+        bool seenIntersectionAtEndpoint = false;
+        for (VertInf *k = first; k != end; k = k->lstNext)
+        {
+            if (segmentShapeIntersect(pti, ptj, k->shPrev->point, k->point,
+                    seenIntersectionAtEndpoint))
+            {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    if (obstacles)
+    {
+        for (const auto& obstacle : *obstacles)
+        {
+            const Box& box = obstacle.bounds;
+            if ((pti.x < box.min.x && ptj.x < box.min.x) ||
+                (pti.x > box.max.x && ptj.x > box.max.x) ||
+                (pti.y < box.min.y && ptj.y < box.min.y) ||
+                (pti.y > box.max.y && ptj.y > box.max.y))
+            {
+                continue;
+            }
+            if (intersects(obstacle.first, obstacle.end))
+            {
+                return obstacle.first->id.objID;
+            }
+        }
+        return 0;
+    }
+
     VertInf *last = m_router->vertices.end();
-    unsigned int lastId = 0;
-    bool seenIntersectionAtEndpoint = false;
     for (VertInf *k = m_router->vertices.shapesBegin(); k != last; )
     {
-        VertID kID = k->id;
         if (k->id == dummyOrthogID)
         {
-            // Don't include orthogonal dummy vertices.
             k = k->lstNext;
             continue;
         }
-        if (kID.objID != lastId)
+        // makeActive appends each obstacle as one contiguous ring, so
+        // the predecessor of its first vertex is its last vertex.
+        VertInf *end = k->shPrev->lstNext;
+        if (intersects(k, end))
         {
-            if ((ss.find(kID.objID) != ss.end()))
-            {
-                unsigned int shapeID = kID.objID;
-                db_printf("Endpoint is inside shape %u so ignore shape "
-                        "edges.\n", kID.objID);
-                // One of the endpoints is inside this shape so ignore it.
-                while ((k != last) && (k->id.objID == shapeID))
-                {
-                    // And skip the other vertices from this shape.
-                    k = k->lstNext;
-                }
-                continue;
-            }
-            seenIntersectionAtEndpoint = false;
-            lastId = kID.objID;
+            return k->id.objID;
         }
-        Point& kPoint = k->point;
-        Point& kPrevPoint = k->shPrev->point;
-        if (segmentShapeIntersect(pti, ptj, kPrevPoint, kPoint, 
-                    seenIntersectionAtEndpoint))
-        {
-            ss.clear();
-            return kID.objID;
-        }
-        k = k->lstNext;
+        k = end;
     }
-    ss.clear();
     return 0;
 }
 
@@ -681,6 +718,94 @@ EdgeList::EdgeList(bool orthogonal)
 EdgeList::~EdgeList()
 {
     clear();
+}
+
+
+void EdgeList::indexEdge(EdgeInf *edge, size_t order)
+{
+    BlockedEdges& edges = m_blocked[edge->m_blocker];
+    edge->m_blockerSlot = edges.size();
+    edges.emplace_back(order, edge);
+}
+
+
+size_t EdgeList::unindexEdge(EdgeInf *edge)
+{
+    auto bucket = m_blocked.find(edge->m_blocker);
+    COLA_ASSERT(bucket != m_blocked.end());
+    BlockedEdges& edges = bucket->second;
+    BlockedEdge& entry = edges[edge->m_blockerSlot];
+    COLA_ASSERT(entry.second == edge);
+    const size_t order = entry.first;
+    entry = edges.back();
+    entry.second->m_blockerSlot = edge->m_blockerSlot;
+    edges.pop_back();
+    if (edges.empty())
+    {
+        m_blocked.erase(bucket);
+    }
+    return order;
+}
+
+
+void EdgeList::recheckBlocked(int blocker)
+{
+    // checkVis may move an edge to another bucket or to the visible graph.
+    // Take a snapshot first, including cycle blockers on every pass.
+    BlockedEdges pending;
+    auto append = [&](int id) {
+        const auto bucket = m_blocked.find(id);
+        if (bucket != m_blocked.end())
+        {
+            const BlockedEdges& edges = bucket->second;
+            pending.insert(pending.end(), edges.begin(), edges.end());
+        }
+    };
+    append(blocker);
+    if (blocker != -1)
+    {
+        append(-1);
+    }
+    std::sort(pending.begin(), pending.end());
+    // Visibility checks do not change the active obstacles. Cache the bounds
+    // of their actual routing vertices in traversal order for the whole pass.
+    std::vector<VisibilityObstacle> obstacles;
+    if (pending.size() > 1)
+    {
+        VertInfList& vertices = pending.front().second->m_router->vertices;
+        for (VertInf *k = vertices.shapesBegin(); k != vertices.end(); )
+        {
+            if (k->id == dummyOrthogID)
+            {
+                k = k->lstNext;
+                continue;
+            }
+            VisibilityObstacle obstacle;
+            obstacle.first = k;
+            obstacle.bounds.min = obstacle.bounds.max = k->point;
+            const unsigned int id = k->id.objID;
+            do
+            {
+                obstacle.bounds.min.x = std::min(obstacle.bounds.min.x, k->point.x);
+                obstacle.bounds.min.y = std::min(obstacle.bounds.min.y, k->point.y);
+                obstacle.bounds.max.x = std::max(obstacle.bounds.max.x, k->point.x);
+                obstacle.bounds.max.y = std::max(obstacle.bounds.max.y, k->point.y);
+                k = k->lstNext;
+            }
+            while (k != vertices.end() && k->id.objID == id);
+            obstacle.end = k;
+            obstacles.push_back(obstacle);
+        }
+    }
+    for (const BlockedEdge& entry : pending)
+    {
+        EdgeInf *edge = entry.second;
+        if (edge->blocker() == -1)
+        {
+            edge->alertConns();
+        }
+        edge->checkVis(obstacles.empty() ? nullptr : &obstacles);
+    }
 }
 
 

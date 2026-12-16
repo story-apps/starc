@@ -114,6 +114,10 @@ class ANode;
 
 class VertInf
 {
+    private:
+        friend class Obstacle;
+        void removeEdges(bool keepConeEdges);
+
     public:
         VertInf(Router *router, const VertID& vid, const Point& vpoint,
                 const bool addToRouter = true);

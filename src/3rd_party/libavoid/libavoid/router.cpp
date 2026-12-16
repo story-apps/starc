@@ -461,7 +461,7 @@ void Router::setTransactionUse(const bool transactions)
 
 
 // Processes the action list.
-void Router::processActions(void)
+void Router::processActions(bool translating)
 {
     bool notPartialTime = !(PartialFeedback && PartialTime);
     bool seenShapeMovesOrDeletes = false;
@@ -494,7 +494,7 @@ void Router::processActions(void)
         unsigned int pid = obstacle->id();
 
         // o  Remove entries related to this shape's vertices
-        obstacle->removeFromGraph();
+        obstacle->removeFromGraph(translating);
 
         if (SelectiveReroute && (!isMove || notPartialTime || first_move))
         {
@@ -609,7 +609,7 @@ void Router::processActions(void)
             // o  Calculate visibility for the new vertices.
             if (UseLeesAlgorithm)
             {
-                obstacle->computeVisibilitySweep();
+                obstacle->computeVisibilitySweep(translating);
             }
             else
             {
@@ -637,6 +637,31 @@ void Router::processActions(void)
     actionList.clear();
 }
 
+// moveShape can also resize or reshape an obstacle. Check all vertices
+// before retaining any graph edges from the previous transaction.
+static bool sameTranslation(const ActionInfoList& moves)
+{
+    const ActionInfo& first = moves.front();
+    const Point delta = first.newPoly.at(0) - first.shape()->polygon().at(0);
+    for (const ActionInfo& move : moves)
+    {
+        const Polygon& before = move.shape()->polygon();
+        if (before.size() != move.newPoly.size())
+        {
+            return false;
+        }
+        for (size_t i = 0; i < before.size(); ++i)
+        {
+            if (move.newPoly.at(i) - before.at(i) != delta)
+            {
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+
 bool Router::processTransaction(void)
 {
     // If SimpleRouting, then don't update here.
@@ -645,12 +670,41 @@ bool Router::processTransaction(void)
     {
         return false;
     }
+    // Only pure shape moves with local, non-negative routing costs permit
+    // reuse. Check before processActions adds updates for attached pins.
+    std::vector<Box> changedAreas;
+    if (!m_settings_changes && SelectiveReroute && InvisibilityGrph &&
+            !RubberBandRouting && !PartialFeedback && !m_allows_orthogonal_routing &&
+            m_hyperedge_rerouter.count() == 0 && clusterRefs.empty() &&
+            !routingParameter(crossingPenalty) && !routingParameter(fixedSharedPathPenalty) &&
+            !routingParameter(anglePenalty) && !routingParameter(reverseDirectionPenalty) &&
+            std::all_of(actionList.begin(), actionList.end(),
+                    [](const ActionInfo& action) { return action.type == ShapeMove; }))
+    {
+        // Keep disjoint moves separate so the space between them does not
+        // cause unrelated routes to be regenerated.
+        changedAreas.reserve(actionList.size());
+        for (const ActionInfo& action : actionList)
+        {
+            Box area = action.shape()->routingPolygon().offsetBoundingBox(0);
+            const Box after = action.newPoly.offsetPolygon(
+                    routingParameter(shapeBufferDistance)).offsetBoundingBox(0);
+            area.min.x = std::min(area.min.x, after.min.x);
+            area.min.y = std::min(area.min.y, after.min.y);
+            area.max.x = std::max(area.max.x, after.max.x);
+            area.max.y = std::max(area.max.y, after.max.y);
+            changedAreas.push_back(area);
+        }
+    }
     m_settings_changes = false;
 
-    processActions();
+    // Nonempty changedAreas already guarantees a pure polyline move.
+    const bool translating = changedAreas.size() > 1 && UseLeesAlgorithm &&
+            sameTranslation(actionList);
+    processActions(translating);
 
     m_static_orthogonal_graph_invalidated = true;
-    rerouteAndCallbackConnectors();
+    rerouteAndCallbackConnectors(changedAreas);
 
     return true;
 }
@@ -918,10 +972,78 @@ void Router::attachedShapes(IntList &shapes, const unsigned int shapeId,
 }
 
 
+bool Router::canReusePinRoute(const ConnRef *conn,
+        const std::vector<Box>& changedAreas) const
+{
+    // Alternative or exclusive pins may be reassigned even when their
+    // shapes did not move. Only reuse routes with two unambiguous pins.
+    const auto singlePin = [](const ConnEnd *end) {
+        return end->m_active_pin && !end->m_active_pin->isExclusive() &&
+                end->shape() && end->m_anchor_obj->m_connection_pins.size() == 1;
+    };
+    const PolyLine& route = conn->m_route;
+    if (route.size() < 2 || !conn->m_checkpoints.empty() ||
+            !singlePin(conn->m_src_connend) || !singlePin(conn->m_dst_connend))
+    {
+        return false;
+    }
+
+    // The attachment costs of the two pins do not change. Bound the
+    // cost of the old route by charging for every bend, allowing a double
+    // penalty for reversals. The final helper edge is free in A*.
+    const double penalty = routingParameter(segmentPenalty);
+    double upper = (conn->m_src_vert->point == route.ps.front()) ? 0 : 2 * penalty;
+    for (size_t i = 1; i < route.size(); ++i)
+    {
+        const Point& a = route.ps[i - 1];
+        const Point& b = route.ps[i];
+        upper += euclideanDist(a, b);
+        if (i > 1)
+        {
+            const Point& prev = route.ps[i - 2];
+            const double dot = (a.x - prev.x) * (b.x - a.x) +
+                               (a.y - prev.y) * (b.y - a.y);
+            upper += (dot < 0) ? 2 * penalty : penalty;
+        }
+    }
+
+    // Reuse is safe only when every moved obstacle is too far away.
+    for (const Box& area : changedAreas)
+    {
+        // A changed path must visit the old or the new obstacle. For any
+        // point in their enclosing box, bound the two distances from below
+        // by projecting onto the directions from the endpoints to the centre.
+        // The sum of projections is linear, so its minimum is at a corner.
+        const double halfWidth = (area.max.x - area.min.x) / 2;
+        const double halfHeight = (area.max.y - area.min.y) / 2;
+        const Point centre(area.min.x + halfWidth, area.min.y + halfHeight);
+        double lower = 0;
+        double dx = 0;
+        double dy = 0;
+        for (const Point *end : {&route.ps.front(), &route.ps.back()})
+        {
+            const double distance = euclideanDist(*end, centre);
+            if (distance > 0)
+            {
+                lower += distance;
+                dx += (centre.x - end->x) / distance;
+                dy += (centre.y - end->y) / distance;
+            }
+        }
+        lower -= halfWidth * std::abs(dx) + halfHeight * std::abs(dy);
+        if (!(lower > upper + 1e-7))
+        {
+            return false;
+        }
+    }
+    return true;
+}
+
+
     // It's intended this function is called after visibility changes 
     // resulting from shape movement have happened.  It will alert 
     // rerouted connectors (via a callback) that they need to be redrawn.
-void Router::rerouteAndCallbackConnectors(void)
+void Router::rerouteAndCallbackConnectors(const std::vector<Box>& changedAreas)
 {
     ConnRefList reroutedConns;
     ConnRefList::const_iterator fin = connRefs.end();
@@ -933,7 +1055,18 @@ void Router::rerouteAndCallbackConnectors(void)
 
     for (ConnRefList::const_iterator i = connRefs.begin(); i != fin; ++i) 
     {
-        (*i)->freeActivePins();
+        ConnRef *conn = *i;
+        if (conn->m_type == ConnType_PolyLine && conn->m_src_connend && conn->m_dst_connend)
+        {
+            if (!changedAreas.empty() && !conn->m_needs_reroute_flag && !conn->m_false_path &&
+                    canReusePinRoute(conn, changedAreas))
+            {
+                // Keep both the current path and its pin registrations.
+                continue;
+            }
+            conn->m_needs_reroute_flag = true;
+        }
+        conn->freeActivePins();
     }
 
     // Calculate and return connectors that are part of hyperedges and will
@@ -1551,6 +1684,7 @@ void Router::newBlockingShape(const Polygon& poly, int pid)
 {
     // o  Check all visibility edges to see if this one shape
     //    blocks them.
+    const Box bounds = poly.offsetBoundingBox(0);
     EdgeInf *finish = visGraph.end();
     for (EdgeInf *iter = visGraph.begin(); iter != finish ; )
     {
@@ -1565,6 +1699,14 @@ void Router::newBlockingShape(const Polygon& poly, int pid)
             std::pair<Point, Point> points(tmp->points());
             Point e1 = points.first;
             Point e2 = points.second;
+            // A segment entirely beyond one side cannot hit this obstacle.
+            if ((e1.x < bounds.min.x && e2.x < bounds.min.x) ||
+                (e1.x > bounds.max.x && e2.x > bounds.max.x) ||
+                (e1.y < bounds.min.y && e2.y < bounds.min.y) ||
+                (e1.y > bounds.max.y && e2.y > bounds.max.y))
+            {
+                continue;
+            }
             bool blocked = false;
 
             bool countBorder = false;
@@ -1616,21 +1758,7 @@ void Router::checkAllBlockedEdges(int pid)
 {
     COLA_ASSERT(InvisibilityGrph);
 
-    for (EdgeInf *iter = invisGraph.begin(); iter != invisGraph.end() ; )
-    {
-        EdgeInf *tmp = iter;
-        iter = iter->lstNext;
-
-        if (tmp->blocker() == -1)
-        {
-            tmp->alertConns();
-            tmp->checkVis();
-        }
-        else if (tmp->blocker() == pid)
-        {
-            tmp->checkVis();
-        }
-    }
+    invisGraph.recheckBlocked(pid);
 }
 
 
