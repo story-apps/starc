@@ -327,108 +327,7 @@ void AudioplayTextEdit::addParagraph(BusinessLayer::TextParagraphType _type)
 void AudioplayTextEdit::addParagraph(BusinessLayer::TextParagraphType _type,
                                      const QTextCursor& _cursor)
 {
-    QString mimeDataToMove;
-
-    //
-    // Выводим курсор за пределы таблицы, чтобы вставка происходила за её пределами и не создавались
-    // многоуровневые таблицы
-    //
-    if (BusinessLayer::TextCursor cursor = _cursor; cursor.inTable()) {
-        //
-        // Курсор обязательно должен быть во второй колонке
-        //
-        Q_ASSERT(!cursor.inFirstColumn());
-
-        //
-        // Если до конца блока есть текст вырезаем его
-        //
-        cursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
-        if (cursor.hasSelection()) {
-            mimeDataToMove = d->document.mimeFromSelection(cursor.selectionInterval().from,
-                                                           cursor.selectionInterval().to);
-            cursor.removeSelectedText();
-        }
-
-        //
-        // Выходим из таблицы
-        //
-        cursor.movePosition(QTextCursor::NextBlock);
-        Q_ASSERT(!cursor.inTable());
-
-        setTextCursorForced(cursor);
-    }
-
-    //
-    // Если изменяется заголовок изолированного элемента, то снимаем изоляцию на время
-    // операции, а после изолируем предшествующий текущему элемент, либо его родителя
-    //
-    const QSet<TextParagraphType> headerTypes = {
-        TextParagraphType::SceneHeading,    TextParagraphType::BeatHeading,
-        TextParagraphType::SequenceHeading, TextParagraphType::SequenceFooter,
-        TextParagraphType::ActHeading,      TextParagraphType::ActFooter,
-    };
-
-    const auto currentTypeIsHeader = headerTypes.contains(currentParagraphType());
-    const auto targetTypeIsHeader = headerTypes.contains(_type);
-    const auto needReisolate = (currentTypeIsHeader || targetTypeIsHeader)
-        && d->document.visibleTopLeveLItem().isValid();
-    if (needReisolate) {
-        d->document.setVisibleTopLevelItem({});
-    }
-
-    //
-    // Вставляем параграф на уровне модели
-    //
-    const auto insertTable = (_type == TextParagraphType::Character
-                              || _type == TextParagraphType::Dialogue)
-        && !textCursor().hasSelection() && textCursor().atBlockEnd();
-    if (insertTable) {
-        setTextCursor(d->document.addDialogueTable(textCursor(), _type));
-    } else {
-        d->document.addParagraph(_type, textCursor());
-    }
-
-    //
-    // ... при необходимости восстанавливаем режим изоляции
-    //
-    if (needReisolate) {
-        d->document.setVisibleTopLevelItem(d->document.itemIndex(textCursor().block()));
-    }
-
-    //
-    // Если вставляется персонаж, то разделяем страницу, для добавления реплики
-    //
-    if (!insertTable && _type == BusinessLayer::TextParagraphType::Character) {
-        const auto cursorPosition = textCursor().position();
-        d->document.splitParagraph(textCursor());
-        auto cursor = textCursor();
-        cursor.setPosition(cursorPosition + 1); // +1 чтобы войти внутрь таблицы
-        setTextCursor(cursor);
-        cursor.movePosition(QTextCursor::NextBlock);
-        d->document.setParagraphType(BusinessLayer::TextParagraphType::Dialogue, cursor);
-    }
-    //
-    // Если вставляется реплика, то разделяем страницу и ставим курсор во вторую колонку
-    //
-    else if (!insertTable && _type == BusinessLayer::TextParagraphType::Dialogue) {
-        const auto cursorPosition = textCursor().position();
-        d->document.splitParagraph(textCursor());
-        auto cursor = textCursor();
-        cursor.setPosition(cursorPosition + 1); // +1 чтобы войти внутрь таблицы
-        setTextCursor(cursor);
-        d->document.setParagraphType(BusinessLayer::TextParagraphType::Character, cursor);
-        cursor.movePosition(QTextCursor::NextBlock);
-        d->document.setParagraphType(BusinessLayer::TextParagraphType::Dialogue, cursor);
-        setTextCursor(cursor);
-    }
-
-    //
-    // Вставляем вырезанные данные
-    //
-    if (!mimeDataToMove.isEmpty()) {
-        d->document.insertFromMime(textCursor().position(), mimeDataToMove);
-    }
-
+    insertScriptParagraph(d->document, _type, _cursor, true);
     emit paragraphTypeChanged();
 }
 
@@ -861,20 +760,7 @@ void AudioplayTextEdit::paintEvent(QPaintEvent* _event)
     //
     // Определим начальный блок на экране
     //
-    QTextBlock topBlock = document()->lastBlock();
-    {
-        const auto topCursor = cursorForPositionReimpl(viewport()->mapFromParent(QPoint(0, 0)));
-        if (topBlock.blockNumber() > topCursor.block().blockNumber()) {
-            topBlock = topCursor.block();
-        }
-    }
-    //
-    // Начинаем с первой колонки, даже если на верхней границе видна только
-    // часть длинной реплики. Цвета сцены можно получить у самого блока.
-    //
-    if (const auto table = QTextCursor(topBlock).currentTable()) {
-        topBlock = table->firstCursorPosition().block();
-    }
+    const auto topBlock = firstBlockForDialoguePainting();
 
     //
     // Определим последний блок на экране

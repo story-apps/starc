@@ -11,13 +11,11 @@
 #include <domain/document_object.h>
 
 #include <QKeyEvent>
-#include <QSet>
 #include <QStringList>
 #include <QStringListModel>
 #include <QTextBlock>
 #include <QTimer>
 
-using BusinessLayer::TextBlockStyle;
 using BusinessLayer::TextParagraphType;
 using Ui::AudioplayTextEdit;
 
@@ -293,58 +291,13 @@ void CharacterHandler::complete(const QString& _currentBlockText,
         return;
     }
 
-    //
-    // Получим модель подсказок для текущей секции и выведем пользователю
-    //
-    QAbstractItemModel* sectionModel = 0;
-    //
-    // ... в соответствии со введённым в секции текстом
-    //
-    QString sectionText;
-
-    QStringList charactersToComplete;
-    QSet<QString> seen;
-    //
-    // Для подсказок нужен только текст блоков. Перемещение курсора через все
-    // ячейки длинной сцены заставляет Qt вычислять его положение в каждой из них.
-    //
-    for (auto block = editor()->textCursor().block().previous(); block.isValid();
-         block = block.previous()) {
-        const auto type = TextBlockStyle::forBlock(block);
-        if (type == TextParagraphType::SceneHeading) {
-            break;
-        }
-        if (type != TextParagraphType::Character) {
-            continue;
-        }
-        const auto name = BusinessLayer::AudioplayCharacterParser::name(block.text());
-        if (name.isEmpty() || seen.contains(name)) {
-            continue;
-        }
-        seen.insert(name);
-        // Собеседника последнего говорившего предлагаем первым.
-        if (charactersToComplete.size() == 1) {
-            charactersToComplete.prepend(name);
-        } else {
-            charactersToComplete.append(name);
-        }
+    const auto suggestions = editor()->characterSuggestions(
+        editor()->characters(), TextParagraphType::SceneHeading,
+        BusinessLayer::AudioplayCharacterParser::name);
+    if (m_completerModel->stringList() != suggestions) {
+        m_completerModel->setStringList(suggestions);
     }
-
-    if (const auto characters = editor()->characters()) {
-        for (int row = 0; row < characters->rowCount(); ++row) {
-            const auto name = characters->index(row, 0).data().toString();
-            if (!seen.contains(name)) {
-                seen.insert(name);
-                charactersToComplete.append(name);
-            }
-        }
-    }
-
-    if (m_completerModel->stringList() != charactersToComplete) {
-        m_completerModel->setStringList(charactersToComplete);
-    }
-    sectionModel = m_completerModel;
-    sectionText = BusinessLayer::AudioplayCharacterParser::name(_currentBlockText);
+    const auto sectionText = BusinessLayer::AudioplayCharacterParser::name(_currentBlockText);
 
     //
     // Дополним текст
@@ -359,8 +312,8 @@ void CharacterHandler::complete(const QString& _currentBlockText,
     //
     QMetaObject::invokeMethod(
         editor(),
-        [this, sectionModel, sectionText, cursorMovement] {
-            editor()->complete(sectionModel, sectionText, cursorMovement);
+        [this, sectionText, cursorMovement] {
+            editor()->complete(m_completerModel, sectionText, cursorMovement);
         },
         Qt::QueuedConnection);
 }

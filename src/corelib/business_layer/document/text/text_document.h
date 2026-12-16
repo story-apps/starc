@@ -102,6 +102,11 @@ public:
     void addParagraph(BusinessLayer::TextParagraphType _type, TextCursor _cursor);
 
     /**
+     * @brief Добавить за текущим блоком пустую таблицу и вернуть курсор в нужной колонке
+     */
+    QTextCursor addDialogueTable(TextCursor _cursor, TextParagraphType _type);
+
+    /**
      * @brief Установить тип блока для заданного курсора
      */
     void setParagraphType(BusinessLayer::TextParagraphType _type, const TextCursor& _cursor);
@@ -171,16 +176,16 @@ protected:
      */
     virtual void processModelReset();
 
-    /**
-     * @brief Вставить таблицу в заданном курсоре
-     */
-    void insertTable(const TextCursor& _cursor);
-
 private:
     /**
      * @brief Обновить содержимое модели, при изменение текста документа
      */
     void updateModelOnContentChange(int _position, int _charsRemoved, int _charsAdded);
+
+    /**
+     * @brief Вставить таблицу в заданном курсоре
+     */
+    void insertTable(const TextCursor& _cursor);
 
     /**
      * @brief Задать состояние изменения документа

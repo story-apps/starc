@@ -70,6 +70,7 @@ public:
 
     QPointer<BusinessLayer::StageplayTextModel> model;
     BusinessLayer::StageplayTextDocument document;
+    KeyProcessingLayer::KeyPressHandlerFacade keyHandler;
 
     bool showBlockNumbers = false;
     bool continueBlockNumber = false;
@@ -85,6 +86,7 @@ public:
 
 StageplayTextEdit::Implementation::Implementation(StageplayTextEdit* _q)
     : q(_q)
+    , keyHandler(_q)
 {
 }
 
@@ -325,106 +327,8 @@ void StageplayTextEdit::addParagraph(BusinessLayer::TextParagraphType _type)
 void StageplayTextEdit::addParagraph(BusinessLayer::TextParagraphType _type,
                                      const QTextCursor& _cursor)
 {
-    QString mimeDataToMove;
-
-    //
-    // Выводим курсор за пределы таблицы, чтобы вставка происходила за её пределами и не создавались
-    // многоуровневые таблицы
-    //
-    if (BusinessLayer::TextCursor cursor = _cursor; cursor.inTable()) {
-        //
-        // Курсор обязательно должен быть во второй колонке
-        //
-        Q_ASSERT(!cursor.inFirstColumn());
-
-        //
-        // Если до конца блока есть текст вырезаем его
-        //
-        cursor.movePosition(QTextCursor::EndOfBlock, QTextCursor::KeepAnchor);
-        if (cursor.hasSelection()) {
-            mimeDataToMove = d->document.mimeFromSelection(cursor.selectionInterval().from,
-                                                           cursor.selectionInterval().to);
-            cursor.removeSelectedText();
-        }
-
-        //
-        // Выходим из таблицы
-        //
-        cursor.movePosition(QTextCursor::NextBlock);
-        Q_ASSERT(!cursor.inTable());
-
-        setTextCursorForced(cursor);
-    }
-
-    //
-    // Если изменяется заголовок изолированного элемента, то снимаем изоляцию на время
-    // операции, а после изолируем предшествующий текущему элемент, либо его родителя
-    //
-    const QSet<TextParagraphType> headerTypes = {
-        TextParagraphType::SceneHeading,    TextParagraphType::BeatHeading,
-        TextParagraphType::SequenceHeading, TextParagraphType::SequenceFooter,
-        TextParagraphType::ActHeading,      TextParagraphType::ActFooter,
-    };
-
-    const auto currentTypeIsHeader = headerTypes.contains(currentParagraphType());
-    const auto targetTypeIsHeader = headerTypes.contains(_type);
-    const auto needReisolate = (currentTypeIsHeader || targetTypeIsHeader)
-        && d->document.visibleTopLeveLItem().isValid();
-    if (needReisolate) {
-        d->document.setVisibleTopLevelItem({});
-    }
-
-    //
-    // Вставляем параграф на уровне модели
-    //
-    d->document.addParagraph(_type, textCursor());
-
-    //
-    // ... при необходимости восстанавливаем режим изоляции
-    //
-    if (needReisolate) {
-        d->document.setVisibleTopLevelItem(d->document.itemIndex(textCursor().block()));
-    }
-
-    //
-    // Если диалоги нужно размещать в таблице, переметим добавляемый диалог в таблицу
-    //
-    if (d->stageplayTemplate().placeDialoguesInTable()) {
-        //
-        // Если вставляется персонаж, то разделяем страницу, для добавления реплики
-        //
-        if (_type == BusinessLayer::TextParagraphType::Character) {
-            const auto cursorPosition = textCursor().position();
-            d->document.splitParagraph(textCursor());
-            auto cursor = textCursor();
-            cursor.setPosition(cursorPosition + 1); // +1 чтобы войти внутрь таблицы
-            setTextCursor(cursor);
-            cursor.movePosition(QTextCursor::NextBlock);
-            d->document.setParagraphType(BusinessLayer::TextParagraphType::Dialogue, cursor);
-        }
-        //
-        // Если вставляется реплика, то разделяем страницу и ставим курсор во вторую колонку
-        //
-        else if (_type == BusinessLayer::TextParagraphType::Dialogue) {
-            const auto cursorPosition = textCursor().position();
-            d->document.splitParagraph(textCursor());
-            auto cursor = textCursor();
-            cursor.setPosition(cursorPosition + 1); // +1 чтобы войти внутрь таблицы
-            setTextCursor(cursor);
-            d->document.setParagraphType(BusinessLayer::TextParagraphType::Character, cursor);
-            cursor.movePosition(QTextCursor::NextBlock);
-            d->document.setParagraphType(BusinessLayer::TextParagraphType::Dialogue, cursor);
-            setTextCursor(cursor);
-        }
-    }
-
-    //
-    // Вставляем вырезанные данные
-    //
-    if (!mimeDataToMove.isEmpty()) {
-        d->document.insertFromMime(textCursor().position(), mimeDataToMove);
-    }
-
+    insertScriptParagraph(d->document, _type, _cursor,
+                          d->stageplayTemplate().placeDialoguesInTable());
     emit paragraphTypeChanged();
 }
 
@@ -725,22 +629,22 @@ void StageplayTextEdit::keyPressEvent(QKeyEvent* _event)
     //
     // Получим обработчик
     //
-    auto handler = KeyProcessingLayer::KeyPressHandlerFacade::instance(this);
+    auto& handler = d->keyHandler;
 
     //
     // Подготовка к обработке
     //
-    handler->prepare(_event);
+    handler.prepare(_event);
 
     //
     // Предварительная обработка
     //
-    handler->prepareForHandle(_event);
+    handler.prepareForHandle(_event);
 
     //
     // Отправить событие в базовый класс
     //
-    if (handler->needSendEventToBaseClass()) {
+    if (handler.needSendEventToBaseClass()) {
         const int positionBeforeEventHandling = textCursor().position();
         if (keyPressEventReimpl(_event)) {
             _event->accept();
@@ -758,7 +662,7 @@ void StageplayTextEdit::keyPressEvent(QKeyEvent* _event)
     // Обработка
     //
     if (!_event->isAccepted()) {
-        handler->handle(_event);
+        handler.handle(_event);
         updateTypewriterScroll();
     }
 
@@ -770,15 +674,15 @@ void StageplayTextEdit::keyPressEvent(QKeyEvent* _event)
     //
     // Убедимся, что курсор виден
     //
-    if (handler->needEnsureCursorVisible()) {
+    if (handler.needEnsureCursorVisible()) {
         ensureCursorVisible();
     }
 
     //
     // Подготовим следующий блок к обработке
     //
-    if (handler->needPrehandle()) {
-        handler->prehandle();
+    if (handler.needPrehandle()) {
+        handler.prehandle();
     }
 }
 
@@ -845,21 +749,7 @@ void StageplayTextEdit::paintEvent(QPaintEvent* _event)
     //
     // Определим начальный блок на экране
     //
-    QTextBlock topBlock = document()->lastBlock();
-    {
-        const auto topCursor = cursorForPositionReimpl(viewport()->mapFromParent(QPoint(0, 0)));
-        if (topBlock.blockNumber() > topCursor.block().blockNumber()) {
-            topBlock = topCursor.block();
-        }
-    }
-    //
-    // ... идём до начала сцены
-    //
-    while (TextBlockStyle::forBlock(topBlock) != TextParagraphType::SceneHeading
-           && TextBlockStyle::forBlock(topBlock) != TextParagraphType::SequenceHeading
-           && topBlock != document()->firstBlock()) {
-        topBlock = topBlock.previous();
-    }
+    const auto topBlock = firstBlockForDialoguePainting();
 
     //
     // Определим последний блок на экране
@@ -905,7 +795,7 @@ void StageplayTextEdit::paintEvent(QPaintEvent* _event)
         const QRectF viewportGeometry = viewport()->geometry();
         int previousSceneBlockBottom = 0;
         int lastSceneBlockBottom = 0;
-        QVector<QColor> lastSceneColors;
+        auto lastSceneColors = d->document.itemColors(topBlock);
         QColor lastCharacterColor;
         int lastCharacterColorWithNumberRectBottom = 0;
 

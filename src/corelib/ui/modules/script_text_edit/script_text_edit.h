@@ -2,6 +2,11 @@
 
 #include <ui/widgets/text_edit/base/base_text_edit.h>
 
+namespace BusinessLayer {
+class TextDocument;
+enum class TextParagraphType;
+}
+
 namespace Domain {
 struct CursorInfo;
 }
@@ -36,7 +41,27 @@ public:
      */
     void setCollaboratorsCursors(const QVector<Domain::CursorInfo>& _cursors);
 
+    /**
+     * @brief Список персонажей для подсказок с учётом последних реплик сцены или страницы
+     */
+    QStringList characterSuggestions(const QAbstractItemModel* _characters,
+                                     BusinessLayer::TextParagraphType _boundary,
+                                     QString (*_name)(const QString&),
+                                     const QStringList& _commonCharacters = {}) const;
+
 protected:
+    /**
+     * @brief Вставить абзац с учётом табличного оформления диалогов
+     */
+    void insertScriptParagraph(BusinessLayer::TextDocument& _document,
+                               BusinessLayer::TextParagraphType _type, const QTextCursor& _cursor,
+                               bool _placeDialoguesInTable);
+
+    /**
+     * @brief Первый блок для отрисовки декораций с учётом начала видимой реплики
+     */
+    QTextBlock firstBlockForDialoguePainting() const;
+
     /**
      * @brief Сохранить и восстановить состояние редактора
      */

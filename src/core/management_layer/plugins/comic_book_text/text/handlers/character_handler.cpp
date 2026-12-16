@@ -18,7 +18,6 @@
 #include <QTimer>
 
 using BusinessLayer::ComicBookCharacterParser;
-using BusinessLayer::TextBlockStyle;
 using BusinessLayer::TextParagraphType;
 using Ui::ComicBookTextEdit;
 
@@ -360,82 +359,26 @@ void CharacterHandler::complete(const QString& _currentBlockText,
         return;
     }
 
-    //
-    // Получим модель подсказок для текущей секции и выведем пользователю
-    //
-    QAbstractItemModel* sectionModel = 0;
-    //
-    // ... в соответствии со введённым в секции текстом
-    //
+    QStringList suggestions;
     QString sectionText;
-
-    QTextCursor cursor = editor()->textCursor();
     switch (ComicBookCharacterParser::section(_cursorBackwardText)) {
     case ComicBookCharacterParser::SectionName: {
-        QStringList charactersToComplete;
-        //
-        // Определим персонажей сцены
-        //
-        cursor.movePosition(QTextCursor::PreviousBlock);
-        while (!cursor.atStart()
-               && TextBlockStyle::forBlock(cursor.block()) != TextParagraphType::PageHeading) {
-            if (TextBlockStyle::forBlock(cursor.block()) == TextParagraphType::Character) {
-                const QString characterName = ComicBookCharacterParser::name(cursor.block().text());
-                if (!characterName.isEmpty() && !charactersToComplete.contains(characterName)
-                    && !editor()->dictionaries()->commonCharacters().contains(characterName)) {
-                    //
-                    // Персонажа, который говорил встречный диалог ставим выше,
-                    // т.к. высока вероятность того, что они общаются
-                    //
-                    if (charactersToComplete.size() == 1) {
-                        charactersToComplete.prepend(characterName);
-                    }
-                    //
-                    // Остальных персонажей наполняем просто по очереди в тексте
-                    //
-                    else {
-                        charactersToComplete.append(characterName);
-                    }
-                }
-            }
-            cursor.movePosition(QTextCursor::PreviousBlock);
-            cursor.movePosition(QTextCursor::StartOfBlock);
-        }
-
-        //
-        // Все остальные персонажи
-        //
-        for (int characterRow = 0; characterRow < editor()->characters()->rowCount();
-             ++characterRow) {
-            const auto characterIndex = editor()->characters()->index(characterRow, 0);
-            const auto characterName
-                = editor()->characters()->data(characterIndex, Qt::DisplayRole).toString();
-            if (!charactersToComplete.contains(characterName)) {
-                charactersToComplete.append(characterName);
-            }
-        }
-
-        //
-        // Специфичные для комикса элементы
-        //
-        charactersToComplete.append(editor()->dictionaries()->commonCharacters());
-
-        m_completerModel->setStringList(charactersToComplete);
-        sectionModel = m_completerModel;
+        suggestions = editor()->characterSuggestions(
+            editor()->characters(), TextParagraphType::PageHeading, ComicBookCharacterParser::name,
+            editor()->dictionaries()->commonCharacters());
         sectionText = ComicBookCharacterParser::name(_currentBlockText);
         break;
     }
-
     case ComicBookCharacterParser::SectionState: {
-        m_completerModel->setStringList(editor()->dictionaries()->characterExtensions());
-        sectionModel = m_completerModel;
+        suggestions = editor()->dictionaries()->characterExtensions();
         sectionText = ComicBookCharacterParser::extension(_currentBlockText);
         break;
     }
-
-    default: {
-        break;
+    default:
+        return;
     }
+    if (m_completerModel->stringList() != suggestions) {
+        m_completerModel->setStringList(suggestions);
     }
 
     //
@@ -449,8 +392,8 @@ void CharacterHandler::complete(const QString& _currentBlockText,
     // ... дополняем, когда цикл обработки событий выполнится, чтобы позиция курсора
     //     корректно определилась после изменения текста
     //
-    QTimer::singleShot(0, editor(), [this, sectionModel, sectionText, cursorMovement] {
-        editor()->complete(sectionModel, sectionText, cursorMovement);
+    QTimer::singleShot(0, editor(), [this, sectionText, cursorMovement] {
+        editor()->complete(m_completerModel, sectionText, cursorMovement);
     });
 }
 
