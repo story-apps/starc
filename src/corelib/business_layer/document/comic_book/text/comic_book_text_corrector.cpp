@@ -539,39 +539,10 @@ void ComicBookTextCorrector::Implementation::correctCharactersNames(int _positio
 
 void ComicBookTextCorrector::Implementation::correctBlocksNumbers(int _position, int _charsChanged)
 {
-    //
-    // Определим границы работы алгоритма
-    //
-    int startPosition = 0;
-    int endPosition = document()->characterCount();
-
-    //
-    // Начинаем работу с документом
-    //
+    // Изменение структуры может сдвинуть номера следующих страниц и панелей.
     TextCursor cursor(document());
     cursor.beginEditBlock();
 
-    //
-    // Расширим выделение
-    //
-    // ... от начала сцены
-    //
-    QVector<TextParagraphType> sceneBorders
-        = { TextParagraphType::PageHeading, TextParagraphType::PanelHeading,
-            TextParagraphType::SequenceHeading, TextParagraphType::SequenceFooter };
-    QTextBlock block = document()->findBlock(startPosition);
-    while (block != document()->begin()) {
-        const auto blockType = TextBlockStyle::forBlock(block);
-        if (sceneBorders.contains(blockType)) {
-            break;
-        }
-
-        block = block.previous();
-    }
-
-    //
-    // Корректируем номера блоков в изменённой части документа
-    //
     auto itemFromBlock = [](const QTextBlock& _block) -> TextModelItem* {
         if (_block.userData() == nullptr) {
             return {};
@@ -587,32 +558,23 @@ void ComicBookTextCorrector::Implementation::correctBlocksNumbers(int _position,
     const auto changeEnd = _position + _charsChanged;
     const auto isMultipleBlocksChanged
         = _charsChanged > 1 && document()->findBlock(_position) != document()->findBlock(changeEnd);
-    do {
+    for (auto block = document()->begin(); block.isValid(); block = block.next()) {
         const auto blockType = TextBlockStyle::forBlock(block);
-
-        //
-        // Пропускаем пустые блоки и блоки, которые редактируется в данный момент
-        //
-        const auto blockEndPosition = block.position() + block.text().length() + 1;
-        if ( // пустые строки
-            block.text().isEmpty()
-            // строки, которые редактируются в данный момент, за исключением кейсов, когда
-            // нажимается энтер/таб в конце строки и курсор переходит на следующую строку, а также
-            // при вставке текста из буфера обмена - кода изменение затрагивает несколько блоков
-            || (!isMultipleBlocksChanged
-                && ((block.position() <= _position
-                     && changeEnd <= blockEndPosition) // изменение внутри блока
-                    || (_position <= block.position()
-                        && blockEndPosition <= changeEnd))) // входит в блок слева
-        ) {
-            block = block.next();
-            if (block.isValid()) {
-                continue;
-            }
-            break;
+        if (blockType != TextParagraphType::PageHeading
+            && blockType != TextParagraphType::PanelHeading
+            && blockType != TextParagraphType::Character) {
+            continue;
         }
 
-        const int blockTextSourceLength = block.text().length();
+        // Пропускаем пустые и редактируемые блоки. При вставке нескольких
+        // абзацев за одну операцию нужно проверить и новые номера.
+        const auto blockEnd = block.position() + block.length();
+        if (block.length() == 1
+            || (!isMultipleBlocksChanged
+                && ((block.position() <= _position && changeEnd <= blockEnd)
+                    || (_position <= block.position() && blockEnd <= changeEnd)))) {
+            continue;
+        }
 
         switch (blockType) {
         case TextParagraphType::PageHeading: {
@@ -726,26 +688,28 @@ void ComicBookTextCorrector::Implementation::correctBlocksNumbers(int _position,
                     break;
                 }
 
-                if (!textItem->number().has_value()) {
+                const auto dialogueNumber = textItem->number();
+                if (!dialogueNumber.has_value()) {
                     break;
                 }
 
-                //
-                // При необходимости обновляем номер диалога
-                //
-                const auto sourceDialogueNumber = ComicBookCharacterParser::number(block.text());
-                const QString decoration = ". ";
-                const auto textItemNumber = needToShowDialogueNumber
-                    ? QString("%1%2").arg(textItem->number()->value).arg(decoration)
-                    : "";
-                if (sourceDialogueNumber != textItemNumber) {
-                    cursor.setPosition(block.position());
-                    if (!sourceDialogueNumber.isEmpty()) {
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                            sourceDialogueNumber.length() + decoration.length());
-                    }
-                    cursor.insertText(textItemNumber);
+                // Сравниваем номера без точки и пробела. Замена даже идентичного
+                // префикса заставляет Qt заново верстать таблицы при каждом вводе.
+                const auto sourceNumber = ComicBookCharacterParser::number(block.text());
+                const auto number = needToShowDialogueNumber
+                    ? QString::number(dialogueNumber->value)
+                    : QString();
+                if (sourceNumber == number) {
+                    break;
                 }
+
+                const QString decoration = ". ";
+                cursor.setPosition(block.position());
+                if (!sourceNumber.isEmpty()) {
+                    cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
+                                        sourceNumber.length() + decoration.length());
+                }
+                cursor.insertText(number.isEmpty() ? QString() : number + decoration);
             }
             once;
             break;
@@ -755,17 +719,7 @@ void ComicBookTextCorrector::Implementation::correctBlocksNumbers(int _position,
             break;
         }
         }
-
-        //
-        // Если длина текста изменилась, корректируем конечную позицию, чтобы учесть изменение
-        //
-        const int blockTextLength = block.text().length();
-        if (blockTextLength != blockTextSourceLength) {
-            endPosition += blockTextLength - blockTextSourceLength;
-        }
-
-        block = block.next();
-    } while (block.isValid() && block.position() < endPosition);
+    }
 
     cursor.endEditBlock();
 }

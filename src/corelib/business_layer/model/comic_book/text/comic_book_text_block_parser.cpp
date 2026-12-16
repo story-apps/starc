@@ -43,10 +43,16 @@ ComicBookCharacterParser::Section ComicBookCharacterParser::section(const QStrin
 QString ComicBookCharacterParser::number(const QString& _text)
 {
     const auto dotIndex = _text.indexOf(". ");
-    if (dotIndex == -1) {
+    if (dotIndex <= 0) {
         return {};
     }
 
+    // Точка может быть частью имени, например «DR. ZOE».
+    for (int i = 0; i < dotIndex; ++i) {
+        if (!_text.at(i).isDigit()) {
+            return {};
+        }
+    }
     return _text.left(dotIndex);
 }
 
