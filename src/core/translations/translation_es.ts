@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" language="es">
+<TS version="2.1" language="es_419">
 <context>
     <name>AppBar</name>
     <message>
@@ -69,12 +69,12 @@
     <message>
         <location filename="../../corelib/ui/widgets/text_edit/base/base_text_edit.cpp" line="566"/>
         <source>Clear formatting</source>
-        <translation type="unfinished"></translation>
+        <translation>Quitar formato</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/widgets/text_edit/base/base_text_edit.cpp" line="585"/>
         <source>Paste without formatting</source>
-        <translation type="unfinished"></translation>
+        <translation>Pegar sin formato</translation>
     </message>
 </context>
 <context>
@@ -210,7 +210,7 @@
     <message>
         <location filename="../../corelib/business_layer/templates/text_template.cpp" line="219"/>
         <source>Parenthetical</source>
-        <translation>Paréntesis</translation>
+        <translation>Acotación</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/templates/text_template.cpp" line="221"/>
@@ -326,17 +326,17 @@
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_cast_report.cpp" line="356"/>
         <source>Cast report</source>
-        <translation>Reporte de Elenco</translation>
+        <translation>Informe de reparto</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_dialogues_report.cpp" line="357"/>
         <source>Dialogue report</source>
-        <translation>Reporte de Elenco</translation>
+        <translation>Informe de diálogos</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_gender_report.cpp" line="410"/>
         <source>Gender analysis report</source>
-        <translation>Reporte de Análisis de Género</translation>
+        <translation>Informe de análisis de género</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_gender_report.cpp" line="422"/>
@@ -351,7 +351,7 @@
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_location_report.cpp" line="428"/>
         <source>Scene report</source>
-        <translation>Reporte de Escenas</translation>
+        <translation>Informe de escenas</translation>
     </message>
 </context>
 <context>
@@ -443,8 +443,8 @@
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_gender_report.cpp" line="583"/>
         <source>Passed %n time(s)</source>
         <translation>
-            <numerusform>Pasó %n veces</numerusform>
-            <numerusform>Pasó %n vez(s)</numerusform>
+            <numerusform>Se cumple %n vez</numerusform>
+            <numerusform>Se cumple %n veces</numerusform>
         </translation>
     </message>
     <message>
@@ -488,7 +488,7 @@
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_location_report.cpp" line="365"/>
         <source>Location/scene</source>
-        <translation>Localización/escena</translation>
+        <translation>Locación/escena</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_location_report.cpp" line="369"/>
@@ -541,7 +541,7 @@
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_scene_report.cpp" line="414"/>
         <source>Scene report</source>
-        <translation>Reporte de Escenas</translation>
+        <translation>Informe de escenas</translation>
     </message>
 </context>
 <context>
@@ -585,7 +585,7 @@
         <location filename="../../corelib/business_layer/plots/audioplay/audioplay_structure_analysis_plot.cpp" line="251"/>
         <location filename="../../corelib/business_layer/plots/audioplay/audioplay_structure_analysis_plot.cpp" line="336"/>
         <source>Dialogues count</source>
-        <translation>Cantidad de diálogos </translation>
+        <translation>Cantidad de diálogos</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/plots/audioplay/audioplay_structure_analysis_plot.cpp" line="369"/>
@@ -670,7 +670,7 @@
     <message>
         <location filename="../../corelib/business_layer/model/audioplay/audioplay_title_page_model.cpp" line="31"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
 </context>
 <context>
@@ -874,7 +874,7 @@
     <message>
         <location filename="../../corelib/business_layer/export/characters/character_exporter.cpp" line="275"/>
         <source>Hobbies</source>
-        <translation>Hobbies</translation>
+        <translation>Pasatiempos</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/characters/character_exporter.cpp" line="276"/>
@@ -1211,12 +1211,12 @@
     <message>
         <location filename="../../corelib/business_layer/templates/comic_book_template.cpp" line="31"/>
         <source>International template with screenplay like dialogues (page: A4; font: Courier Prime)</source>
-        <translation>Plantilla internacional con diálogos tipo guión (página: A4; fuente Courier Prime)</translation>
+        <translation>Plantilla internacional con diálogos tipo guion (página: A4; fuente Courier Prime)</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/templates/comic_book_template.cpp" line="35"/>
         <source>US template with screenplay like dialogues (page: Letter; font: Courier Prime)</source>
-        <translation>Plantilla USA con diálogos tipo guión (página: Carta; fuente: Courier Prime)</translation>
+        <translation>Plantilla USA con diálogos tipo guion (página: Carta; fuente: Courier Prime)</translation>
     </message>
 </context>
 <context>
@@ -1224,175 +1224,181 @@
     <message>
         <location filename="../../corelib/business_layer/model/comic_book/comic_book_title_page_model.cpp" line="31"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
 </context>
 <context>
     <name>BusinessLayer::ComplianceCheckerImpl</name>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="327"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="336"/>
         <source>Script duration from %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Duración del guion entre %1 y %2</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="337"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="346"/>
         <source>Duration is %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Duración de %1</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="340"/>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="365"/>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="622"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="349"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="374"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="683"/>
         <source>(%1 less)</source>
-        <translation type="unfinished"></translation>
+        <translation>(%1 menos)</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="345"/>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="367"/>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="625"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="354"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="376"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="686"/>
         <source>(%1 more)</source>
-        <translation type="unfinished"></translation>
+        <translation>(%1 más)</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="356"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="365"/>
         <source>Scenes count from %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Entre %1 y %2 escenas</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="363"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="372"/>
         <source>%n scenes</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n escena</numerusform>
+            <numerusform>%n escenas</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="407"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="416"/>
         <source>Characters (%1) should speak in every scene</source>
-        <translation type="unfinished"></translation>
+        <translation>Los personajes (%1) deben tener diálogo en cada escena</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="426"/>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="516"/>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="556"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="435"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="525"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="565"/>
         <source>(%n scenes)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>(%n escena)</numerusform>
+            <numerusform>(%n escenas)</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="441"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="450"/>
         <source>Scenes with more then %n characters</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Escenas con más de %n personaje</numerusform>
+            <numerusform>Escenas con más de %n personajes</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="468"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="477"/>
         <source>Primary locations (%1) should present in %2% of scenes</source>
-        <translation type="unfinished"></translation>
+        <translation>Las locaciones principales (%1) deben aparecer en el %2 % de las escenas</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="491"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="500"/>
         <source>Needed %n more scenes</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Falta %n escena</numerusform>
+            <numerusform>Faltan %n escenas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="498"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="507"/>
         <source>Maximum %n additional locations</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="525"/>
-        <source>%n additional locations (%1 more)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Máximo de %n locación adicional</numerusform>
+            <numerusform>Máximo de %n locaciones adicionales</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="534"/>
+        <source>%n additional locations (%1 more)</source>
+        <translation>
+            <numerusform>%n locación adicional (%1 más)</numerusform>
+            <numerusform>%n locaciones adicionales (%1 más)</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="543"/>
         <source>Minimum %n scenes for additional location</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Mínimo de %n escena por locación adicional</numerusform>
+            <numerusform>Mínimo de %n escenas por locación adicional</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="564"/>
-        <source>%n additional locations has less scenes then needed</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
-    </message>
-    <message>
         <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="573"/>
-        <source>Night scenes in additional locations should be less then %1% of scenes</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="599"/>
-        <source>Needed %n less scenes</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <source>%n additional locations has less scenes then needed</source>
+        <translation>
+            <numerusform>%n locación adicional tiene menos escenas de las necesarias</numerusform>
+            <numerusform>%n locaciones adicionales tienen menos escenas de las necesarias</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="607"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="582"/>
+        <source>Night scenes in additional locations should be less then %1% of scenes</source>
+        <translation>Las escenas nocturnas en locaciones adicionales deben representar menos del %1 % del total</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="608"/>
+        <source>Needed %n less scenes</source>
+        <translation>
+            <numerusform>Sobra %n escena</numerusform>
+            <numerusform>Sobran %n escenas</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="625"/>
+        <source>Long scenes (from %1) shouldn&apos;t be less %2%</source>
+        <translation>Las escenas largas (a partir de %1) deben representar al menos el %2 %</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="668"/>
         <source>Script pages count from %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Guion de entre %1 y %2 páginas</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="619"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="680"/>
         <source>Page count is %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Total de páginas: %1</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="691"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="752"/>
         <source>%1 pages amount from %2% to %3% of all pages</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 debe ocupar entre el %2 % y el %3 % del total de páginas</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="718"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="779"/>
         <source>Other</source>
         <translation>Otro</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="727"/>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="841"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="657"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="788"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="902"/>
         <source>%1% (needed %2 more)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 % (se necesita un aumento de %2)</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="734"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="795"/>
         <source>%1% (needed %2 less)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 % (se necesita una reducción de %2)</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="808"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="869"/>
         <source>Long scenes of %1 (from %2) shouldn&apos;t be less %3%</source>
-        <translation type="unfinished"></translation>
+        <translation>Las escenas largas de %1 (a partir de %2) deben representar al menos el %3 %</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="375"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="384"/>
         <source>Scene duration from %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Duración de cada escena entre %1 y %2</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="396"/>
-        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="457"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="405"/>
+        <location filename="../../corelib/business_layer/compliance/compliance_checker_impl.cpp" line="466"/>
         <source>%1% scenes out of range (%2 from %3)</source>
-        <translation type="unfinished"></translation>
+        <translation>El %1 % de las escenas está fuera del rango (%2 de %3)</translation>
     </message>
 </context>
 <context>
@@ -1505,7 +1511,7 @@
     <message>
         <location filename="../../corelib/business_layer/export/locations/location_exporter.cpp" line="209"/>
         <source>Location</source>
-        <translation>Localización</translation>
+        <translation>Locación</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/locations/location_exporter.cpp" line="210"/>
@@ -1588,7 +1594,7 @@
 <context>
     <name>BusinessLayer::NovelTextModel</name>
     <message>
-        <location filename="../../corelib/business_layer/model/novel/text/novel_text_model.cpp" line="201"/>
+        <location filename="../../corelib/business_layer/model/novel/text/novel_text_model.cpp" line="135"/>
         <source>Novel</source>
         <translation>Novela</translation>
     </message>
@@ -1598,7 +1604,7 @@
     <message>
         <location filename="../../corelib/business_layer/model/novel/novel_title_page_model.cpp" line="27"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
 </context>
 <context>
@@ -1643,12 +1649,12 @@
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_cast_report.cpp" line="445"/>
         <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_cast_report.cpp" line="449"/>
         <source>Cast report</source>
-        <translation>Reporte de Elenco</translation>
+        <translation>Informe de reparto</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_gender_report.cpp" line="458"/>
         <source>Gender analysis report</source>
-        <translation>Reporte de Análisis de Género</translation>
+        <translation>Informe de análisis de género</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_gender_report.cpp" line="470"/>
@@ -1664,7 +1670,7 @@
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_location_report.cpp" line="430"/>
         <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_location_report.cpp" line="457"/>
         <source>Scene report</source>
-        <translation>Reporte de Escenas</translation>
+        <translation>Informe de escenas</translation>
     </message>
 </context>
 <context>
@@ -1693,7 +1699,7 @@
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_dialogues_report.cpp" line="305"/>
         <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_dialogues_report.cpp" line="330"/>
         <source>Parenthetical</source>
-        <translation>Paréntesis</translation>
+        <translation>Acotación</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_dialogues_report.cpp" line="309"/>
@@ -1705,7 +1711,7 @@
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_dialogues_report.cpp" line="364"/>
         <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_dialogues_report.cpp" line="389"/>
         <source>Dialogue report</source>
-        <translation>Reporte de Elenco</translation>
+        <translation>Informe de diálogos</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_dialogues_report.cpp" line="476"/>
@@ -1961,7 +1967,7 @@
     <message>
         <location filename="../../corelib/business_layer/model/screenplay/screenplay_dictionaries_model.cpp" line="655"/>
         <source>Optical FX (Visual FX)</source>
-        <translation>Optical FX (Visual FX)</translation>
+        <translation>Efectos ópticos (efectos visuales)</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/model/screenplay/screenplay_dictionaries_model.cpp" line="656"/>
@@ -2022,8 +2028,8 @@
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_gender_report.cpp" line="631"/>
         <source>Passed %n time(s)</source>
         <translation>
-            <numerusform>Pasó %n veces</numerusform>
-            <numerusform>Pasó %n vez(s)</numerusform>
+            <numerusform>Se cumple %n vez</numerusform>
+            <numerusform>Se cumple %n veces</numerusform>
         </translation>
     </message>
     <message>
@@ -2064,7 +2070,7 @@
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_location_report.cpp" line="367"/>
         <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_location_report.cpp" line="394"/>
         <source>Location/scene</source>
-        <translation>Localización/escena</translation>
+        <translation>Locación/escena</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_location_report.cpp" line="371"/>
@@ -2127,7 +2133,7 @@
         <location filename="../../corelib/business_layer/reports/screenplay/screenplay_scene_report.cpp" line="428"/>
         <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_scene_report.cpp" line="462"/>
         <source>Scene report</source>
-        <translation>Reporte de Escenas</translation>
+        <translation>Informe de escenas</translation>
     </message>
 </context>
 <context>
@@ -2149,98 +2155,98 @@
 <context>
     <name>BusinessLayer::ScreenplaySeriesSummaryReport</name>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="304"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="307"/>
         <source>Paragraph</source>
         <translation>Párrafo</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="309"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="611"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="823"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="312"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="614"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="826"/>
         <source>Words</source>
         <translation>Palabras</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="313"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="377"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="447"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="513"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="316"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="380"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="450"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="516"/>
         <source>Occurrences</source>
         <translation>nº veces usado</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="318"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="382"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="452"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="518"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="321"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="385"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="455"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="521"/>
         <source>Percents</source>
         <translation>Porcentajes</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="372"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="375"/>
         <source>Scene time</source>
         <translation>Momento de la escena</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="395"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="398"/>
         <source>SOUNDSTAGE</source>
-        <translation type="unfinished"></translation>
+        <translation>ESTUDIO DE FILMACIÓN</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="442"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="445"/>
         <source>Scene intro</source>
         <translation>Introducción a escena</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="508"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="511"/>
         <source>Character type</source>
         <translation>Tipo de personaje</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="597"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="600"/>
         <source>Summary report</source>
         <translation>Informe resumido</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="603"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="811"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="606"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="814"/>
         <source>Duration</source>
         <translation>Duración</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="607"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="817"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="610"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="820"/>
         <source>Pages</source>
         <translation>Páginas</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="615"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="828"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="618"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="831"/>
         <source>Characters with/without spaces</source>
         <translation>Caracteres con/sin espacios</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="806"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="809"/>
         <source>Summary statistics</source>
         <translation>Estadísticas resumidas</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="838"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="841"/>
         <source>Text statistics</source>
-        <translation>Estadísticas del documento</translation>
+        <translation>Estadísticas del texto</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="855"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="858"/>
         <source>Scenes statistics</source>
         <translation>Estadísticas por escenas</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="872"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="875"/>
         <source>Locations statistics</source>
-        <translation>Estadísticas por localizaciones</translation>
+        <translation>Estadísticas por locaciones</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="889"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="892"/>
         <source>Characters statistics</source>
         <translation>Estadísticas de personajes</translation>
     </message>
@@ -2286,7 +2292,7 @@
         <location filename="../../corelib/business_layer/plots/screenplay/screenplay_structure_analysis_plot.cpp" line="260"/>
         <location filename="../../corelib/business_layer/plots/screenplay/screenplay_structure_analysis_plot.cpp" line="345"/>
         <source>Dialogues count</source>
-        <translation>Cantidad de diálogos </translation>
+        <translation>Cantidad de diálogos</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/plots/screenplay/screenplay_structure_analysis_plot.cpp" line="378"/>
@@ -2297,105 +2303,105 @@
 <context>
     <name>BusinessLayer::ScreenplaySummaryReport</name>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="286"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="289"/>
         <source>Paragraph</source>
         <translation>Párrafo</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_summary_report.cpp" line="503"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="290"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="579"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="788"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="293"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="582"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="791"/>
         <source>Words</source>
         <translation>Palabras</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="294"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="355"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="422"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="486"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="297"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="358"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="425"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="489"/>
         <source>Occurrences</source>
         <translation>nº veces usado</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="298"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="359"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="426"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="490"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="301"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="362"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="429"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="493"/>
         <source>Percents</source>
         <translation>Porcentajes</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="351"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="354"/>
         <source>Scene time</source>
         <translation>Momento de la escena</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="372"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="375"/>
         <source>SOUNDSTAGE</source>
-        <translation type="unfinished"></translation>
+        <translation>ESTUDIO DE FILMACIÓN</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="418"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="421"/>
         <source>Scene intro</source>
         <translation>Introducción a escena</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="482"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="485"/>
         <source>Character type</source>
         <translation>Tipo de personaje</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="568"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="571"/>
         <source>Summary report</source>
         <translation>Informe resumido</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_summary_report.cpp" line="489"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="774"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="777"/>
         <source>Summary statistics</source>
         <translation>Estadísticas resumidas</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_summary_report.cpp" line="493"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="573"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="778"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="576"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="781"/>
         <source>Duration</source>
         <translation>Duración</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_summary_report.cpp" line="498"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="576"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="783"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="579"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="786"/>
         <source>Pages</source>
         <translation>Páginas</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_summary_report.cpp" line="508"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="583"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="793"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="586"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="796"/>
         <source>Characters with/without spaces</source>
         <translation>Caracteres con/sin espacios</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_summary_report.cpp" line="519"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="804"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="807"/>
         <source>Text statistics</source>
-        <translation>Estadísticas del documento</translation>
+        <translation>Estadísticas del texto</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="821"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="824"/>
         <source>Scenes statistics</source>
         <translation>Estadísticas por escenas</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="837"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="840"/>
         <source>Locations statistics</source>
-        <translation>Estadísticas por localizaciones</translation>
+        <translation>Estadísticas por locaciones</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/reports/audioplay/audioplay_summary_report.cpp" line="535"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="854"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="857"/>
         <source>Characters statistics</source>
         <translation>Estadísticas de personajes</translation>
     </message>
@@ -2454,7 +2460,7 @@
 <context>
     <name>BusinessLayer::ScreenplayTextModel</name>
     <message>
-        <location filename="../../corelib/business_layer/model/screenplay/text/screenplay_text_model.cpp" line="165"/>
+        <location filename="../../corelib/business_layer/model/screenplay/text/screenplay_text_model.cpp" line="140"/>
         <source>Screenplay</source>
         <translation>Guion</translation>
     </message>
@@ -2464,7 +2470,7 @@
     <message>
         <location filename="../../corelib/business_layer/model/screenplay/screenplay_title_page_model.cpp" line="27"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
 </context>
 <context>
@@ -2531,7 +2537,7 @@
     <message>
         <location filename="../../corelib/business_layer/model/stageplay/stageplay_title_page_model.cpp" line="31"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
 </context>
 <context>
@@ -2556,7 +2562,7 @@
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="382"/>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="396"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="302"/>
@@ -2593,7 +2599,7 @@
     <message>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="279"/>
         <source>First draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Primer borrador</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="319"/>
@@ -2613,7 +2619,7 @@
     <message>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="352"/>
         <source>Comic book</source>
-        <translation>Historieta</translation>
+        <translation>Cómic</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="358"/>
@@ -2625,7 +2631,7 @@
     <message>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="366"/>
         <source>Audioplay</source>
-        <translation>Podcast</translation>
+        <translation>Audiodrama</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="380"/>
@@ -2655,7 +2661,7 @@
     <message>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="427"/>
         <source>Locations</source>
-        <translation>Localizaciones</translation>
+        <translation>Locaciones</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/model/structure/structure_model.cpp" line="444"/>
@@ -2761,22 +2767,22 @@
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="263"/>
         <source>Overview</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista general</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="264"/>
         <source>Earth like?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Se parece a la Tierra?</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="265"/>
         <source>World history</source>
-        <translation type="unfinished"></translation>
+        <translation>Historia del mundo</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="266"/>
         <source>World mood</source>
-        <translation type="unfinished"></translation>
+        <translation>Atmósfera del mundo</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="270"/>
@@ -2792,17 +2798,17 @@
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="272"/>
         <source>Biology</source>
-        <translation type="unfinished"></translation>
+        <translation>Biología</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="273"/>
         <source>Physics</source>
-        <translation type="unfinished"></translation>
+        <translation>Física</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="274"/>
         <source>Astronomy</source>
-        <translation type="unfinished"></translation>
+        <translation>Astronomía</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="275"/>
@@ -2862,67 +2868,67 @@
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="290"/>
         <source>System info</source>
-        <translation type="unfinished"></translation>
+        <translation>Organización del mundo</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="291"/>
         <source>Technology</source>
-        <translation type="unfinished"></translation>
+        <translation>Tecnología</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="292"/>
         <source>Economy</source>
-        <translation type="unfinished"></translation>
+        <translation>Economía</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="293"/>
         <source>Trade</source>
-        <translation type="unfinished"></translation>
+        <translation>Comercio</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="294"/>
         <source>Business</source>
-        <translation type="unfinished"></translation>
+        <translation>Negocios</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="295"/>
         <source>Industry</source>
-        <translation type="unfinished"></translation>
+        <translation>Industria</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="296"/>
         <source>Currency</source>
-        <translation type="unfinished"></translation>
+        <translation>Moneda</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="297"/>
         <source>Education</source>
-        <translation type="unfinished"></translation>
+        <translation>Educación</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="298"/>
         <source>Communication method</source>
-        <translation type="unfinished"></translation>
+        <translation>Medios de comunicación</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="299"/>
         <source>Art</source>
-        <translation type="unfinished"></translation>
+        <translation>Arte</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="300"/>
         <source>Entertainment</source>
-        <translation type="unfinished"></translation>
+        <translation>Entretenimiento</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="301"/>
         <source>Travel</source>
-        <translation type="unfinished"></translation>
+        <translation>Viajes</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="302"/>
         <source>Science</source>
-        <translation type="unfinished"></translation>
+        <translation>Ciencia</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="305"/>
@@ -2932,52 +2938,52 @@
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="306"/>
         <source>Government format</source>
-        <translation type="unfinished"></translation>
+        <translation>Forma de gobierno</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="307"/>
         <source>Government history</source>
-        <translation type="unfinished"></translation>
+        <translation>Historia del gobierno</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="308"/>
         <source>Laws and justice system</source>
-        <translation type="unfinished"></translation>
+        <translation>Leyes y sistema judicial</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="309"/>
         <source>Foreign relations</source>
-        <translation type="unfinished"></translation>
+        <translation>Relaciones exteriores</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="310"/>
         <source>People perception of government</source>
-        <translation type="unfinished"></translation>
+        <translation>Opinión de la población sobre el gobierno</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="311"/>
         <source>Propaganda</source>
-        <translation type="unfinished"></translation>
+        <translation>Propaganda</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="312"/>
         <source>Anti-government organisations</source>
-        <translation type="unfinished"></translation>
+        <translation>Organizaciones opositoras al gobierno</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="313"/>
         <source>Past war</source>
-        <translation type="unfinished"></translation>
+        <translation>Guerras pasadas</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="314"/>
         <source>Current war</source>
-        <translation type="unfinished"></translation>
+        <translation>Guerras actuales</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="315"/>
         <source>Potential war</source>
-        <translation type="unfinished"></translation>
+        <translation>Posibles guerras</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="318"/>
@@ -2987,27 +2993,27 @@
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="320"/>
         <source>Magic rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Reglas de la magia</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="321"/>
         <source>Who can use</source>
-        <translation type="unfinished"></translation>
+        <translation>Quién puede usarla</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="322"/>
         <source>Effect to world</source>
-        <translation type="unfinished"></translation>
+        <translation>Efectos en el mundo</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="323"/>
         <source>Effect to society</source>
-        <translation type="unfinished"></translation>
+        <translation>Efectos en la sociedad</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="324"/>
         <source>Effect to technology</source>
-        <translation type="unfinished"></translation>
+        <translation>Efectos en la tecnología</translation>
     </message>
     <message>
         <location filename="../../corelib/business_layer/export/worlds/world_exporter.cpp" line="325"/>
@@ -3044,23 +3050,23 @@
 <context>
     <name>BusinessLogic::ScreenplaySeriesSummaryReport</name>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="358"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="428"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="361"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="431"/>
         <source>[UNDEFINED]</source>
         <translation>[INDEFINIDO]</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="495"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="498"/>
         <source>More than 10 dialogues</source>
         <translation>Más de 10 diálogos</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="499"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="502"/>
         <source>About 10 dialogues</source>
         <translation>Unos 10 diálogos</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="502"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/series/screenplay_series_summary_report.cpp" line="505"/>
         <source>Nonspeaking</source>
         <translation>Sin diálogo</translation>
     </message>
@@ -3068,23 +3074,23 @@
 <context>
     <name>BusinessLogic::ScreenplaySummaryReport</name>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="337"/>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="404"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="340"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="407"/>
         <source>[UNDEFINED]</source>
         <translation>[INDEFINIDO]</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="469"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="472"/>
         <source>More than 10 dialogues</source>
         <translation>Más de 10 diálogos</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="473"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="476"/>
         <source>About 10 dialogues</source>
         <translation>Unos 10 diálogos</translation>
     </message>
     <message>
-        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="477"/>
+        <location filename="../../corelib/business_layer/reports/screenplay/screenplay_summary_report.cpp" line="480"/>
         <source>Nonspeaking</source>
         <translation>Sin diálogo</translation>
     </message>
@@ -3094,7 +3100,7 @@
     <message>
         <location filename="../../corelib/business_layer/document/audioplay/text/audioplay_text_corrector.cpp" line="39"/>
         <location filename="../../corelib/business_layer/document/comic_book/text/comic_book_text_corrector.cpp" line="42"/>
-        <location filename="../../corelib/business_layer/document/screenplay/text/screenplay_text_corrector.cpp" line="42"/>
+        <location filename="../../corelib/business_layer/document/screenplay/text/screenplay_text_corrector.cpp" line="43"/>
         <location filename="../../corelib/business_layer/document/stageplay/text/stageplay_text_corrector.cpp" line="39"/>
         <source>CONT&apos;D</source>
         <extracomment>Continued</extracomment>
@@ -3103,7 +3109,7 @@
     <message>
         <location filename="../../corelib/business_layer/document/audioplay/text/audioplay_text_corrector.cpp" line="44"/>
         <location filename="../../corelib/business_layer/document/comic_book/text/comic_book_text_corrector.cpp" line="47"/>
-        <location filename="../../corelib/business_layer/document/screenplay/text/screenplay_text_corrector.cpp" line="47"/>
+        <location filename="../../corelib/business_layer/document/screenplay/text/screenplay_text_corrector.cpp" line="48"/>
         <location filename="../../corelib/business_layer/document/stageplay/text/stageplay_text_corrector.cpp" line="44"/>
         <source>MORE</source>
         <translation>MÁS</translation>
@@ -3150,7 +3156,7 @@
     <message>
         <location filename="../../corelib/ui/widgets/color_picker/color_picker.cpp" line="288"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
 </context>
 <context>
@@ -3299,7 +3305,7 @@
     <message>
         <location filename="../../corelib/utils/helpers/dialog_helper.cpp" line="75"/>
         <source>Office Open XML</source>
-        <translation>Open Office XML</translation>
+        <translation>Office Open XML</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/dialog_helper.cpp" line="81"/>
@@ -3355,7 +3361,7 @@
     <message>
         <location filename="../../3rd_party/fileformats/docx_reader.cpp" line="148"/>
         <source>Unable to open archive.</source>
-        <translation>Imposible abrir archivo.</translation>
+        <translation>No se pudo abrir el archivo.</translation>
     </message>
 </context>
 <context>
@@ -3381,7 +3387,7 @@
     <message>
         <location filename="../../3rd_party/fileformats/format_manager.cpp" line="71"/>
         <source>Office Open XML</source>
-        <translation>.xml</translation>
+        <translation>Office Open XML</translation>
     </message>
     <message>
         <location filename="../../3rd_party/fileformats/format_manager.cpp" line="73"/>
@@ -3419,12 +3425,12 @@
     <message>
         <location filename="../../corelib/ui/widgets/image/image_card.cpp" line="239"/>
         <source>Yes, delete</source>
-        <translation>Sí, borrar</translation>
+        <translation>Sí, eliminar</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/widgets/image/image_card.cpp" line="377"/>
         <source>Delete image</source>
-        <translation>Borrar imagen</translation>
+        <translation>Eliminar imagen</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/widgets/image/image_card.cpp" line="620"/>
@@ -3434,7 +3440,7 @@
     <message>
         <location filename="../../corelib/ui/widgets/image/image_card.cpp" line="623"/>
         <source>Delete</source>
-        <translation>Borrar</translation>
+        <translation>Eliminar</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/widgets/image/image_card.cpp" line="622"/>
@@ -3491,7 +3497,7 @@
     <message>
         <location filename="../management_layer/content/account/account_manager.cpp" line="144"/>
         <source>Are you sure you want to log out?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Quieres cerrar sesión?</translation>
     </message>
     <message>
         <location filename="../management_layer/content/account/account_manager.cpp" line="145"/>
@@ -3512,7 +3518,7 @@
     <message>
         <location filename="../management_layer/content/account/account_manager.cpp" line="228"/>
         <source>Do you really want to remove this team?</source>
-        <translation>¿Estás seguro de que deseas remover este equipo?</translation>
+        <translation>¿Estás seguro de que deseas eliminar este equipo?</translation>
     </message>
     <message>
         <location filename="../management_layer/content/account/account_manager.cpp" line="229"/>
@@ -3536,60 +3542,60 @@
         <translation>Sí, abandonar</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="599"/>
-        <source>Try PRO version for free</source>
-        <translation>Prueba la versión PRO gratis</translation>
-    </message>
-    <message>
         <location filename="../management_layer/content/account/account_manager.cpp" line="600"/>
+        <source>Try PRO version for free</source>
+        <translation>Prueba gratis la versión PRO</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="601"/>
         <source>You can try all the features of the PRO version during 30 days for free. After trial period, you can continue to use the PRO version by renewing your subscription. Otherwise, you&apos;ll be returned to the FREE version automatically.</source>
-        <translation>Puede probar todas las funciones de la versión PRO durante 30 días de forma gratuita. Tras dicho período de prueba, puede continuar usando la versión PRO renovando su suscripción. De lo contrario, volverá automáticamente a la versión GRATUITA.</translation>
+        <translation>Prueba gratis todas las funciones de la versión PRO durante 30 días. Al finalizar la prueba, puedes renovar tu suscripción para seguir usando PRO. Si no la renuevas, volverás automáticamente a la versión FREE.</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="603"/>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="725"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="604"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="726"/>
         <source>Continue with FREE version</source>
-        <translation>Continuar con la versión GRATUITA</translation>
+        <translation>Continuar con la versión FREE</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="633"/>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="660"/>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="687"/>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="774"/>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="818"/>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="853"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="634"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="661"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="688"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="775"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="819"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="854"/>
         <source>You have an additional %1% discount due to the promo code activation</source>
-        <translation>Tienes un descuento adicional del %1% debido a la activación del código promocional.</translation>
-    </message>
-    <message>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="721"/>
-        <source>Try CREATOR version for free</source>
-        <translation type="unfinished"></translation>
+        <translation>Tienes un descuento adicional del %1 % por activar el código promocional.</translation>
     </message>
     <message>
         <location filename="../management_layer/content/account/account_manager.cpp" line="722"/>
+        <source>Try CREATOR version for free</source>
+        <translation>Prueba gratis la versión CREATOR</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="723"/>
         <source>You can try all the features of the CREATOR version during 30 days for free. After trial period, you can continue to use the CREATOR version by renewing your subscription. Otherwise, you&apos;ll be returned to the FREE version automatically.</source>
-        <translation type="unfinished"></translation>
+        <translation>Prueba gratis todas las funciones de la versión CREATOR durante 30 días. Al finalizar la prueba, puedes renovar tu suscripción para seguir usando CREATOR. Si no la renuevas, volverás automáticamente a la versión FREE.</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="726"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="727"/>
         <source>Activate CREATOR</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar CREATOR</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="766"/>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="810"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="767"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="811"/>
         <source>You have an additional 20% discount due to PRO lifetime subscription purchase, and %1% discount due to the promo code activation</source>
-        <translation>Tienes un descuento adicional del 20% por la compra de la suscripción PRO de por vida y un descuento del 1% por la activación del código de promoción. </translation>
+        <translation>Tienes un descuento adicional del 20 % por comprar la suscripción de por vida a PRO y otro del %1 % por activar el código promocional.</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="770"/>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="814"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="771"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="815"/>
         <source>You have an additional 20% discount due to the purchasing of the PRO lifetime subscription</source>
-        <translation>Tienes un descuento del 20% por la compra de la suscripción PRO de por vida. </translation>
+        <translation>Tienes un descuento adicional del 20 % por comprar la suscripción de por vida a PRO.</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="858"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="859"/>
         <source>Credits are our internal currency. They are used for AI tools, such as text generation.
 
 1 credit equals 1000 words processed by AI.
@@ -3600,7 +3606,7 @@
 1 crédito equivale a 10 imágenes generadas por IA.</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/account/account_manager.cpp" line="604"/>
+        <location filename="../management_layer/content/account/account_manager.cpp" line="605"/>
         <source>Activate PRO</source>
         <translation>Activar versión PRO</translation>
     </message>
@@ -3608,209 +3614,237 @@
 <context>
     <name>ManagementLayer::ApplicationManager</name>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1107"/>
+        <location filename="../management_layer/application_manager.cpp" line="1113"/>
         <source>Please update to the latest version if you want to use the Cloud.</source>
         <translation>Por favor, actualiza a la última versión si quieres utilizar la Nube.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1108"/>
+        <location filename="../management_layer/application_manager.cpp" line="1114"/>
         <source>Nope, I’m fine without Cloud</source>
         <translation>No, gracias. Estoy bien sin la Nube</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1109"/>
+        <location filename="../management_layer/application_manager.cpp" line="1115"/>
         <source>Update</source>
         <translation>Actualizar</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1138"/>
+        <location filename="../management_layer/application_manager.cpp" line="1144"/>
         <source>The last version is downloading</source>
         <translation>La última versión se está descargando</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1195"/>
+        <location filename="../management_layer/application_manager.cpp" line="1201"/>
         <source>Can&apos;t load url for the last version update.
 
 Please visit our official website &quot;starc.app&quot; and download the last version manually.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo obtener el enlace de actualización.
+
+Visita nuestro sitio oficial «starc.app» y descarga la última versión manualmente.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1622"/>
+        <location filename="../management_layer/application_manager.cpp" line="1239"/>
+        <source>Can&apos;t access the backups folder</source>
+        <translation>No se puede acceder a la carpeta de copias de seguridad</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/application_manager.cpp" line="1240"/>
+        <source>Backups folder: %1
+System error: %2
+
+To properly save backups Story Architect should have access to the backups folder. In macOS System Settings, go to Privacy &amp; Security → Files and Folders and check Story Architect&apos;s access. You can also choose another folder in Story Architect&apos;s backup settings.</source>
+        <translation>Carpeta de copias de seguridad: %1
+Error del sistema: %2
+
+Para guardar copias de seguridad, Story Architect necesita acceso a la carpeta. En Configuración del Sistema de macOS, ve a Privacidad y seguridad → Archivos y carpetas y revisa los permisos de Story Architect. También puedes elegir otra carpeta en la configuración de copias de seguridad de Story Architect.</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/application_manager.cpp" line="1247"/>
+        <source>Close</source>
+        <translation>Cerrar</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/application_manager.cpp" line="1248"/>
+        <source>Open System Settings</source>
+        <translation>Abrir Configuración del Sistema</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/application_manager.cpp" line="1672"/>
         <source>in cloud</source>
         <translation>en la nube</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1623"/>
+        <location filename="../management_layer/application_manager.cpp" line="1673"/>
         <source>Read only</source>
         <translation>Solo lectura</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1633"/>
+        <location filename="../management_layer/application_manager.cpp" line="1683"/>
         <source> - changed</source>
         <translation>- cambió</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1727"/>
-        <location filename="../management_layer/application_manager.cpp" line="1760"/>
-        <location filename="../management_layer/application_manager.cpp" line="1987"/>
+        <location filename="../management_layer/application_manager.cpp" line="1777"/>
+        <location filename="../management_layer/application_manager.cpp" line="1810"/>
+        <location filename="../management_layer/application_manager.cpp" line="2034"/>
         <source>Saving error</source>
         <translation>Error al guardar</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1728"/>
+        <location filename="../management_layer/application_manager.cpp" line="1778"/>
         <source>Changes can&apos;t be written. There is an internal database error: &quot;%1&quot; Please check, if your file exists and if you have permission to write.</source>
-        <translation>Los cambios no pueden ser modificados. Hay un error en la base de datos interna: &quot;%1&quot; Por favor, comprueba si tu archivo existe y si tienes permisos de escritura.</translation>
+        <translation>No se pudieron guardar los cambios por un error interno de la base de datos («%1»). Verifica que el archivo exista y que tengas permiso de escritura.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1732"/>
+        <location filename="../management_layer/application_manager.cpp" line="1782"/>
         <source>Retry</source>
         <translation>Reintentar</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1761"/>
+        <location filename="../management_layer/application_manager.cpp" line="1811"/>
         <source>Changes can&apos;t be written because the story located at &quot;%1&quot; doesn&apos;t exist. Please move the file back and retry saving.</source>
-        <translation>Los cambios no pueden ser modificados porque la historia localizada en &quot;%1&quot; no existe. Por favor, restaura el archivo e intenta guardarlo.</translation>
+        <translation>No se pudieron guardar los cambios porque no se encontró la historia en «%1». Devuelve el archivo a su ubicación original y vuelve a guardarlo.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1863"/>
+        <location filename="../management_layer/application_manager.cpp" line="1909"/>
         <source>Project was modified. Save changes?</source>
         <translation>El proyecto fue modificado. ¿Quiere guardar los cambios?</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1864"/>
+        <location filename="../management_layer/application_manager.cpp" line="1910"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1865"/>
+        <location filename="../management_layer/application_manager.cpp" line="1911"/>
         <source>Don&apos;t save</source>
         <translation>No guardar</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1866"/>
+        <location filename="../management_layer/application_manager.cpp" line="1912"/>
         <source>Save</source>
         <translation>Guardar</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1947"/>
+        <location filename="../management_layer/application_manager.cpp" line="1994"/>
         <source>Choose file to save story</source>
         <translation>Elegir archivo para guardar historia</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1988"/>
+        <location filename="../management_layer/application_manager.cpp" line="2035"/>
         <source>Can&apos;t save the story to the file %1. Please check permissions and retry.</source>
-        <translation>No se puede guardar la historia en el archivo %1. Compruebe los permisos y vuelva a intentarlo.</translation>
+        <translation>No se pudo guardar la historia en el archivo %1. Revisa los permisos y vuelve a intentarlo.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2038"/>
+        <location filename="../management_layer/application_manager.cpp" line="2085"/>
         <source>You tried to create a project in nonexistent folder %1. Please, choose another location for the new project.</source>
-        <translation>Has intentado crear un nuevo proyecto en una carpeta inexistente %1. Por favor, escoge otra carpeta.</translation>
+        <translation>La carpeta %1 no existe. Elige otra carpeta para el nuevo proyecto.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2043"/>
+        <location filename="../management_layer/application_manager.cpp" line="2090"/>
         <source>The file can&apos;t be written. Looks like it is opened by another application. Please close it and retry to create a new project.</source>
-        <translation>El archivo no puede ser modificado. Parece que está abierto por otro programa. Por favor, ciérralo e intenta crear un nuevo proyecto.</translation>
+        <translation>No se pudo guardar el archivo. Parece que está abierto en otra aplicación. Ciérralo y vuelve a intentar crear el proyecto.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2047"/>
+        <location filename="../management_layer/application_manager.cpp" line="2094"/>
         <source>The file can&apos;t be written. Please, check and give permissions to the app to write into the selected folder, or choose another folder for saving a new project.</source>
-        <translation>Este archivo no puede ser modificado. Por favor, comprueba y otorga permisos al programa para modificar la carpeta seleccionada, o elige otra carpeta para guardar un nuevo proyecto.</translation>
+        <translation>No se pudo guardar el archivo. Dale a la aplicación permiso de escritura en la carpeta seleccionada o elige otra para guardar el nuevo proyecto.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2051"/>
+        <location filename="../management_layer/application_manager.cpp" line="2098"/>
         <source>Create project error</source>
         <translation>Error al crear el proyecto</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2242"/>
-        <location filename="../management_layer/application_manager.cpp" line="2265"/>
+        <location filename="../management_layer/application_manager.cpp" line="2289"/>
+        <location filename="../management_layer/application_manager.cpp" line="2312"/>
         <source>This file can&apos;t be open at this moment, because it is already open in another copy of the application.</source>
-        <translation>Este archivo no puede ser abierto en este momento, porqué está abierto en otra instancia de la aplicación.</translation>
+        <translation>El archivo ya está abierto en otra instancia de la aplicación.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2268"/>
+        <location filename="../management_layer/application_manager.cpp" line="2315"/>
         <source>Ignore and open</source>
         <translation>Ignorar y abrir</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2364"/>
+        <location filename="../management_layer/application_manager.cpp" line="2411"/>
         <source>A file you are trying to open does not have write permissions. Check out file properties and allow it to be edited. Since it isn&apos;t editable, it will be opened in a read-only mode.</source>
-        <translation>El archivo que intenta abrir no tiene permisos de escritura. Compruebe las propiedades del archivo y permita su edición. Dado que no es editable, se abrirá en modo de solo lectura.</translation>
+        <translation>El archivo se abrirá en modo de solo lectura porque no tienes permiso de escritura. Para editarlo, cambia los permisos en las propiedades del archivo.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2381"/>
+        <location filename="../management_layer/application_manager.cpp" line="2428"/>
         <source>Do you want continue to use .%1 file format?</source>
-        <translation>¿Desea continuar usando el formato de archivo .%1?</translation>
+        <translation>¿Quieres seguir usando el formato .%1?</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2382"/>
+        <location filename="../management_layer/application_manager.cpp" line="2429"/>
         <source>Some project data cannot be saved in .%1 format. We recommend you to use Story Architect .%2 format so all the project data will be saved properly.</source>
-        <translation>Algunos datos del proyecto no se pueden guardar en formato .%1. Le recomendamos que utilice el formato Story Architect .%2 para que todos los datos del proyecto se guarden correctamente.</translation>
+        <translation>El formato .%1 no permite guardar todos los datos del proyecto. Te recomendamos usar el formato .%2 de Story Architect para conservarlos.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2385"/>
+        <location filename="../management_layer/application_manager.cpp" line="2432"/>
         <source>Never ask again</source>
         <translation>No preguntar de nuevo</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2386"/>
+        <location filename="../management_layer/application_manager.cpp" line="2433"/>
         <source>Keep .%1</source>
         <translation>Mantener .%1</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2387"/>
+        <location filename="../management_layer/application_manager.cpp" line="2434"/>
         <source>Switch to .STARC</source>
         <translation>Cambiar a .STARC</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="2586"/>
+        <location filename="../management_layer/application_manager.cpp" line="2649"/>
         <source>Prepare document for exporting</source>
-        <translation type="unfinished"></translation>
+        <translation>Preparar el documento para exportarlo</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="3925"/>
+        <location filename="../management_layer/application_manager.cpp" line="3999"/>
         <source>Cloud service subscription of the project owners is expired. You can continue working with the project as soon as they renew the subscription.</source>
         <translation>La suscripción al servicio en la nube de los propietarios del proyecto ha expirado. Podrás seguir trabajando con el proyecto en cuanto renueven la suscripción.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="4186"/>
+        <location filename="../management_layer/application_manager.cpp" line="4283"/>
         <source>Screenplay sent for reveiw</source>
-        <translation type="unfinished"></translation>
+        <translation>Guion enviado a revisión</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="4211"/>
+        <location filename="../management_layer/application_manager.cpp" line="4308"/>
         <source>Novel</source>
         <translation>Novela</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="4224"/>
+        <location filename="../management_layer/application_manager.cpp" line="4321"/>
         <source>Screenplay</source>
         <translation>Guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="3906"/>
-        <location filename="../management_layer/application_manager.cpp" line="3927"/>
+        <location filename="../management_layer/application_manager.cpp" line="3980"/>
+        <location filename="../management_layer/application_manager.cpp" line="4001"/>
         <source>Continue offline</source>
         <translation>Continuar sin conexión</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="668"/>
-        <location filename="../management_layer/application_manager.cpp" line="682"/>
+        <location filename="../management_layer/application_manager.cpp" line="674"/>
+        <location filename="../management_layer/application_manager.cpp" line="688"/>
         <source>Open new window</source>
         <translation>Abrir nueva ventana</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="1047"/>
+        <location filename="../management_layer/application_manager.cpp" line="1053"/>
         <source>Loading missed fonts</source>
         <translation>Cargando fuentes faltantes</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="3904"/>
+        <location filename="../management_layer/application_manager.cpp" line="3978"/>
         <source>Your cloud service subscription is expired. Activate subscription to continue working with the project.</source>
-        <translation>Su suscripción al servicio en la nube ha caducado. Active la suscripción para seguir trabajando con el proyecto.</translation>
+        <translation>Tu suscripción al servicio en la nube venció. Reactívala para seguir trabajando en el proyecto.</translation>
     </message>
     <message>
-        <location filename="../management_layer/application_manager.cpp" line="3907"/>
+        <location filename="../management_layer/application_manager.cpp" line="3981"/>
         <source>Renew subscription</source>
         <translation>Renovar suscripción</translation>
     </message>
@@ -3820,12 +3854,12 @@ Please visit our official website &quot;starc.app&quot; and download the last ve
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_manager.cpp" line="272"/>
         <source>Select location for saving report to file</source>
-        <translation>Seleccionar ubicación para guardar el archivo del reporte</translation>
+        <translation>Selecciona dónde guardar el informe</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_manager.cpp" line="273"/>
         <source>Select location for saving plot data to file</source>
-        <translation>Seleccionar ubicación para guardar el archivo del información de la trama</translation>
+        <translation>Selecciona dónde guardar los datos de la trama</translation>
     </message>
 </context>
 <context>
@@ -3857,7 +3891,7 @@ Please visit our official website &quot;starc.app&quot; and download the last ve
     <message>
         <location filename="../management_layer/plugins/audioplay_text_structure/audioplay_text_structure_manager.cpp" line="363"/>
         <source>Audioplay</source>
-        <translation>Podcast</translation>
+        <translation>Audiodrama</translation>
     </message>
 </context>
 <context>
@@ -3881,194 +3915,204 @@ Please visit our official website &quot;starc.app&quot; and download the last ve
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_manager.cpp" line="600"/>
         <source>Do you want to delete the character&apos;s photo?</source>
-        <translation>¿Desea borrar la foto del personaje?</translation>
+        <translation>¿Quieres eliminar la foto del personaje?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_manager.cpp" line="602"/>
         <source>Yes, delete</source>
-        <translation>Sí, borrar</translation>
+        <translation>Sí, eliminar</translation>
     </message>
 </context>
 <context>
     <name>ManagementLayer::CharactersRelationsManager</name>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/characters_relations_manager.cpp" line="530"/>
+        <location filename="../management_layer/plugins/characters_relations/characters_relations_manager.cpp" line="532"/>
         <source>Character name was changed from &quot;%1&quot; to &quot;%2&quot;. Apply changes?</source>
         <translation>El nombre del personaje se cambió de &quot;%1&quot; a &quot;%2&quot;. ¿Aplicar los cambios?</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/characters_relations_manager.cpp" line="532"/>
+        <location filename="../management_layer/plugins/characters_relations/characters_relations_manager.cpp" line="534"/>
         <source>No</source>
         <translation>No</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/characters_relations_manager.cpp" line="533"/>
+        <location filename="../management_layer/plugins/characters_relations/characters_relations_manager.cpp" line="535"/>
         <source>Yes</source>
         <translation>Sí</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/characters_relations_manager.cpp" line="147"/>
         <source>Character with this name already exists</source>
-        <translation>Un personaje con este nombre ya existe</translation>
+        <translation>Ya existe un personaje con este nombre</translation>
     </message>
 </context>
 <context>
     <name>ManagementLayer::CloudServiceManager</name>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="632"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="683"/>
         <source>Promo code with %1% discount is activated and will be used with the next purchase.</source>
-        <translation>El código promocional con %1% de descuento está activado y se utilizará en la próxima compra.</translation>
+        <translation>El código promocional con %1 % de descuento está activado y se utilizará en la próxima compra.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../cloud/cloud_service_manager.cpp" line="641"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="692"/>
         <source>PRO version subscription activated for %n month(s).</source>
         <translation>
-            <numerusform>Suscripción a la versión PRO activada por %n mes.</numerusform>
-            <numerusform>Suscripción a la versión PRO activada por %n meses.</numerusform>
+            <numerusform>Se activó tu suscripción a PRO por %n mes.</numerusform>
+            <numerusform>Se activó tu suscripción a PRO por %n meses.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="646"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="697"/>
         <source>PRO version lifetime access granted.</source>
         <translation>Acceso de por vida a la versión PRO concedido.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../cloud/cloud_service_manager.cpp" line="663"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="714"/>
         <source>%n credits were added to your balance.</source>
         <translation>
-            <numerusform>%n crédito fue añadido a tu balance.</numerusform>
-            <numerusform>%n créditos fueron añadidos a tu balance.</numerusform>
+            <numerusform>Se agregó %n crédito a tu saldo.</numerusform>
+            <numerusform>Se agregaron %n créditos a tu saldo.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="677"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="728"/>
         <source>The gift has been sent to the recipient&apos;s mailbox</source>
         <translation>El regalo ha sido enviado al buzón del destinatario</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="956"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1008"/>
         <source>Promocode is incorrect</source>
         <translation>Código promocional incorrecto</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="960"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1012"/>
         <source>Promocode expired</source>
         <translation>Código promocional caducado</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="964"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1016"/>
         <source>Maximum number of promocode activations done</source>
         <translation>Se ha alcanzado el máximo de activaciones de códigos promocionales</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="968"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1020"/>
         <source>Promocode already used</source>
         <translation>Código promocional usado</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1051"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1025"/>
+        <source>Not enough cloud storage to save changes.</source>
+        <translation>No hay suficiente espacio en la nube para guardar los cambios.</translation>
+    </message>
+    <message>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1030"/>
+        <source>The server rejected the changes. They have not been saved to the cloud.</source>
+        <translation>El servidor rechazó los cambios. No se guardaron en la nube.</translation>
+    </message>
+    <message>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1114"/>
         <source>CUT TO:</source>
         <translation>CORTE A:</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1067"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1130"/>
         <source>To use AI assistant, you need to replenish credits&apos; balance.</source>
         <translation>Para usar el Asistente de IA, necesitas reponer el saldo de los créditos.</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1068"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1131"/>
         <source>Maybe later</source>
         <translation>Tal vez después</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1069"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1132"/>
         <source>Replenish</source>
         <translation>Reponer</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1676"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1761"/>
         <source>Rephrasing text</source>
         <translation>Reformulando texto</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1709"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1794"/>
         <source>Expanding text</source>
         <translation>Expandiendo texto</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1740"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1825"/>
         <source>Shortening text</source>
         <translation>Acortando texto</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1772"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1857"/>
         <source>Inserting text</source>
         <translation>Insertando texto</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1803"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1888"/>
         <source>Summarizing text</source>
         <translation>Resumiendo texto</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1833"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1918"/>
         <source>Translating text</source>
         <translation>Traduciendo texto</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1912"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1997"/>
         <source>Translating document</source>
-        <translation type="unfinished"></translation>
+        <translation>Traduciendo el documento</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="2012"/>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="2050"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="2097"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="2135"/>
         <source>Generating synopsis (scene %1 from %2)</source>
         <translation>Generando sinopsis (escena %1 de %2)</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="2104"/>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="2139"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="2189"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="2224"/>
         <source>Generating novel (scene %1 from %2)</source>
         <translation>Generando novela (escena %1 de %2)</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="2189"/>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="2229"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="2274"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="2314"/>
         <source>Generating script (chapter %1 from %2)</source>
-        <translation>Generando guión (capítulo %1 de 2%)</translation>
+        <translation>Generando el guion (capítulo %1 de %2)</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1049"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1112"/>
         <source>INT.</source>
         <translation>INT.</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../cloud/cloud_service_manager.cpp" line="650"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="701"/>
         <source>CREATOR version subscription activated for %n month(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Se activó tu suscripción a CREATOR por %n mes.</numerusform>
+            <numerusform>Se activó tu suscripción a CREATOR por %n meses.</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="655"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="706"/>
         <source>CREATOR version lifetime access granted.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se activó tu acceso de por vida a CREATOR.</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="1050"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="1113"/>
         <source>EXT.</source>
         <translation>EXT.</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="2272"/>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="2325"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="2357"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="2410"/>
         <source>Processing text</source>
         <translation>Procesando texto</translation>
     </message>
     <message>
-        <location filename="../../cloud/cloud_service_manager.cpp" line="2307"/>
+        <location filename="../../cloud/cloud_service_manager.cpp" line="2392"/>
         <source>Generating image</source>
         <translation>Generando imagen</translation>
     </message>
@@ -4102,7 +4146,7 @@ Please visit our official website &quot;starc.app&quot; and download the last ve
     <message>
         <location filename="../management_layer/content/export/export_manager.cpp" line="1228"/>
         <source>Locations</source>
-        <translation>Localizaciones</translation>
+        <translation>Locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/content/export/export_manager.cpp" line="1390"/>
@@ -4125,7 +4169,7 @@ Please visit our official website &quot;starc.app&quot; and download the last ve
     <message>
         <location filename="../management_layer/plugins/images_gallery/images_gallery_manager.cpp" line="144"/>
         <source>Yes, delete</source>
-        <translation>Sí, borrar</translation>
+        <translation>Sí, eliminar</translation>
     </message>
 </context>
 <context>
@@ -4139,12 +4183,12 @@ Please visit our official website &quot;starc.app&quot; and download the last ve
     <message>
         <location filename="../management_layer/content/import/import_manager.cpp" line="111"/>
         <source>Importing from DOC files is not supported. You need to save the file in DOCX format and repeat the import.</source>
-        <translation>Importar archivos DOC no es compatible. Necesitas guardar el archivo como DOCX y repetir la importación.</translation>
+        <translation>No se pueden importar archivos DOC. Guarda el archivo en formato DOCX y vuelve a importarlo.</translation>
     </message>
     <message>
         <location filename="../management_layer/content/import/import_manager.cpp" line="129"/>
         <source>Importing from %1 files is not supported.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pueden importar archivos de tipo %1.</translation>
     </message>
     <message>
         <location filename="../management_layer/content/import/import_manager.cpp" line="203"/>
@@ -4152,9 +4196,9 @@ Please visit our official website &quot;starc.app&quot; and download the last ve
 
 The following files will not be imported:
 </source>
-        <translation>La importación desde archivos DOC no es compatible. Debes guardar el archivo en formato DOCX y repetir la importación.
+        <translation>No se pueden importar archivos DOC. Guarda el archivo en formato DOCX y vuelve a importarlo.
 
-No se importarán los siguientes archivos:
+Se omitirán los siguientes archivos:
 </translation>
     </message>
     <message>
@@ -4163,7 +4207,10 @@ No se importarán los siguientes archivos:
 
 The following files will not be imported:
 </source>
-        <translation type="unfinished"></translation>
+        <translation>No se pueden importar archivos de tipo %1.
+
+Se omitirán los siguientes archivos:
+</translation>
     </message>
     <message>
         <location filename="../management_layer/content/import/import_manager.cpp" line="544"/>
@@ -4176,7 +4223,7 @@ The following files will not be imported:
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_manager.cpp" line="234"/>
         <source>Location name was changed from &quot;%1&quot; to &quot;%2&quot;. Apply changes?</source>
-        <translation>El nombre de la ubicación se cambió de &quot;%1&quot; a &quot;%2&quot;. ¿Aplicar los cambios?</translation>
+        <translation>El nombre de la locación cambió de «%1» a «%2». ¿Quieres aplicar los cambios?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_manager.cpp" line="236"/>
@@ -4197,30 +4244,30 @@ The following files will not be imported:
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_manager.cpp" line="283"/>
         <source>Yes, delete</source>
-        <translation>Sí, borrar</translation>
+        <translation>Sí, eliminar</translation>
     </message>
 </context>
 <context>
     <name>ManagementLayer::LocationsMapManager</name>
     <message>
-        <location filename="../management_layer/plugins/locations_map/locations_map_manager.cpp" line="518"/>
+        <location filename="../management_layer/plugins/locations_map/locations_map_manager.cpp" line="520"/>
         <source>Location name was changed from &quot;%1&quot; to &quot;%2&quot;. Apply changes?</source>
-        <translation>El nombre de la ubicación se cambió de &quot;%1&quot; a &quot;%2&quot;. ¿Aplicar los cambios?</translation>
+        <translation>El nombre de la locación cambió de «%1» a «%2». ¿Quieres aplicar los cambios?</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/locations_map/locations_map_manager.cpp" line="520"/>
+        <location filename="../management_layer/plugins/locations_map/locations_map_manager.cpp" line="522"/>
         <source>No</source>
         <translation>No</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/locations_map/locations_map_manager.cpp" line="521"/>
+        <location filename="../management_layer/plugins/locations_map/locations_map_manager.cpp" line="523"/>
         <source>Yes</source>
         <translation>Sí</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/locations_map_manager.cpp" line="145"/>
         <source>Location with this name already exists</source>
-        <translation>Ya existe una localización con este nombre </translation>
+        <translation>Ya existe una locación con este nombre</translation>
     </message>
 </context>
 <context>
@@ -4228,17 +4275,17 @@ The following files will not be imported:
     <message>
         <location filename="../management_layer/plugins/novel_cards/novel_cards_manager.cpp" line="524"/>
         <source>Add part</source>
-        <translation>Añadir Parte</translation>
+        <translation>Agregar parte</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_cards/novel_cards_manager.cpp" line="530"/>
         <source>Add chapter</source>
-        <translation>Añadir Capítulo</translation>
+        <translation>Agregar capítulo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_cards/novel_cards_manager.cpp" line="537"/>
         <source>Add scene</source>
-        <translation>Añadir escena</translation>
+        <translation>Agregar escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_cards/novel_cards_manager.cpp" line="544"/>
@@ -4309,7 +4356,7 @@ The following files will not be imported:
     <message>
         <location filename="../management_layer/plugins/novel_timeline/novel_timeline_manager.cpp" line="195"/>
         <source>Add scene</source>
-        <translation>Añadir escena</translation>
+        <translation>Agregar escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_timeline/novel_timeline_manager.cpp" line="202"/>
@@ -4332,7 +4379,7 @@ The following files will not be imported:
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_manager.cpp" line="559"/>
         <source>Choose the file to import</source>
-        <translation>Seleccione archivo para importar</translation>
+        <translation>Selecciona el archivo que quieres importar</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_manager.cpp" line="604"/>
@@ -4347,12 +4394,12 @@ The following files will not be imported:
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_manager.cpp" line="630"/>
         <source>Error when uploading images: the server sent an incorrect file.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al subir las imágenes. El servidor envió un archivo incorrecto.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_manager.cpp" line="631"/>
         <source>Please try to send the file later.</source>
-        <translation type="unfinished"></translation>
+        <translation>Intenta enviar el archivo más tarde.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_manager.cpp" line="633"/>
@@ -4363,63 +4410,63 @@ The following files will not be imported:
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_manager.cpp" line="692"/>
         <source>File processing error</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al procesar el archivo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_manager.cpp" line="694"/>
         <source>Please check internet connection and firewall/anitivirus settings, and try to send the file again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Revisa tu conexión a internet y la configuración del firewall y del antivirus. Luego vuelve a enviar el archivo.</translation>
     </message>
 </context>
 <context>
     <name>ManagementLayer::ProjectCollaboratorsManager</name>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="460"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="464"/>
         <source>Editor</source>
         <translation>Editor</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="468"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="472"/>
         <source>Commentator</source>
         <translation>Comentador</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="477"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="481"/>
         <source>Reader</source>
         <translation>Lector</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="485"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="489"/>
         <source>Partial access</source>
         <translation>Acceso parcial</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="493"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="497"/>
         <source>Configure access</source>
         <translation>Configurar acceso</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="502"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="506"/>
         <source>Close access</source>
         <translation>Cerrar acceso</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="508"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="512"/>
         <source>Do you really want to close access to the project for %1 (%2)?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Quieres quitarle a %1 (%2) el acceso al proyecto?</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="510"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="514"/>
         <source>No</source>
         <translation>No</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="511"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="515"/>
         <source>Yes, remove</source>
         <translation>Sí, eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="546"/>
+        <location filename="../management_layer/plugins/project_collaborators/project_collaborators_manager.cpp" line="550"/>
         <source>Invitation sent to the %1</source>
         <translation>Invitación enviada a %1</translation>
     </message>
@@ -4427,59 +4474,59 @@ The following files will not be imported:
 <context>
     <name>ManagementLayer::ProjectManager</name>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="724"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="719"/>
         <source>Find all characters</source>
         <translation>Encontrar a todos los personajes</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="731"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="726"/>
         <source>Add character</source>
-        <translation>Añadir personaje</translation>
+        <translation>Agregar personaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="737"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="732"/>
         <source>Find all locations</source>
         <translation>Encontrar todas las locaciones</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="744"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="739"/>
         <source>Add location</source>
-        <translation>Añadir localización</translation>
+        <translation>Agregar locación</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="751"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="746"/>
         <source>Empty recycle bin</source>
         <translation>Vaciar papelera de reciclaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="867"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="862"/>
         <source>Add document</source>
-        <translation>Añadir documento</translation>
+        <translation>Agregar documento</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="887"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="882"/>
         <source>Remove document</source>
         <translation>Eliminar documento</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="790"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="785"/>
         <source>Open in new window</source>
         <translation>Abrir en una nueva ventana</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1047"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1042"/>
         <source>Character with this name already exists</source>
         <translation>Ya existe un personaje con este nombre</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1058"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1053"/>
         <source>Location with this name already exists</source>
-        <translation>Ya existe una localización con este nombre </translation>
+        <translation>Ya existe una locación con este nombre</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1383"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1557"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="2154"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1385"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1559"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="2156"/>
         <source>No</source>
         <translation>No</translation>
     </message>
@@ -4494,273 +4541,291 @@ The following files will not be imported:
         <translation>Dividir ventana</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="859"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="854"/>
         <source>Add folder</source>
-        <translation>Añadir carpeta</translation>
+        <translation>Agregar carpeta</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="887"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="882"/>
         <source>Remove documents</source>
         <translation>Eliminar documentos</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="765"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="760"/>
         <source>Sort alphabetically</source>
         <translation>Ordenar alfabéticamente</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="711"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="706"/>
         <source>Remove permanently</source>
         <translation>Eliminar permanentemente</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="777"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="2866"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="772"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="2868"/>
         <source>Create draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear borrador</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="802"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="797"/>
         <source>Export...</source>
         <translation>Exportar...</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="815"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="810"/>
         <source>Share access</source>
         <translation>Compartir acceso</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="844"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="839"/>
         <source>Compare documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar documentos</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="901"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="896"/>
         <source>Expand all</source>
         <translation>Expandir todo</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="907"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="902"/>
         <source>Collapse all</source>
         <translation>Minimizar todo</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1069"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1064"/>
         <source>World with this name already exists</source>
-        <translation>Ya existe un mundo con este nombre </translation>
-    </message>
-    <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1377"/>
-        <source>Do you really want to close comparison &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1378"/>
-        <source>Do you really want to remove document draft &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>Ya existe un mundo con este nombre</translation>
     </message>
     <message>
         <location filename="../management_layer/content/project/project_manager.cpp" line="1379"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1558"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="2155"/>
+        <source>Do you really want to close comparison &quot;%1&quot;?</source>
+        <translation>¿Quieres cerrar la comparación «%1»?</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1380"/>
+        <source>Do you really want to remove document draft &quot;%1&quot;?</source>
+        <translation>¿Quieres eliminar el borrador «%1» del documento?</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1381"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1560"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="2157"/>
         <source>Yes, remove</source>
         <translation>Sí, eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1379"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1381"/>
         <source>Yes, close</source>
-        <translation type="unfinished"></translation>
+        <translation>Sí, cerrar</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1547"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1549"/>
         <source>Do you really want to permanently remove document: &quot;%1&quot;?</source>
-        <translation>¿Realmente deseas eliminar permanentemente el documento: &quot;%1&quot;?</translation>
+        <translation>¿Quieres eliminar permanentemente el documento: &quot;%1&quot;?</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1784"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1786"/>
         <source>Characters from the text</source>
         <translation>Personajes del texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1794"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1796"/>
         <source>Characters that are not found in the text</source>
         <translation>Personajes que no se encuentran en el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1807"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1809"/>
         <source>Save only characters from the text</source>
-        <translation>Guardar sólo personajes del texto</translation>
+        <translation>Guardar solo personajes del texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1808"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1810"/>
         <source>Save all characters</source>
         <translation>Guardar todos los personajes</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1809"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1939"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1811"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1941"/>
         <source>Change nothing</source>
         <translation>No cambiar nada</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1914"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1916"/>
         <source>Locations from the text</source>
-        <translation>Localizaciones del texto</translation>
+        <translation>Locaciones del texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1924"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1926"/>
         <source>Locations that are not found in the text</source>
-        <translation>Localizaciones que no se encuentran en el texto</translation>
+        <translation>Locaciones que no se encuentran en el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1937"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1939"/>
         <source>Save only locations from the text</source>
-        <translation>Guardar sólo las localizaciones del texto</translation>
+        <translation>Guardar solo las locaciones del texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1938"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1940"/>
         <source>Save all locations</source>
-        <translation>Guardar todas las localizaciones</translation>
+        <translation>Guardar todas las locaciones</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="2120"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="2122"/>
         <source>%1 vs %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 frente a %2</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="2153"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="2155"/>
         <source>Do you really want to permanently remove all documents from the recycle bin?</source>
         <translation>¿Quieres eliminar todos los documentos de la papelera de reciclaje permanentemente?</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="2882"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="2884"/>
         <source>Compare drafts</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar borradores</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="2897"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="2899"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="2907"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="2909"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="2922"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="2924"/>
         <source>Close</source>
         <translation>Cerrar</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3075"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3096"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3117"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3138"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3247"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3077"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3098"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3119"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3140"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3249"/>
         <source>draft</source>
         <translation>borrador</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3094"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3115"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3136"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3096"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3117"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3138"/>
         <source>Script</source>
         <translation>Guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3921"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3982"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4021"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4071"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4119"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4176"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4233"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4277"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3941"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4002"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4041"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4091"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4139"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4196"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4253"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4297"/>
         <source>First draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Primer borrador</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3938"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3958"/>
         <source>Mind map</source>
         <translation>Mapa mental</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3944"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3964"/>
         <source>Images gallery</source>
         <translation>Galería de imágenes</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4030"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4080"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4128"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4185"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4242"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4050"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4100"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4148"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4205"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4262"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4033"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4083"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4129"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4187"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4245"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4053"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4103"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4149"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4207"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4265"/>
         <source>Synopsis</source>
         <translation>Sinopsis</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4035"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4055"/>
         <source>Audioplay</source>
-        <translation>Podcast</translation>
+        <translation>Audiodrama</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4085"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4105"/>
         <source>Comic book</source>
-        <translation>Historieta</translation>
+        <translation>Cómic</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4199"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4219"/>
         <source>Treatment</source>
         <translation>Tratamiento</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4131"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4697"/>
+        <source>Conflict occurred between the local and cloud versions</source>
+        <translation>Hay un conflicto entre la versión local y la versión en la nube</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4698"/>
+        <source>When reconnecting to the cloud service and downloading the latest version, the system was unable to automatically merge your offline changes with the cloud version.
+
+Your local changes have been saved as a separate draft titled &quot;%1&quot;.
+
+You can compare the drafts and merge them manually.</source>
+        <translation>Al restablecer la conexión y descargar la última versión de la nube, no se pudieron combinar automáticamente los cambios que hiciste sin conexión con la versión en la nube.
+
+Tus cambios locales se guardaron en un borrador independiente llamado «%1».
+
+Puedes comparar los borradores y combinarlos manualmente.</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4151"/>
         <source>Novel</source>
         <translation>Novela</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="1545"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="1547"/>
         <source>Do you really want to permanently remove following documents?</source>
-        <translation>¿Realmente deseas eliminar permanentemente los siguientes documentos?</translation>
+        <translation>¿Quieres eliminar permanentemente los siguientes documentos?</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4140"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4160"/>
         <source>Outline</source>
         <translation>Esbozo</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4247"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4267"/>
         <source>Stageplay</source>
         <translation>Guion Teatral</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4658"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4683"/>
         <source>Conflicted version</source>
         <translation>Versión con conflictos</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3073"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="3245"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4190"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3075"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="3247"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4210"/>
         <source>Screenplay</source>
         <translation>Guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4038"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4088"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4134"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4193"/>
-        <location filename="../management_layer/content/project/project_manager.cpp" line="4250"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4058"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4108"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4154"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4213"/>
+        <location filename="../management_layer/content/project/project_manager.cpp" line="4270"/>
         <source>Statistics</source>
         <translation>Estadísticas</translation>
     </message>
@@ -4780,7 +4845,7 @@ The following files will not be imported:
     <message>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="196"/>
         <source>Do you really want to hide this project from the recent list?</source>
-        <translation>¿Realmente quieres ocultar este proyecto de la lista reciente?</translation>
+        <translation>¿Quieres ocultar este proyecto de la lista reciente?</translation>
     </message>
     <message>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="197"/>
@@ -4816,7 +4881,8 @@ The following files will not be imported:
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="232"/>
         <source>Do you really want to remove this project from the computer?
 This action can&apos;t be canceled.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Quieres eliminar este proyecto de tu computadora?
+Esta acción no se puede deshacer.</translation>
     </message>
     <message>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="264"/>
@@ -4837,17 +4903,17 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="275"/>
         <source>Sign in</source>
-        <translation>Registrarse</translation>
+        <translation>Iniciar sesión</translation>
     </message>
     <message>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="294"/>
         <source>To move a project to the cloud, you need to upgrade to the CREATOR version.</source>
-        <translation type="unfinished"></translation>
+        <translation>Para mover un proyecto a la nube, necesitas la versión CREATOR.</translation>
     </message>
     <message>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="297"/>
         <source>Upgrade</source>
-        <translation>Actualizar</translation>
+        <translation>Mejorar plan</translation>
     </message>
     <message>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="407"/>
@@ -4863,12 +4929,13 @@ This action can&apos;t be canceled.</source>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="335"/>
         <source>Do you really want to remove this project?
 This action can&apos;t be canceled.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Quieres eliminar este proyecto?
+Esta acción no se puede deshacer.</translation>
     </message>
     <message>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="373"/>
         <source>Do you really want to unsubscribe from this project?</source>
-        <translation>¿Realmente quieres cancelar la suscripción de este proyecto?</translation>
+        <translation>¿Quieres cancelar la suscripción de este proyecto?</translation>
     </message>
     <message>
         <location filename="../management_layer/content/projects/projects_manager.cpp" line="375"/>
@@ -4892,7 +4959,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_manager.cpp" line="247"/>
         <source>Select location for saving breakdown to file</source>
-        <translation>Seleccionar ubicación para guardar el archivo del desglose</translation>
+        <translation>Selecciona dónde guardar el desglose</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_manager.cpp" line="522"/>
@@ -4927,7 +4994,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_manager.cpp" line="809"/>
         <source>Script order</source>
-        <translation>Orden del guión</translation>
+        <translation>Orden del guion</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_manager.cpp" line="812"/>
@@ -4943,7 +5010,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_manager.cpp" line="818"/>
         <source>Location</source>
-        <translation>Localización</translation>
+        <translation>Locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_manager.cpp" line="821"/>
@@ -5130,7 +5197,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="173"/>
         <source>The character should have a name</source>
-        <translation>El personaje debería tener un nombre</translation>
+        <translation>El personaje debe tener un nombre</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="217"/>
@@ -5149,7 +5216,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="231"/>
         <source>Sort by script order</source>
-        <translation>Clasificar por orden del guión</translation>
+        <translation>Clasificar por orden del guion</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="238"/>
@@ -5166,12 +5233,12 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="310"/>
         <source>The location should have a name</source>
-        <translation>La localización debería tener un nombre</translation>
+        <translation>La locación debe tener un nombre</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="435"/>
         <source>Add category</source>
-        <translation>Añadir categoría</translation>
+        <translation>Agregar categoría</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="461"/>
@@ -5186,18 +5253,18 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="511"/>
         <source>Do you really want to remove the entire &quot;%1&quot; category? All category elements (%2) will also be removed.</source>
-        <translation>¿Realmente quieres borrar por completo la categoría &quot;%1&quot;? Todos los elementos de la categoría (%2) también serán borrados. </translation>
+        <translation>¿Quieres eliminar toda la categoría «%1»? También se eliminarán todos sus elementos (%2).</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="546"/>
         <source>Add element</source>
-        <translation>Añadir elemento</translation>
+        <translation>Agregar elemento</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="566"/>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="623"/>
         <source>Please fill element name</source>
-        <translation>Por favor, rellene el nombre del elemento</translation>
+        <translation>Escribe el nombre del elemento</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="597"/>
@@ -5213,8 +5280,8 @@ This action can&apos;t be canceled.</source>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/screenplay_breakdown_structure_manager.cpp" line="660"/>
         <source>Do you really want to remove element &quot;%1&quot; from entire screenplay? It participates in %n scene(s).</source>
         <translation>
-            <numerusform>¿Realmente deseas eliminar el elemento &quot;%1&quot; de todo el guion? Participa en %n escena(s).</numerusform>
-            <numerusform>¿Realmente deseas eliminar el elemento &quot;%1&quot; de todo el guion? Participa en %n escena(s).</numerusform>
+            <numerusform>¿Quieres eliminar el elemento «%1» de todo el guion? Aparece en %n escena.</numerusform>
+            <numerusform>¿Quieres eliminar el elemento «%1» de todo el guion? Aparece en %n escenas.</numerusform>
         </translation>
     </message>
     <message>
@@ -5246,17 +5313,17 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/screenplay_cards_manager.cpp" line="528"/>
         <source>Add act</source>
-        <translation>Añadir acto</translation>
+        <translation>Agregar acto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/screenplay_cards_manager.cpp" line="534"/>
         <source>Add sequence</source>
-        <translation>Añadir secuencia</translation>
+        <translation>Agregar secuencia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/screenplay_cards_manager.cpp" line="541"/>
         <source>Add scene</source>
-        <translation>Añadir escena</translation>
+        <translation>Agregar escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/screenplay_cards_manager.cpp" line="548"/>
@@ -5292,7 +5359,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/screenplay_series_plan_manager.cpp" line="122"/>
         <source>Select location for saving breakdown to file</source>
-        <translation>Seleccionar ubicación para guardar el archivo del desglose</translation>
+        <translation>Selecciona dónde guardar el desglose</translation>
     </message>
 </context>
 <context>
@@ -5300,12 +5367,12 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_manager.cpp" line="254"/>
         <source>Select location for saving report to file</source>
-        <translation>Seleccionar ubicación para guardar el archivo del reporte</translation>
+        <translation>Selecciona dónde guardar el informe</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_manager.cpp" line="255"/>
         <source>Select location for saving plot data to file</source>
-        <translation>Seleccionar ubicación para guardar el archivo del información de la trama</translation>
+        <translation>Selecciona dónde guardar los datos de la trama</translation>
     </message>
 </context>
 <context>
@@ -5313,12 +5380,12 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_manager.cpp" line="272"/>
         <source>Select location for saving report to file</source>
-        <translation>Seleccionar ubicación para guardar el archivo del reporte</translation>
+        <translation>Selecciona dónde guardar el informe</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_manager.cpp" line="273"/>
         <source>Select location for saving plot data to file</source>
-        <translation>Seleccionar ubicación para guardar el archivo del información de la trama</translation>
+        <translation>Selecciona dónde guardar los datos de la trama</translation>
     </message>
 </context>
 <context>
@@ -5340,7 +5407,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_text/screenplay_text_manager.cpp" line="663"/>
         <source>Scene time</source>
-        <translation>Hora de la escena</translation>
+        <translation>Momento de la escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_text/screenplay_text_manager.cpp" line="664"/>
@@ -5382,7 +5449,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/screenplay_timeline/screenplay_timeline_manager.cpp" line="196"/>
         <source>Add scene</source>
-        <translation>Añadir escena</translation>
+        <translation>Agregar escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_timeline/screenplay_timeline_manager.cpp" line="203"/>
@@ -5427,79 +5494,83 @@ This action can&apos;t be canceled.</source>
 <context>
     <name>ManagementLayer::SettingsManager</name>
     <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="996"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="999"/>
         <source>Do you want to revert all changes in settings to the default state? This action can&apos;t be undone.
 
 &quot;Reset&quot; button reset only application settings except account and project info.
 
 &quot;Reset all settings&quot; button reset all settings related to the app.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Quieres restablecer la configuración predeterminada? Esta acción no se puede deshacer.
+
+«Restablecer» conserva los datos de tu cuenta y de tus proyectos y restablece el resto de la configuración de la aplicación.
+
+«Restablecer toda la configuración» restablece todos los ajustes de la aplicación.</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1001"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1735"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1004"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1775"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1002"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1005"/>
         <source>Reset</source>
+        <translation>Restablecer</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1006"/>
+        <source>Reset all settings</source>
+        <translation>Restablecer toda la configuración</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1308"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1363"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1425"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1486"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1547"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1608"/>
+        <source>Choose the file to save template</source>
+        <translation>Elige dónde guardar la plantilla</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1328"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1383"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1444"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1505"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1566"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1627"/>
+        <source>Choose the file with template to load</source>
+        <translation>Elige el archivo de la plantilla que quieres cargar</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1774"/>
+        <source>Restart needed to apply metrics handling change. Restart the app right now?</source>
+        <translation>Debes reiniciar la aplicación para aplicar el cambio en el procesamiento de las métricas. ¿Quieres reiniciarla ahora?</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1776"/>
+        <source>Restart</source>
         <translation>Reiniciar</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1003"/>
-        <source>Reset all settings</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1303"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1358"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1413"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1467"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1521"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1575"/>
-        <source>Choose the file to save template</source>
-        <translation>Elija el archivo para guardar la plantilla</translation>
-    </message>
-    <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1323"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1378"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1432"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1486"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1540"/>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1594"/>
-        <source>Choose the file with template to load</source>
-        <translation>Elija el archivo con la plantilla para cargar</translation>
-    </message>
-    <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1734"/>
-        <source>Restart needed to apply metrics handling change. Restart the app right now?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1736"/>
-        <source>Restart</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="1972"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="2012"/>
         <source>Spelling dictionary loading</source>
         <translation>Cargando diccionario</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="936"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="939"/>
         <source>Dictionary loading error</source>
         <translation>Error al cargar diccionario</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="933"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="936"/>
         <source>Error details:</source>
-        <translation type="unfinished"></translation>
+        <translation>Detalles del error:</translation>
     </message>
     <message>
-        <location filename="../management_layer/content/settings/settings_manager.cpp" line="937"/>
+        <location filename="../management_layer/content/settings/settings_manager.cpp" line="940"/>
         <source>For some reason dictionary file isn&apos;t loaded. Please check internet connection and firewall/anitivirus settings, and try to reload dictionary.</source>
-        <translation>Por alguna razón, el archivo del diccionario no está cargando. Por favor, revise la conexión a Internet o su antivirus/firewall, y trate nuevamente recargar el diccionario.</translation>
+        <translation>No se pudo cargar el diccionario. Revisa tu conexión a internet y la configuración del firewall y del antivirus. Luego vuelve a cargar el diccionario.</translation>
     </message>
 </context>
 <context>
@@ -5586,7 +5657,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_manager.cpp" line="332"/>
         <source>World name was changed from &quot;%1&quot; to &quot;%2&quot;. Apply changes?</source>
-        <translation>El nombre del mundo se cambió de &quot;%1&quot; a &quot;%2&quot;. ¿Desea aplicar los cambios?</translation>
+        <translation>El nombre del mundo se cambió de &quot;%1&quot; a &quot;%2&quot;. ¿Quieres aplicar los cambios?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_manager.cpp" line="334"/>
@@ -5607,7 +5678,7 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_manager.cpp" line="375"/>
         <source>Yes, delete</source>
-        <translation>Sí, borrar</translation>
+        <translation>Sí, eliminar</translation>
     </message>
 </context>
 <context>
@@ -5615,20 +5686,20 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../management_layer/plugins/worlds_map/worlds_map_manager.cpp" line="139"/>
         <source>World with this name already exists</source>
-        <translation>Ya existe un mundo con este nombre </translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins/worlds_map/worlds_map_manager.cpp" line="506"/>
-        <source>World name was changed from &quot;%1&quot; to &quot;%2&quot;. Apply changes?</source>
-        <translation>El nombre del mundo se cambió de &quot;%1&quot; a &quot;%2&quot;. ¿Desea aplicar los cambios?</translation>
+        <translation>Ya existe un mundo con este nombre</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/worlds_map_manager.cpp" line="508"/>
+        <source>World name was changed from &quot;%1&quot; to &quot;%2&quot;. Apply changes?</source>
+        <translation>El nombre del mundo se cambió de &quot;%1&quot; a &quot;%2&quot;. ¿Quieres aplicar los cambios?</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/worlds_map/worlds_map_manager.cpp" line="510"/>
         <source>No</source>
         <translation>No</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/worlds_map_manager.cpp" line="509"/>
+        <location filename="../management_layer/plugins/worlds_map/worlds_map_manager.cpp" line="511"/>
         <source>Yes</source>
         <translation>Sí</translation>
     </message>
@@ -5669,33 +5740,33 @@ This action can&apos;t be canceled.</source>
     <message>
         <location filename="../../3rd_party/fileformats/odt_reader.cpp" line="107"/>
         <source>Unable to open archive.</source>
-        <translation>Imposible abrir el archivo.</translation>
+        <translation>No se pudo abrir el archivo.</translation>
     </message>
 </context>
 <context>
     <name>PageTextEdit</name>
     <message>
-        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="3975"/>
+        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="3962"/>
         <source>Cut</source>
         <translation>Cortar</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="3982"/>
+        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="3969"/>
         <source>Copy</source>
         <translation>Copiar</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="3989"/>
+        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="3976"/>
         <source>Paste</source>
         <translation>Pegar</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="3996"/>
+        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="3983"/>
         <source>Delete</source>
-        <translation>Borrar</translation>
+        <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="4002"/>
+        <location filename="../../corelib/ui/widgets/text_edit/page/page_text_edit.cpp" line="3989"/>
         <source>Select all</source>
         <translation>Seleccionar todo</translation>
     </message>
@@ -5731,252 +5802,252 @@ This action can&apos;t be canceled.</source>
 <context>
     <name>ProjectPluginsBuilder</name>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="550"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="581"/>
         <source>Information about project</source>
         <translation>Información sobre el proyecto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="552"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="583"/>
         <source>Project parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>Parámetros del proyecto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="554"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="585"/>
         <source>Project collaborators</source>
         <translation>Colaboradores del proyecto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="558"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="589"/>
         <source>Information about screenplay</source>
         <translation>Información sobre el guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="560"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="591"/>
         <source>Screenplay parameters</source>
         <translation>Parámetros del guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="563"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="597"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="594"/>
         <location filename="../management_layer/plugins_builder.cpp" line="628"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="648"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="668"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="688"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="659"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="679"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="699"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="719"/>
         <source>Title page text</source>
-        <translation>Texto de la página de título</translation>
+        <translation>Texto de la portada</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="566"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="600"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="597"/>
         <location filename="../management_layer/plugins_builder.cpp" line="631"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="651"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="671"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="691"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="662"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="682"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="702"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="722"/>
         <source>Synopsis text</source>
         <translation>Texto de sinopsis</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="571"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="605"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="696"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="602"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="636"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="727"/>
         <source>Beats</source>
         <translation>Unidades de acción</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="580"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="614"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="705"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="611"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="645"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="736"/>
         <source>Timeline</source>
         <translation>Línea de tiempo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="582"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="616"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="613"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="647"/>
         <source>Breakdown</source>
         <translation>Desglose</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="589"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="620"/>
         <source>Information about series</source>
         <translation>Información sobre la serie</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="591"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="622"/>
         <source>Series parameters</source>
         <translation>Parámetros de la serie</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="594"/>
-        <source>Episodes plan</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="623"/>
-        <source>Information about comic book</source>
-        <translation>Información sobre la historieta</translation>
-    </message>
-    <message>
         <location filename="../management_layer/plugins_builder.cpp" line="625"/>
-        <source>Comic book parameters</source>
-        <translation>Parámetros de la historieta</translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="634"/>
-        <source>Comic book text</source>
-        <translation>Texto de la historieta</translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="643"/>
-        <source>Information about audioplay</source>
-        <translation>Información sobre el podcast</translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="645"/>
-        <source>Audioplay parameters</source>
-        <translation>Parámetros del podcast</translation>
+        <source>Episodes plan</source>
+        <translation>Plan de episodios</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins_builder.cpp" line="654"/>
-        <source>Audioplay text</source>
-        <translation>Texto del podcast</translation>
+        <source>Information about comic book</source>
+        <translation>Información sobre el cómic</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="663"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="656"/>
+        <source>Comic book parameters</source>
+        <translation>Parámetros del cómic</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins_builder.cpp" line="665"/>
+        <source>Comic book text</source>
+        <translation>Texto del cómic</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins_builder.cpp" line="674"/>
+        <source>Information about audioplay</source>
+        <translation>Información sobre el audiodrama</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins_builder.cpp" line="676"/>
+        <source>Audioplay parameters</source>
+        <translation>Parámetros del audiodrama</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins_builder.cpp" line="685"/>
+        <source>Audioplay text</source>
+        <translation>Texto del audiodrama</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins_builder.cpp" line="694"/>
         <source>Information about stageplay</source>
         <translation>Información sobre el guion teatral</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="665"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="696"/>
         <source>Stageplay parameters</source>
         <translation>Parámetros del guion teatral</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="674"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="705"/>
         <source>Stageplay text</source>
         <translation>Texto del guion teatral</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="683"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="714"/>
         <source>Information about novel</source>
         <translation>Información sobre la novela</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="685"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="716"/>
         <source>Novel parameters</source>
         <translation>Parámetros de novela</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="694"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="725"/>
         <source>Outline text</source>
         <translation>Texto descriptivo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="701"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="732"/>
         <source>Novel text</source>
         <translation>Texto de la novela</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="712"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="743"/>
         <source>Characters relations</source>
-        <translation>Conexiones entre personajes</translation>
+        <translation>Relaciones entre personajes</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="715"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="746"/>
         <source>Character information</source>
         <translation>Información del personaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="717"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="748"/>
         <source>Character dialogues</source>
-        <translation>Diálogos del personajes</translation>
+        <translation>Diálogos del personaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="721"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="752"/>
         <source>Locations map</source>
-        <translation>Mapa de localizaciones</translation>
+        <translation>Mapa de locaciones</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="724"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="755"/>
         <source>Location information</source>
-        <translation>Información de localización</translation>
+        <translation>Información de la locación</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="726"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="757"/>
         <source>Location scenes</source>
-        <translation>Localización/escena</translation>
+        <translation>Escenas de la locación</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="730"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="761"/>
         <source>Worlds map</source>
-        <translation>Mapa del mundo</translation>
+        <translation>Mapa de mundos</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="733"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="764"/>
         <source>World information</source>
         <translation>Información del mundo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="737"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="768"/>
         <source>Folder text</source>
         <translation>Texto de la carpeta</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="740"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="771"/>
         <source>Document text</source>
         <translation>Texto del documento</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="744"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="775"/>
         <source>Recycle bin summary info</source>
-        <translation>Resumen de la papelera de reciclaje </translation>
+        <translation>Resumen de la papelera de reciclaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="747"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="778"/>
         <source>Mind map</source>
         <translation>Mapa mental</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="750"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="781"/>
         <source>Images gallery</source>
         <translation>Galería de imágenes</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="753"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="784"/>
         <source>Presentation</source>
         <translation>Presentación</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="569"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="603"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="600"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="634"/>
         <source>Treatment text</source>
         <translation>Texto del Tratamiento</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="576"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="610"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="607"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="641"/>
         <source>Screenplay text</source>
         <translation>Texto del guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="573"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="578"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="607"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="612"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="636"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="656"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="676"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="698"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="703"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="604"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="609"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="638"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="643"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="667"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="687"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="707"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="729"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="734"/>
         <source>Cards</source>
         <translation>Tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins_builder.cpp" line="585"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="619"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="639"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="659"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="679"/>
-        <location filename="../management_layer/plugins_builder.cpp" line="708"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="616"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="650"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="670"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="690"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="710"/>
+        <location filename="../management_layer/plugins_builder.cpp" line="739"/>
         <source>Statistics</source>
         <translation>Estadísticas</translation>
     </message>
@@ -5993,13 +6064,13 @@ This action can&apos;t be canceled.</source>
         <location filename="../management_layer/content/export/export_manager.cpp" line="212"/>
         <source>Can&apos;t write to file. Looks like it&apos;s opened by another application. Please close it and retry the export.</source>
         <comment>ManagementLayer::ExportManager</comment>
-        <translation>No se puede guardar archivo. Parece ser que está abierto en otra aplicación. Por favor cierrela y reintente la exportación.</translation>
+        <translation>No se pudo guardar el archivo. Parece que está abierto en otra aplicación. Ciérralo y vuelve a exportarlo.</translation>
     </message>
     <message>
         <location filename="../management_layer/content/export/export_manager.cpp" line="216"/>
         <source>Can&apos;t write to file. Check permissions to write in the chosen folder or choose another folder.</source>
         <comment>ManagementLayer::ExportManager</comment>
-        <translation>No se puede guardar el archivo. Verifique permisos para escribir en la carpeta elegida o elija otra carpeta.</translation>
+        <translation>No se pudo guardar el archivo. Revisa los permisos de escritura de la carpeta seleccionada o elige otra.</translation>
     </message>
     <message>
         <location filename="../management_layer/content/export/export_manager.cpp" line="221"/>
@@ -6008,41 +6079,50 @@ This action can&apos;t be canceled.</source>
         <translation>Error de exportación</translation>
     </message>
     <message>
-        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="23"/>
+        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="30"/>
         <source>Can&apos;t create backups folder &quot;%1&quot;. Please check permissions for backups filder, or create it manually.</source>
         <comment>BackupBuilder</comment>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo crear la carpeta de copias de seguridad «%1». Revisa los permisos o crea la carpeta manualmente.</translation>
     </message>
     <message>
-        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="62"/>
+        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="69"/>
         <source>Can&apos;t copy your project &quot;%1&quot; to temporary backup &quot;%2&quot;. Please check permissions and provide ability for writing to backups folder.</source>
         <comment>BackupBuilder</comment>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo crear la copia de seguridad temporal «%2» del proyecto «%1». Verifica que tengas permiso de escritura en la carpeta de copias de seguridad.</translation>
     </message>
     <message>
-        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="76"/>
+        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="83"/>
         <source>Can&apos;t replace existing backup &quot;%1&quot;. Please check permissions and provide ability for writing to backups folder.</source>
         <comment>BackupBuilder</comment>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo reemplazar la copia de seguridad «%1». Verifica que tengas permiso de escritura en la carpeta de copias de seguridad.</translation>
     </message>
     <message>
-        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="86"/>
+        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="93"/>
         <source>Can&apos;t rename temporary backup &quot;%1&quot; to &quot;%2&quot;. Please check permissions and provide ability for writing to backups folder.</source>
         <comment>BackupBuilder</comment>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo cambiar el nombre de la copia de seguridad temporal de «%1» a «%2». Verifica que tengas permiso de escritura en la carpeta de copias de seguridad.</translation>
     </message>
     <message>
-        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="148"/>
+        <location filename="../../corelib/utils/tools/backup_builder.cpp" line="155"/>
         <source>Can&apos;t remove old backup &quot;%1&quot;. Found %2 backups while the limit is %3. Please check permissions for the backups folder.</source>
         <comment>BackupBuilder</comment>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo eliminar la copia de seguridad antigua «%1». Hay %2 copias y el límite es de %3. Revisa los permisos de la carpeta de copias de seguridad.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/eighths_helper.cpp" line="16"/>
         <source>p.</source>
         <comment>EightsHelper</comment>
         <extracomment>Page in pages scene duration</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>pág.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../management_layer/plugins/screenplay_breakdown_structure/business_layer/screenplay_breakdown_structure_model_item.cpp" line="44"/>
+        <source>%n scenes</source>
+        <comment>ScreenplayBreakdownStructureModelItem</comment>
+        <translation>
+            <numerusform>%n escena</numerusform>
+            <numerusform>%n escenas</numerusform>
+        </translation>
     </message>
 </context>
 <context>
@@ -6135,7 +6215,7 @@ This action can&apos;t be canceled.</source>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="47"/>
         <source>Do not hoard what seems good for a later place in the book, or for another book; give it, give it all, give it now.</source>
         <extracomment>Cite of the Annie Dillard</extracomment>
-        <translation>No atesoréis lo que parece bueno para un lugar posterior del libro, o para otro libro; dámelo, dámelo todo, dámelo ahora.</translation>
+        <translation>No guardes lo que te parezca bueno para más adelante en el libro ni para otro libro. Dalo, dalo todo, dalo ahora.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="48"/>
@@ -6157,7 +6237,7 @@ This action can&apos;t be canceled.</source>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="55"/>
         <source>If you have a problem with the third act, the real problem is in the first act.</source>
         <extracomment>Cite of the Billy Wilder</extracomment>
-        <translation>Si tienes un problema en el tercer acto, el problema real está en el primero. </translation>
+        <translation>Si tienes un problema en el tercer acto, el problema real está en el primero.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="56"/>
@@ -6180,13 +6260,13 @@ This action can&apos;t be canceled.</source>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="63"/>
         <source>The multilevel, the conscious and the unconscious, is natural when I write scripts… when I come up with ideas and stories.</source>
         <extracomment>Cite of the Bong Joon-Ho</extracomment>
-        <translation>El multinivel, lo consciente y lo inconsciente, es natural cuando escribo un guión... cuando se me ocurren ideas e historias. </translation>
+        <translation>El multinivel, lo consciente y lo inconsciente, es natural cuando escribo un guion... cuando se me ocurren ideas e historias.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="67"/>
         <source>Beware of advice — even this.</source>
         <extracomment>Cite of the Carl Sandburg</extracomment>
-        <translation>Cuidado con los consejos. Incluso este. </translation>
+        <translation>Cuidado con los consejos. Incluso este.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="68"/>
@@ -6219,7 +6299,7 @@ This action can&apos;t be canceled.</source>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="79"/>
         <source>A good film script should be able to do completely without dialogue.</source>
         <extracomment>Cite of the David Mamet</extracomment>
-        <translation>Un buen guión cinematográfico debería poder prescindir completamente del diálogo.</translation>
+        <translation>Un buen guion cinematográfico debería poder prescindir completamente del diálogo.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="80"/>
@@ -6230,7 +6310,7 @@ This action can&apos;t be canceled.</source>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="83"/>
         <source>I care about subtext. If you get that right, the text will flow.</source>
         <extracomment>Cite of the Dee Rees</extracomment>
-        <translation>Me importa el subtexto. Si tienes eso bien, el texto fluirá. </translation>
+        <translation>Me importa el subtexto. Si tienes eso bien, el texto fluirá.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="84"/>
@@ -6335,7 +6415,7 @@ This action can&apos;t be canceled.</source>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="127"/>
         <source>The first draft of anything is shit.</source>
         <extracomment>Cite of the Ernest Hemingway</extracomment>
-        <translation>El primer borrador de algo es una porquería. </translation>
+        <translation>El primer borrador de algo es una porquería.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="131"/>
@@ -6461,7 +6541,7 @@ This action can&apos;t be canceled.</source>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="183"/>
         <source>Let your characters talk to each other and do things. Spend time with them — they’ll tell you who they are and what they’re up to.</source>
         <extracomment>Cite of the Greta Gerwig</extracomment>
-        <translation> Deja que tus personajes hablen entre ellos y hagan cosas. Pasa tiempo con ellos: te dirán quiénes son y qué están tramando.</translation>
+        <translation>Deja que tus personajes hablen entre ellos y hagan cosas. Pasa tiempo con ellos: te dirán quiénes son y qué están tramando.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="184"/>
@@ -6508,7 +6588,7 @@ This action can&apos;t be canceled.</source>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="199"/>
         <source>I would advise anyone who aspires to a writing career that before developing his talent he would be wise to develop a thick hide.</source>
         <extracomment>Cite of the Harper Lee</extracomment>
-        <translation> Aconsejaría a cualquiera que aspire a una carrera como escritor que, antes de desarrollar su talento, sería prudente que desarrollara una piel gruesa.</translation>
+        <translation>Aconsejaría a cualquiera que aspire a una carrera como escritor que, antes de desarrollar su talento, sería prudente que desarrollara una piel gruesa.</translation>
     </message>
     <message>
         <location filename="../../corelib/utils/helpers/quotes_generator.cpp" line="203"/>
@@ -7566,12 +7646,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../3rd_party/fileformats/rtf_tokenizer.cpp" line="103"/>
         <source>Invalid numeric parameter in RTF control word.</source>
-        <translation type="unfinished"></translation>
+        <translation>Parámetro numérico no válido en una palabra de control RTF.</translation>
     </message>
     <message>
         <location filename="../../3rd_party/fileformats/rtf_tokenizer.cpp" line="131"/>
         <source>Invalid hexadecimal escape in RTF document.</source>
-        <translation type="unfinished"></translation>
+        <translation>Secuencia de escape hexadecimal no válida en el documento RTF.</translation>
     </message>
     <message>
         <location filename="../../3rd_party/fileformats/rtf_tokenizer.cpp" line="167"/>
@@ -7584,7 +7664,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/widgets/text_edit/spell_check/spell_check_text_edit.cpp" line="269"/>
         <source>Add to dictionary</source>
-        <translation>Añadir al diccionario</translation>
+        <translation>Agregar al diccionario</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/widgets/text_edit/spell_check/spell_check_text_edit.cpp" line="275"/>
@@ -7759,7 +7839,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/about_application_dialog.cpp" line="170"/>
         <source>The Logline Generator is powered by</source>
-        <translation>El Generador de Logline está alimentado por</translation>
+        <translation>El generador de loglines utiliza tecnología de</translation>
     </message>
     <message>
         <location filename="../ui/about_application_dialog.cpp" line="174"/>
@@ -7769,7 +7849,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/about_application_dialog.cpp" line="177"/>
         <source>Feel free to contact us at any point of your creative journey to share your thoughts about the app, suggest ideas and report issues you met.</source>
-        <translation>No dude en contactar con nosotros en cualquier momento de su viaje creativo para compartir su opinión sobre la aplicación, sugerir ideas e informar de problemas que haya encontrado.</translation>
+        <translation>Escríbenos en cualquier momento para contarnos qué opinas de la aplicación, proponer ideas o informar de un problema.</translation>
     </message>
 </context>
 <context>
@@ -7846,7 +7926,7 @@ Entra el Personaje B.</translation>
         <location filename="../ui/account/account_navigator.cpp" line="410"/>
         <source>%n credits available</source>
         <translation>
-            <numerusform>%n créditos disponibles</numerusform>
+            <numerusform>%n crédito disponible</numerusform>
             <numerusform>%n créditos disponibles</numerusform>
         </translation>
     </message>
@@ -7873,7 +7953,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/account_navigator.cpp" line="874"/>
         <source>FREE version</source>
-        <translation>Versión GRATUITA</translation>
+        <translation>Versión FREE</translation>
     </message>
     <message>
         <location filename="../ui/account/account_navigator.cpp" line="876"/>
@@ -7884,7 +7964,7 @@ Entra el Personaje B.</translation>
         <location filename="../ui/account/account_navigator.cpp" line="878"/>
         <location filename="../ui/account/account_navigator.cpp" line="882"/>
         <source>Try for free</source>
-        <translation>Prueba de forma gratuita</translation>
+        <translation>Probar gratis</translation>
     </message>
     <message>
         <location filename="../ui/account/account_navigator.cpp" line="892"/>
@@ -7942,7 +8022,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/account_navigator.cpp" line="880"/>
         <source>CREATOR version</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión CREATOR</translation>
     </message>
     <message>
         <location filename="../ui/account/account_navigator.cpp" line="884"/>
@@ -7952,7 +8032,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/account_navigator.cpp" line="886"/>
         <source>CAMPUS version</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión CAMPUS</translation>
     </message>
     <message>
         <location filename="../ui/account/account_navigator.cpp" line="888"/>
@@ -7993,7 +8073,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/account_view.cpp" line="217"/>
         <source>Username can&apos;t be empty, please fill it</source>
-        <translation>El nombre de usuario no puede estar vacío, por favor, rellénalo</translation>
+        <translation>Escribe tu nombre de usuario</translation>
     </message>
     <message>
         <location filename="../ui/account/account_view.cpp" line="523"/>
@@ -8013,7 +8093,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/account_view.cpp" line="524"/>
         <source>Add avatar +</source>
-        <translation>Añadir avatar</translation>
+        <translation>Agregar avatar +</translation>
     </message>
     <message>
         <location filename="../ui/account/account_view.cpp" line="524"/>
@@ -8023,7 +8103,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/account_view.cpp" line="525"/>
         <source>Do you want to delete your avatar?</source>
-        <translation>¿Deseas borrar tu avatar?</translation>
+        <translation>¿Quieres eliminar tu avatar?</translation>
     </message>
     <message>
         <location filename="../ui/account/account_view.cpp" line="526"/>
@@ -8049,7 +8129,13 @@ Entra el Personaje B.</translation>
 • Timeline
 • Mind maps
 • and more writer&apos;s tools...</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas avanzadas para profesionales
+
+• Relaciones entre personajes
+• Tablero de corcho
+• Línea de tiempo
+• Mapas mentales
+• Y más herramientas de escritura…</translation>
     </message>
     <message>
         <location filename="../ui/account/account_view.cpp" line="537"/>
@@ -8060,7 +8146,13 @@ Entra el Personaje B.</translation>
 • Realtime collaboration
 • Showrunner tools
 • Production tools</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas avanzadas de narrativa y colaboración
+
+• 5 GB de almacenamiento en la nube
+• Sincronización automática entre todos tus dispositivos
+• Colaboración en tiempo real
+• Herramientas para dirigir series
+• Herramientas de producción</translation>
     </message>
     <message>
         <location filename="../ui/account/account_view.cpp" line="543"/>
@@ -8088,55 +8180,55 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/account_view_teams.cpp" line="220"/>
         <source>Email invalid</source>
-        <translation>Email incorrecto</translation>
+        <translation>Correo electrónico no válido</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="378"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="387"/>
         <source>Owner</source>
         <translation>Propietario</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="381"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="390"/>
         <source>Member</source>
         <translation>Miembro</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="417"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="426"/>
         <source>Here will be a list of your teammates.</source>
         <translation>Aquí habrá una lista de tus compañeros de equipo</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="418"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="427"/>
         <source>Invite the team</source>
         <translation>Invita al equipo</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="419"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="428"/>
         <source>Add people who you’d like to join the team</source>
         <translation>Agrega personas que te gustaría que se unan al equipo</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="420"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="429"/>
         <source>Email</source>
-        <translation>Email</translation>
+        <translation>Correo electrónico</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="421"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="430"/>
         <source>Name used for team</source>
         <translation>Nombre utilizado para el equipo</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="422"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="431"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="423"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="432"/>
         <source>Team members</source>
         <translation>Miembros del equipo</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams.cpp" line="424"/>
+        <location filename="../ui/account/account_view_teams.cpp" line="433"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
@@ -8144,54 +8236,59 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::AccountViewTeamsSidebar</name>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="164"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="176"/>
         <source>Member parameters</source>
-        <translation type="unfinished"></translation>
+        <translation>Parámetros del miembro</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="165"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="177"/>
         <source>Email</source>
-        <translation>Email</translation>
+        <translation>Correo electrónico</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="166"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="178"/>
         <source>Name for team</source>
         <translation>Nombre para el equipo</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="167"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="179"/>
         <source>Access to team projects</source>
         <translation>Acceso a proyectos del equipo</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="168"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="180"/>
         <source>All projects</source>
         <translation>Todos los proyectos</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="169"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="181"/>
         <source>Only shared projects</source>
         <translation>Solo proyectos compartidos</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="170"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="182"/>
         <source>Account permissions</source>
         <translation>Permisos de cuenta</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="171"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="183"/>
         <source>Allow grant access to projects</source>
         <translation>Permitir otorgar acceso a proyectos</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="172"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="184"/>
         <source>Account notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Notificaciones de la cuenta</translation>
     </message>
     <message>
-        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="173"/>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="185"/>
         <source>Notify when project sent to review</source>
-        <translation type="unfinished"></translation>
+        <translation>Notificarme cuando se envíe un proyecto a revisión</translation>
+    </message>
+    <message>
+        <location filename="../ui/account/account_view_teams_sidebar.cpp" line="186"/>
+        <source>Attach script to the review notification</source>
+        <translation>Adjuntar el guion a la notificación de revisión</translation>
     </message>
 </context>
 <context>
@@ -8220,17 +8317,17 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::AddCommentView</name>
     <message>
-        <location filename="../../corelib/ui/modules/comments/add_comment_view.cpp" line="215"/>
+        <location filename="../../corelib/ui/modules/comments/add_comment_view.cpp" line="263"/>
         <source>Сomment</source>
         <translation>Comentario</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/add_comment_view.cpp" line="216"/>
+        <location filename="../../corelib/ui/modules/comments/add_comment_view.cpp" line="264"/>
         <source>Cancel</source>
         <translation>Cancelar</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/add_comment_view.cpp" line="217"/>
+        <location filename="../../corelib/ui/modules/comments/add_comment_view.cpp" line="265"/>
         <source>Save</source>
         <translation>Guardar</translation>
     </message>
@@ -8240,7 +8337,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="909"/>
         <source>Translation will be loaded in the current document and fully replaced content. Do you want to continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>La traducción reemplazará todo el contenido del documento actual. ¿Quieres continuar?</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="911"/>
@@ -8250,14 +8347,14 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="912"/>
         <source>Yes, translate</source>
-        <translation type="unfinished"></translation>
+        <translation>Sí, traducir</translation>
     </message>
     <message numerus="yes">
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1197"/>
         <source>%n word(s) available</source>
         <translation>
-            <numerusform>%n palabra(s) disponible(s)</numerusform>
-            <numerusform>%n palabra(s) disponible(s)</numerusform>
+            <numerusform>%n palabra disponible</numerusform>
+            <numerusform>%n palabras disponibles</numerusform>
         </translation>
     </message>
     <message>
@@ -8328,7 +8425,7 @@ Entra el Personaje B.</translation>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1229"/>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1447"/>
         <source>Generate script</source>
-        <translation>Generar guión</translation>
+        <translation>Generar guion</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1230"/>
@@ -8428,7 +8525,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1279"/>
         <source>entire document</source>
-        <translation type="unfinished"></translation>
+        <translation>todo el documento</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1280"/>
@@ -8628,7 +8725,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1321"/>
         <source>Guarani</source>
-        <translation>Guarani</translation>
+        <translation>Guaraní</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1322"/>
@@ -8788,7 +8885,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1353"/>
         <source>Luganda</source>
-        <translation type="unfinished"></translation>
+        <translation>Luganda</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1354"/>
@@ -8803,7 +8900,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1356"/>
         <source>Maithili</source>
-        <translation type="unfinished"></translation>
+        <translation>Maithili</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1357"/>
@@ -8828,22 +8925,22 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1361"/>
         <source>Maori</source>
-        <translation type="unfinished"></translation>
+        <translation>Maorí</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1362"/>
         <source>Marathi</source>
-        <translation type="unfinished"></translation>
+        <translation>Maratí</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1363"/>
         <source>Meiteilon (Manipuri)</source>
-        <translation type="unfinished"></translation>
+        <translation>Meitei (manipurí)</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1364"/>
         <source>Mizo</source>
-        <translation type="unfinished"></translation>
+        <translation>Mizo</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1365"/>
@@ -8853,7 +8950,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1366"/>
         <source>Myanmar (Burmese)</source>
-        <translation type="unfinished"></translation>
+        <translation>Birmano</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1367"/>
@@ -8868,22 +8965,22 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1369"/>
         <source>Nyanja (Chichewa)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nyanja (chichewa)</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1370"/>
         <source>Odia (Oriya)</source>
-        <translation type="unfinished"></translation>
+        <translation>Odia (oriya)</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1371"/>
         <source>Oromo</source>
-        <translation type="unfinished"></translation>
+        <translation>Oromo</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1372"/>
         <source>Pashto</source>
-        <translation type="unfinished"></translation>
+        <translation>Pastún</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1373"/>
@@ -8903,7 +9000,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1376"/>
         <source>Punjabi</source>
-        <translation type="unfinished"></translation>
+        <translation>Punyabí</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1377"/>
@@ -8923,22 +9020,22 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1380"/>
         <source>Samoan</source>
-        <translation type="unfinished"></translation>
+        <translation>Samoano</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1381"/>
         <source>Sanskrit</source>
-        <translation type="unfinished"></translation>
+        <translation>Sánscrito</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1382"/>
         <source>Scots Gaelic</source>
-        <translation type="unfinished"></translation>
+        <translation>Gaélico escocés</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1383"/>
         <source>Sepedi</source>
-        <translation type="unfinished"></translation>
+        <translation>Sepedi</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1384"/>
@@ -8948,22 +9045,22 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1385"/>
         <source>Sesotho</source>
-        <translation type="unfinished"></translation>
+        <translation>Sesotho</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1386"/>
         <source>Shona</source>
-        <translation type="unfinished"></translation>
+        <translation>Shona</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1387"/>
         <source>Sindhi</source>
-        <translation type="unfinished"></translation>
+        <translation>Sindhi</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1388"/>
         <source>Sinhala (Sinhalese)</source>
-        <translation type="unfinished"></translation>
+        <translation>Cingalés</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1389"/>
@@ -8978,7 +9075,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1391"/>
         <source>Somali</source>
-        <translation type="unfinished"></translation>
+        <translation>Somalí</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1392"/>
@@ -8988,7 +9085,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1393"/>
         <source>Sundanese</source>
-        <translation type="unfinished"></translation>
+        <translation>Sundanés</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1394"/>
@@ -9003,12 +9100,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1396"/>
         <source>Tagalog (Filipino)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tagalo (filipino)</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1397"/>
         <source>Tajik</source>
-        <translation type="unfinished"></translation>
+        <translation>Tayiko</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1398"/>
@@ -9018,7 +9115,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1399"/>
         <source>Tatar</source>
-        <translation type="unfinished"></translation>
+        <translation>Tártaro</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1400"/>
@@ -9033,12 +9130,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1402"/>
         <source>Tigrinya</source>
-        <translation type="unfinished"></translation>
+        <translation>Tigriña</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1403"/>
         <source>Tsonga</source>
-        <translation type="unfinished"></translation>
+        <translation>Tsonga</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1404"/>
@@ -9053,7 +9150,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1406"/>
         <source>Twi (Akan)</source>
-        <translation type="unfinished"></translation>
+        <translation>Twi (akan)</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1407"/>
@@ -9063,12 +9160,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1408"/>
         <source>Urdu</source>
-        <translation type="unfinished"></translation>
+        <translation>Urdu</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1409"/>
         <source>Uyghur</source>
-        <translation type="unfinished"></translation>
+        <translation>Uigur</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1410"/>
@@ -9088,7 +9185,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1413"/>
         <source>Xhosa</source>
-        <translation type="unfinished"></translation>
+        <translation>Xhosa</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1414"/>
@@ -9128,7 +9225,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1442"/>
         <source>unlimited</source>
-        <translation type="unfinished"></translation>
+        <translation>sin límite</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/ai_assistant/ai_assistant_view.cpp" line="1443"/>
@@ -9219,7 +9316,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/export/audioplay_export_dialog.cpp" line="97"/>
         <source>Export audioplay</source>
-        <translation>Exportar podcast</translation>
+        <translation>Exportar audiodrama</translation>
     </message>
     <message>
         <location filename="../ui/export/audioplay_export_dialog.cpp" line="98"/>
@@ -9243,8 +9340,8 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/audioplay_statistics/reports/audioplay_gender_report_view.cpp" line="199"/>
         <source>Passed %n time(s)</source>
         <translation>
-            <numerusform>Pasó %n veces</numerusform>
-            <numerusform>Pasó %n vez(s)</numerusform>
+            <numerusform>Se cumple %n vez</numerusform>
+            <numerusform>Se cumple %n veces</numerusform>
         </translation>
     </message>
     <message>
@@ -9294,14 +9391,14 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/audioplay_information/audioplay_information_view.cpp" line="130"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_information/audioplay_information_view.cpp" line="229"/>
         <source>Audioplay name</source>
-        <translation>Nombre del podcast</translation>
+        <translation>Nombre del audiodrama</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_information/audioplay_information_view.cpp" line="230"/>
@@ -9321,7 +9418,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_information/audioplay_information_view.cpp" line="233"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_information/audioplay_information_view.cpp" line="234"/>
@@ -9331,7 +9428,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_information/audioplay_information_view.cpp" line="235"/>
         <source>Audioplay</source>
-        <translation>Podcast</translation>
+        <translation>Audiodrama</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_information/audioplay_information_view.cpp" line="236"/>
@@ -9349,7 +9446,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_parameters/audioplay_parameters_view.cpp" line="255"/>
         <source>Print header on title page</source>
-        <translation>Imprimir encabezado en la página de título</translation>
+        <translation>Imprimir encabezado en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_parameters/audioplay_parameters_view.cpp" line="256"/>
@@ -9359,12 +9456,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_parameters/audioplay_parameters_view.cpp" line="257"/>
         <source>Print footer on title page</source>
-        <translation>Imprimir pie de página en página de título</translation>
+        <translation>Imprimir pie de página en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_parameters/audioplay_parameters_view.cpp" line="258"/>
         <source>Override common settings for this audioplay</source>
-        <translation>Anular ajustes comunes para este podcast</translation>
+        <translation>Usar una configuración personalizada para este audiodrama</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_parameters/audioplay_parameters_view.cpp" line="259"/>
@@ -9447,17 +9544,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_sidebar.cpp" line="862"/>
         <source>Sort locations</source>
-        <translation>Ordenar ubicaciones</translation>
+        <translation>Ordenar locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_sidebar.cpp" line="865"/>
         <source>from most to least occurrences</source>
-        <translation type="unfinished"></translation>
+        <translation>de mayor a menor frecuencia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_sidebar.cpp" line="866"/>
         <source>from least to most occurrences</source>
-        <translation type="unfinished"></translation>
+        <translation>de menor a mayor frecuencia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_sidebar.cpp" line="867"/>
@@ -9538,7 +9635,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_sidebar.cpp" line="889"/>
         <source>Dialogues count</source>
-        <translation>Cantidad de diálogos </translation>
+        <translation>Cantidad de diálogos</translation>
     </message>
 </context>
 <context>
@@ -9556,22 +9653,22 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics_structure/audioplay_statistics_structure_view.cpp" line="144"/>
         <source>Scene report</source>
-        <translation>Reporte de Escenas</translation>
+        <translation>Informe de escenas</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics_structure/audioplay_statistics_structure_view.cpp" line="145"/>
         <source>Location report</source>
-        <translation>Reporte de locaciones</translation>
+        <translation>Informe de locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics_structure/audioplay_statistics_structure_view.cpp" line="146"/>
         <source>Cast report</source>
-        <translation>Reporte de Elenco</translation>
+        <translation>Informe de reparto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics_structure/audioplay_statistics_structure_view.cpp" line="147"/>
         <source>Dialogues report</source>
-        <translation>Reporte de díalogos</translation>
+        <translation>Informe de diálogos</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics_structure/audioplay_statistics_structure_view.cpp" line="148"/>
@@ -9599,17 +9696,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_view.cpp" line="405"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_view.cpp" line="407"/>
         <source>Activate PRO version to unlock full access to the statistics module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las estadísticas</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_view.cpp" line="408"/>
         <source>Unlock statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear estadísticas</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_view.cpp" line="409"/>
@@ -9624,12 +9721,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_view.cpp" line="411"/>
         <source>No statistics available</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay estadísticas disponibles</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/audioplay_statistics_view.cpp" line="412"/>
         <source>Statistics appear when you&apos;ll start to write audioplay</source>
-        <translation type="unfinished"></translation>
+        <translation>Las estadísticas aparecerán cuando empieces a escribir el audiodrama</translation>
     </message>
 </context>
 <context>
@@ -9665,7 +9762,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/reports/audioplay_summary_report_view.cpp" line="249"/>
         <source>Text statistics</source>
-        <translation>Estadísticas del documento</translation>
+        <translation>Estadísticas del texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_statistics/reports/audioplay_summary_report_view.cpp" line="250"/>
@@ -9676,37 +9773,37 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::AudioplayTextEdit</name>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1225"/>
+        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1194"/>
         <source>End of act</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin del acto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1226"/>
+        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1195"/>
         <source>End of folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin de la carpeta</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1465"/>
+        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1434"/>
         <source>Bookmark</source>
         <translation>Marcador</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1469"/>
+        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1438"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1475"/>
+        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1444"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1480"/>
+        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1449"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1487"/>
+        <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit.cpp" line="1456"/>
         <source>Show/hide list</source>
         <translation>Mostrar/ocultar lista</translation>
     </message>
@@ -9751,12 +9848,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit_toolbar.cpp" line="334"/>
         <source>Disable review mode</source>
-        <translation>Deshabilitar modo de revisión</translation>
+        <translation>Desactivar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit_toolbar.cpp" line="335"/>
         <source>Enable review mode</source>
-        <translation>Habilitar modo de revisión</translation>
+        <translation>Activar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit_toolbar.cpp" line="336"/>
@@ -9771,12 +9868,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit_toolbar.cpp" line="339"/>
         <source>Show full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todo el texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit_toolbar.cpp" line="340"/>
         <source>Show only current scene text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar solo el texto de la escena actual</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/audioplay_text/text/audioplay_text_edit_toolbar.cpp" line="341"/>
@@ -9790,7 +9887,7 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/audioplay_text_structure/ui/audioplay_text_structure_view.cpp" line="120"/>
         <source>%n page(s)</source>
         <translation>
-            <numerusform>%n página(s)</numerusform>
+            <numerusform>%n página</numerusform>
             <numerusform>%n páginas</numerusform>
         </translation>
     </message>
@@ -9798,32 +9895,32 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/audioplay_text_structure/ui/audioplay_text_structure_view.cpp" line="121"/>
         <source>%n scene(s)</source>
         <translation>
-            <numerusform>%n escena(s)</numerusform>
-            <numerusform>%n escena(s)</numerusform>
+            <numerusform>%n escena</numerusform>
+            <numerusform>%n escenas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/audioplay_text_structure/ui/audioplay_text_structure_view.cpp" line="122"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/audioplay_text_structure/ui/audioplay_text_structure_view.cpp" line="123"/>
         <source>%n character(s)</source>
         <translation>
-            <numerusform>%n personaje(s)</numerusform>
-            <numerusform>%n personaje(s)</numerusform>
+            <numerusform>%n carácter</numerusform>
+            <numerusform>%n caracteres</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/audioplay_text_structure/ui/audioplay_text_structure_view.cpp" line="124"/>
         <source>%n character(s) with spaces</source>
         <translation>
-            <numerusform>%n carácter(es) con espacios</numerusform>
-            <numerusform>%n carácter(es) con espacios</numerusform>
+            <numerusform>%n carácter con espacios</numerusform>
+            <numerusform>%n caracteres con espacios</numerusform>
         </translation>
     </message>
     <message>
@@ -9835,70 +9932,70 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::AudioplayTextView</name>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="308"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="310"/>
         <source>Hide bookmarks list</source>
         <translation>Ocultar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1082"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1084"/>
         <source>Writing text</source>
         <translation>Escribir texto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1362"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1364"/>
         <source>Document translation will take %n word(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>La traducción del documento consumirá %n palabra</numerusform>
+            <numerusform>La traducción del documento consumirá %n palabras</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1480"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1492"/>
         <source>Formatting</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1481"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1493"/>
         <source>Comments</source>
         <translation>Comentarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1482"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1494"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1483"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1495"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1486"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1498"/>
         <source>Start prompt from something like &quot;Write an audio drama about ...&quot;, or &quot;Write a radio drama about ...&quot;</source>
-        <translation>Comienza el prompt con algo como &quot;Escribe un drama de audio sobre ...&quot; o &quot;Escribe un drama de radio sobre ...&quot;</translation>
+        <translation>Empieza la instrucción con algo como &quot;Escribe un audiodrama sobre ...&quot; o &quot;Escribe un radioteatro sobre ...&quot;</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1503"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1515"/>
         <source>In the whole text</source>
         <translation>En todo el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1504"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1516"/>
         <source>In scene heading</source>
         <translation>En encabezado de escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1505"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1517"/>
         <source>In character</source>
         <translation>En personaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1506"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="1518"/>
         <source>In dialogue</source>
         <translation>En diálogo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="309"/>
+        <location filename="../management_layer/plugins/audioplay_text/audioplay_text_view.cpp" line="311"/>
         <source>Show bookmarks list</source>
         <translation>Mostrar lista de marcadores</translation>
     </message>
@@ -9962,104 +10059,119 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::CardItemParametersView</name>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="211"/>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="795"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="217"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="834"/>
         <source>Description</source>
         <translation>Descripción</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="215"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="221"/>
         <source>Each line is a separate beat</source>
         <translation>Cada línea es un pulso distinto</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="287"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="301"/>
         <source>Value should be in format DD.MM.YYYY HH:MM</source>
         <translation>El valor debe estar en el formato DD.MM.AAAA HH:MM</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="775"/>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="793"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="811"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="829"/>
         <source>Heading</source>
         <translation>Título</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="777"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="813"/>
         <source>Select item color</source>
         <translation>Escoge el color del elemento</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="782"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="818"/>
         <source>Title</source>
         <translation>Título</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="783"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="819"/>
         <source>Human-readable name (hidden in text)</source>
         <translation>Nombre legible para humanos (oculto en el texto)</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="784"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="820"/>
         <source>Select scene color</source>
         <translation>Selecciona el color de la escena</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="794"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="830"/>
         <source>Header text (visible in text)</source>
         <translation>Texto del encabezado (visible en el texto)</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="797"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="831"/>
+        <source>Scene characters</source>
+        <translation>Personajes en escena</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="832"/>
+        <source>Fill from current scene characters list</source>
+        <translation>Usar la lista actual de personajes de la escena</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="833"/>
+        <source>Fill to use custom characters list</source>
+        <translation>Escribe los nombres para crear una lista personalizada de personajes</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="836"/>
         <source>Story day</source>
         <translation>Día dramático</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="798"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="837"/>
         <source>Start date and time</source>
         <translation>Fecha y hora de inicio</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="799"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="838"/>
         <source>DD.MM.YYYY HH:MM</source>
         <translation>DD.MM.AAAA HH:MM</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="800"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="839"/>
         <source>Stamp</source>
         <translation>Sello</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="801"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="840"/>
         <source>Auto scene numbering</source>
         <translation>Numeración automática de escenas</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="802"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="841"/>
         <source>Scene number</source>
         <translation>Número de escenas</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="803"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="842"/>
         <source>Skip the number of this scene</source>
         <translation>Omitir el número de esta escena</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="805"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="844"/>
         <source>Skip logical number of this scene for determining the next scene number</source>
         <translation>Omitir el número lógico de esta escena para determinar el siguiente número de escena</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="806"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="845"/>
         <source>Tags</source>
         <translation>Etiquetas</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="807"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="846"/>
         <source>Add tag to the selected card</source>
-        <translation>Agregar etiqueta a la carta seleccionada</translation>
+        <translation>Agregar etiqueta a la tarjeta seleccionada</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="808"/>
+        <location filename="../../corelib/ui/modules/cards/card_item_parameters_view.cpp" line="847"/>
         <source>Tag name</source>
         <translation>Nombre de la etiqueta</translation>
     </message>
@@ -10069,22 +10181,22 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/character_dialogues/character_dialogues_view.cpp" line="351"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_dialogues/character_dialogues_view.cpp" line="353"/>
         <source>Activate PRO version to unlock full access to the character dialogues module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todos los diálogos del personaje</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_dialogues/character_dialogues_view.cpp" line="354"/>
         <source>Go back to character</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver al personaje</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_dialogues/character_dialogues_view.cpp" line="355"/>
         <source>Unlock report</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear informe</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_dialogues/character_dialogues_view.cpp" line="356"/>
@@ -10242,17 +10354,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2293"/>
         <source>You&apos;re in the base profile mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás viendo el perfil básico</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2295"/>
         <source>Activate PRO version to unlock full access to the character profile module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder al perfil completo del personaje</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2296"/>
         <source>Unlock full profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear perfil completo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2297"/>
@@ -10278,17 +10390,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2314"/>
         <source>Add photo +</source>
-        <translation>Añadir fotografía +</translation>
+        <translation>Agregar foto +</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2314"/>
         <source>Change photo...</source>
-        <translation>Cambiar fotografía</translation>
+        <translation>Cambiar foto…</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2315"/>
         <source>Do you want to delete the character&apos;s main photo?</source>
-        <translation>¿Desea borrar la foto del personaje principal?</translation>
+        <translation>¿Quieres eliminar la foto principal del personaje?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2316"/>
@@ -10433,7 +10545,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2348"/>
         <source>Hobbies</source>
-        <translation>Hobbies</translation>
+        <translation>Pasatiempos</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/character_information/character_information_view.cpp" line="2349"/>
@@ -10717,7 +10829,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="714"/>
         <source>What %1 feels to</source>
-        <translation>Que siente %1&#xa0; de</translation>
+        <translation>Que siente %1  de</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="720"/>
@@ -10729,7 +10841,7 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="789"/>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="794"/>
         <source>%1 point of view</source>
-        <translation>punto de vista de %1 </translation>
+        <translation>punto de vista de %1</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="790"/>
@@ -10742,12 +10854,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="882"/>
         <source>To see relation details, select concrete relation.</source>
-        <translation>Para ver detalles de relación, seleccione una relación en especifico.</translation>
+        <translation>Selecciona una relación para ver sus detalles.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="895"/>
         <source>Border line type</source>
-        <translation>Tipo de bordeado </translation>
+        <translation>Tipo de bordeado</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="896"/>
@@ -10772,17 +10884,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="903"/>
         <source>Add photo +</source>
-        <translation>Añadir fotografía +</translation>
+        <translation>Agregar foto +</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="903"/>
         <source>Change photo...</source>
-        <translation>Cambiar fotografía</translation>
+        <translation>Cambiar foto…</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="904"/>
         <source>Do you want to delete the character&apos;s main photo?</source>
-        <translation>¿Desea borrar la foto del personaje principal?</translation>
+        <translation>¿Quieres eliminar la foto principal del personaje?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="905"/>
@@ -10868,7 +10980,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="881"/>
         <source>To see character information and all their relations, select concrete character.</source>
-        <translation>Para ver la información del personaje y todas sus relaciones, selecciona uno concreto.</translation>
+        <translation>Selecciona un personaje para ver su información y todas sus relaciones.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_sidebar.cpp" line="890"/>
@@ -10896,62 +11008,62 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::CharactersRelationsView</name>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="209"/>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="211"/>
         <source>Choose the file to save image</source>
         <translation>Elige el archivo para guardar la imagen</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="418"/>
-        <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="420"/>
-        <source>Activate PRO version to unlock full access to the characters relations module</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="421"/>
-        <source>Unlock characters relations</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="422"/>
-        <source>Add character</source>
-        <translation>Añadir personaje</translation>
+        <source>You&apos;re in the read only mode</source>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="423"/>
-        <source>Add group</source>
-        <translation>Añadir grupo</translation>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="424"/>
+        <source>Activate PRO version to unlock full access to the characters relations module</source>
+        <translation>Activa la versión PRO para acceder a todas las funciones del mapa de relaciones entre personajes</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="425"/>
+        <source>Unlock characters relations</source>
+        <translation>Desbloquear relaciones entre personajes</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="426"/>
+        <source>Add character</source>
+        <translation>Agregar personaje</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="427"/>
+        <source>Add group</source>
+        <translation>Agregar grupo</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="430"/>
         <source>Remove selected item</source>
-        <translation>Remover objeto seleccionado</translation>
+        <translation>Eliminar elemento seleccionado</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="437"/>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="441"/>
         <source>Arrange characters automatically by story role</source>
-        <translation type="unfinished"></translation>
+        <translation>Organizar los personajes automáticamente según su función en la historia</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="440"/>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="444"/>
         <source>Show relations titles only for the selected characters</source>
-        <translation>Mostrar títulos de relaciones sólo para personajes seleccionados</translation>
+        <translation>Mostrar títulos de relaciones solo para personajes seleccionados</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="443"/>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="447"/>
         <source>Save relations scheme to image</source>
         <translation>Guardar el esquema de relaciones como imagen</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="445"/>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="449"/>
         <source>Here will be a characters relations scheme.</source>
         <translation>Aquí habrá un esquema de relaciones entre personajes.</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="446"/>
+        <location filename="../management_layer/plugins/characters_relations/ui/characters_relations_view.cpp" line="450"/>
         <source>It&apos;s time to create the first character!</source>
         <translation>¡Es hora de crear al primer personaje!</translation>
     </message>
@@ -10961,7 +11073,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/export/comic_book_export_dialog.cpp" line="57"/>
         <source>Export comic book</source>
-        <translation>Exportar historieta</translation>
+        <translation>Exportar cómic</translation>
     </message>
 </context>
 <context>
@@ -10985,14 +11097,14 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/comic_book_information/comic_book_information_view.cpp" line="131"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_information/comic_book_information_view.cpp" line="230"/>
         <source>Comic book name</source>
-        <translation>Nombre de historieta</translation>
+        <translation>Nombre del cómic</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_information/comic_book_information_view.cpp" line="231"/>
@@ -11012,7 +11124,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/comic_book_information/comic_book_information_view.cpp" line="234"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_information/comic_book_information_view.cpp" line="235"/>
@@ -11040,7 +11152,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/comic_book_parameters/comic_book_parameters_view.cpp" line="213"/>
         <source>Print header on title page</source>
-        <translation>Imprimir encabezado en página de título</translation>
+        <translation>Imprimir encabezado en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_parameters/comic_book_parameters_view.cpp" line="214"/>
@@ -11050,12 +11162,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/comic_book_parameters/comic_book_parameters_view.cpp" line="215"/>
         <source>Print footer on title page</source>
-        <translation>Imprimir pie de página en página de título</translation>
+        <translation>Imprimir pie de página en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_parameters/comic_book_parameters_view.cpp" line="216"/>
         <source>Override common settings for this comic book</source>
-        <translation>Anular ajustes comunes para este comic</translation>
+        <translation>Usar una configuración personalizada para este cómic</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_parameters/comic_book_parameters_view.cpp" line="217"/>
@@ -11088,51 +11200,51 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/comic_book_statistics/comic_book_statistics_view.cpp" line="212"/>
         <source>Text statistics</source>
-        <translation>Estadísticas de texto</translation>
+        <translation>Estadísticas del texto</translation>
     </message>
 </context>
 <context>
     <name>Ui::ComicBookTextEdit</name>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1166"/>
+        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1136"/>
         <source>End of act</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin del acto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1167"/>
+        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1137"/>
         <source>End of folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin de la carpeta</translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1245"/>
+        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1215"/>
         <source>%n panels</source>
         <translation>
-            <numerusform>%n viñetas</numerusform>
+            <numerusform>%n viñeta</numerusform>
             <numerusform>%n viñetas</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1441"/>
+        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1411"/>
         <source>Bookmark</source>
         <translation>Marcador</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1445"/>
+        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1415"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1451"/>
+        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1421"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1456"/>
+        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1426"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1463"/>
+        <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit.cpp" line="1433"/>
         <source>Show/hide list</source>
         <translation>Mostrar/ocultar lista</translation>
     </message>
@@ -11177,12 +11289,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit_toolbar.cpp" line="334"/>
         <source>Disable review mode</source>
-        <translation>Deshabilitar modo de revisión</translation>
+        <translation>Desactivar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit_toolbar.cpp" line="335"/>
         <source>Enable review mode</source>
-        <translation>Habilitar modo de revisión</translation>
+        <translation>Activar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit_toolbar.cpp" line="336"/>
@@ -11197,12 +11309,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit_toolbar.cpp" line="339"/>
         <source>Show full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todo el texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit_toolbar.cpp" line="340"/>
         <source>Show only current scene text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar solo el texto de la escena actual</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/comic_book_text/text/comic_book_text_edit_toolbar.cpp" line="341"/>
@@ -11216,7 +11328,7 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/comic_book_text_structure/ui/comic_book_text_structure_delegate.cpp" line="352"/>
         <source>%n PANELS</source>
         <translation>
-            <numerusform>%n VIÑETAS</numerusform>
+            <numerusform>%n VIÑETA</numerusform>
             <numerusform>%n VIÑETAS</numerusform>
         </translation>
     </message>
@@ -11227,7 +11339,7 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/comic_book_text_structure/ui/comic_book_text_structure_view.cpp" line="118"/>
         <source>%n page(s)</source>
         <translation>
-            <numerusform>%n página(s)</numerusform>
+            <numerusform>%n página</numerusform>
             <numerusform>%n páginas</numerusform>
         </translation>
     </message>
@@ -11235,32 +11347,32 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/comic_book_text_structure/ui/comic_book_text_structure_view.cpp" line="119"/>
         <source>%n panel(s)</source>
         <translation>
-            <numerusform>%n panel(es)</numerusform>
-            <numerusform>%n panel(es)</numerusform>
+            <numerusform>%n viñeta</numerusform>
+            <numerusform>%n viñetas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/comic_book_text_structure/ui/comic_book_text_structure_view.cpp" line="120"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/comic_book_text_structure/ui/comic_book_text_structure_view.cpp" line="121"/>
         <source>%n character(s)</source>
         <translation>
-            <numerusform>%n personaje(s)</numerusform>
-            <numerusform>%n personaje(s)</numerusform>
+            <numerusform>%n carácter</numerusform>
+            <numerusform>%n caracteres</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/comic_book_text_structure/ui/comic_book_text_structure_view.cpp" line="122"/>
         <source>%n character(s) with spaces</source>
         <translation>
-            <numerusform>%n carácter(es) con espacios</numerusform>
-            <numerusform>%n carácter(es) con espacios</numerusform>
+            <numerusform>%n carácter con espacios</numerusform>
+            <numerusform>%n caracteres con espacios</numerusform>
         </translation>
     </message>
     <message>
@@ -11272,75 +11384,75 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::ComicBookTextView</name>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="301"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="303"/>
         <source>Hide bookmarks list</source>
         <translation>Ocultar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1071"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1073"/>
         <source>Writing text</source>
         <translation>Escribir texto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1360"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1362"/>
         <source>Document translation will take %n word(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>La traducción del documento consumirá %n palabra</numerusform>
+            <numerusform>La traducción del documento consumirá %n palabras</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1477"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1489"/>
         <source>Formatting</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1478"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1490"/>
         <source>Comments</source>
         <translation>Comentarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1479"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1491"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1480"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1492"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1483"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1495"/>
         <source>Start prompt from something like &quot;Write a comic book script about ...&quot;</source>
-        <translation>Comienza el prompt con algo como &quot;Escribe un guion para un cómic sobre ...&quot;</translation>
+        <translation>Empieza la instrucción con algo como &quot;Escribe un guion para un cómic sobre ...&quot;</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1499"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1511"/>
         <source>In the whole text</source>
         <translation>En todo el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1500"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1512"/>
         <source>In scene heading</source>
         <translation>En encabezado de escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1501"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1513"/>
         <source>In action</source>
         <translation>En acción</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1502"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1514"/>
         <source>In character</source>
         <translation>En personaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1503"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="1515"/>
         <source>In dialogue</source>
         <translation>En diálogo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="302"/>
+        <location filename="../management_layer/plugins/comic_book_text/comic_book_text_view.cpp" line="304"/>
         <source>Show bookmarks list</source>
         <translation>Mostrar lista de marcadores</translation>
     </message>
@@ -11348,22 +11460,22 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::CommentDelegate</name>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comment_delegate.cpp" line="185"/>
+        <location filename="../../corelib/ui/modules/comments/comment_delegate.cpp" line="186"/>
         <source>added</source>
-        <translation type="unfinished"></translation>
+        <translation>agregado</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comment_delegate.cpp" line="187"/>
+        <location filename="../../corelib/ui/modules/comments/comment_delegate.cpp" line="188"/>
         <source>removed</source>
-        <translation type="unfinished"></translation>
+        <translation>eliminado</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comment_delegate.cpp" line="189"/>
+        <location filename="../../corelib/ui/modules/comments/comment_delegate.cpp" line="190"/>
         <source>edited</source>
         <translation>editado</translation>
     </message>
     <message numerus="yes">
-        <location filename="../../corelib/ui/modules/comments/comment_delegate.cpp" line="333"/>
+        <location filename="../../corelib/ui/modules/comments/comment_delegate.cpp" line="330"/>
         <source>%n reply(s)</source>
         <translation>
             <numerusform>%n respuesta</numerusform>
@@ -11374,101 +11486,121 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::CommentRepliesView</name>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="281"/>
+        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="99"/>
+        <source>Added text</source>
+        <translation>Texto agregado</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="102"/>
+        <source>Removed text</source>
+        <translation>Texto eliminado</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="105"/>
+        <source>Revised text</source>
+        <translation>Texto revisado</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="107"/>
+        <source>Highlighted text</source>
+        <translation>Texto resaltado</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="295"/>
         <source>Back to comments list</source>
         <translation>Regresar a lista de comentarios</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="282"/>
+        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="296"/>
         <source>Edit reply</source>
         <translation>Editar respuesta</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="284"/>
+        <location filename="../../corelib/ui/modules/comments/comment_replies_view.cpp" line="298"/>
         <source>Add reply</source>
-        <translation>Añadir respuesta</translation>
+        <translation>Agregar respuesta</translation>
     </message>
 </context>
 <context>
     <name>Ui::CommentsToolbar</name>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="539"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="544"/>
         <source>Choose review mode</source>
         <translation>Elegir modo de revisión</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="540"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="545"/>
         <source>Review mode</source>
         <translation>Modo de revisión</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="541"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="546"/>
         <source>Track changes mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Control de cambios</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="542"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="547"/>
         <source>Revision mode</source>
         <translation>Modo de revisión</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="545"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="550"/>
         <source>[select text to activate option]</source>
         <translation>[selecciona el texto para activar la opción]</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="547"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="552"/>
         <source>Change text color</source>
         <translation>Cambiar color de texto</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="552"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="557"/>
         <source>Change text highlight color</source>
         <translation>Cambiar color de resaltado del texto</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="557"/>
-        <source>Add comment</source>
-        <translation>Añadir comentario</translation>
-    </message>
-    <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="561"/>
-        <source>Mark added</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="562"/>
-        <source>Mark removed</source>
-        <translation type="unfinished"></translation>
+        <source>Add comment</source>
+        <translation>Agregar comentario</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="564"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="566"/>
+        <source>Mark added</source>
+        <translation>Marcar texto agregado</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="567"/>
+        <source>Mark removed</source>
+        <translation>Marcar texto eliminado</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="569"/>
         <source>Mark revisited</source>
         <translation>Marcar como revisado</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="568"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="573"/>
         <source>Choose color for the action</source>
         <extracomment>This allow user to choose color for the review mode actions like text higlight or comments</extracomment>
         <translation>Elegir color para la acción</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="569"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="574"/>
         <source>Apply change</source>
-        <translation type="unfinished"></translation>
+        <translation>Aceptar cambio</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="570"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="575"/>
         <source>Mark as done</source>
         <translation>Marcar como hecho</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="571"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="576"/>
         <source>Cancel change</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechazar cambio</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="572"/>
+        <location filename="../../corelib/ui/modules/comments/comments_toolbar.cpp" line="577"/>
         <source>Remove selected mark</source>
         <translation>Eliminar marca seleccionada</translation>
     </message>
@@ -11476,66 +11608,81 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::CommentsView</name>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="106"/>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="265"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="172"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="330"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="116"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="182"/>
         <source>Discuss</source>
         <translation>Debatir</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="130"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="195"/>
         <source>Mark as undone</source>
         <translation>Marcar como no hecho</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="136"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="201"/>
         <source>Mark as done</source>
         <translation>Marcar como hecho</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="148"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="213"/>
         <source>Apply change</source>
-        <translation type="unfinished"></translation>
+        <translation>Aceptar cambio</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="154"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="219"/>
         <source>Cancel change</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechazar cambio</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="165"/>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="271"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="230"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="336"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="195"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="260"/>
         <source>Mark selected notes as done</source>
         <translation>Marcar notas seleccionadas como hechas</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="201"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="266"/>
         <source>Mark selected notes as undone</source>
         <translation>Marcar notas seleccionadas como no hechas</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="211"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="276"/>
         <source>Apply changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Aceptar cambios</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="217"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="282"/>
         <source>Cancel changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Rechazar cambios</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="227"/>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="292"/>
         <source>Remove selected notes</source>
         <translation>Eliminar notas seleccionadas</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="462"/>
+        <source>Can&apos;t save empty comment</source>
+        <translation>No puedes guardar un comentario vacío</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="472"/>
+        <source>There are no text selected for adding comment</source>
+        <translation>Selecciona el texto que quieres comentar</translation>
+    </message>
+    <message>
+        <location filename="../../corelib/ui/modules/comments/comments_view.cpp" line="700"/>
+        <source>Show resolved</source>
+        <translation>Mostrar comentarios resueltos</translation>
     </message>
 </context>
 <context>
@@ -11543,12 +11690,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/compare_draft_dialog.cpp" line="105"/>
         <source>Compare documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar documentos</translation>
     </message>
     <message>
         <location filename="../ui/project/compare_draft_dialog.cpp" line="107"/>
         <source>Select drafts to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona los borradores que quieres comparar.</translation>
     </message>
     <message>
         <location filename="../ui/project/compare_draft_dialog.cpp" line="108"/>
@@ -11558,7 +11705,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/compare_draft_dialog.cpp" line="109"/>
         <source>Compare</source>
-        <translation type="unfinished"></translation>
+        <translation>Comparar</translation>
     </message>
 </context>
 <context>
@@ -11639,7 +11786,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="105"/>
         <source>Characters relations</source>
-        <translation>Conexiones entre personajes</translation>
+        <translation>Relaciones entre personajes</translation>
     </message>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="106"/>
@@ -11656,12 +11803,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="108"/>
         <source>Location</source>
-        <translation>Localización</translation>
+        <translation>Locación</translation>
     </message>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="111"/>
         <source>Locations map</source>
-        <translation>Mapa de localizaciones</translation>
+        <translation>Mapa de locaciones</translation>
     </message>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="113"/>
@@ -11676,7 +11823,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="116"/>
         <source>Worlds map</source>
-        <translation>Mapa del mundo</translation>
+        <translation>Mapa de mundos</translation>
     </message>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="118"/>
@@ -11699,7 +11846,7 @@ Entra el Personaje B.</translation>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="146"/>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="151"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="121"/>
@@ -11766,7 +11913,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="131"/>
         <source>Series statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Estadísticas de la serie</translation>
     </message>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="132"/>
@@ -11811,7 +11958,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="334"/>
         <source>The next level tools for storytelling and collaboration</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas avanzadas de narrativa y colaboración</translation>
     </message>
     <message>
         <location filename="../ui/account/compare_subscriptions_dialog.cpp" line="335"/>
@@ -11877,7 +12024,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/cover_generator/cover_generator_sidebar.cpp" line="613"/>
         <source>transparent</source>
-        <translation>transparente </translation>
+        <translation>transparente</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/cover_generator/cover_generator_sidebar.cpp" line="614"/>
@@ -12010,7 +12157,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/cover_generator/cover_generator_view.cpp" line="314"/>
         <source>Select location for saving cover to file</source>
-        <translation>Seleccionar ubicación para guardar la portada del documento</translation>
+        <translation>Selecciona dónde guardar la portada</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/cover_generator/cover_generator_view.cpp" line="315"/>
@@ -12040,12 +12187,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/cover_generator/cover_generator_view.cpp" line="388"/>
         <source>Clear cover parameters</source>
-        <translation>Limpiar parámetro de portada</translation>
+        <translation>Restablecer los parámetros de la portada</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/cover_generator/cover_generator_view.cpp" line="389"/>
         <source>Save cover to the file</source>
-        <translation>Guardar portada para el documento</translation>
+        <translation>Guardar la portada en un archivo</translation>
     </message>
 </context>
 <context>
@@ -12071,7 +12218,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/crash_report_dialog.cpp" line="200"/>
         <source>How often do crashes happen?</source>
-        <translation>¿Con qué frecuencia ocurren errores? </translation>
+        <translation>¿Con qué frecuencia ocurren errores?</translation>
     </message>
     <message>
         <location filename="../ui/crash_report_dialog.cpp" line="201"/>
@@ -12121,7 +12268,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/crash_report_dialog.cpp" line="212"/>
         <source>Contact e-mail</source>
-        <translation>Contactar e-mail</translation>
+        <translation>Correo electrónico de contacto</translation>
     </message>
     <message>
         <location filename="../ui/crash_report_dialog.cpp" line="213"/>
@@ -12139,7 +12286,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/create_character_dialog.cpp" line="70"/>
         <source>The character should have a name</source>
-        <translation>El personaje debería tener un nombre</translation>
+        <translation>El personaje debe tener un nombre</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/characters_relations/ui/create_character_dialog.cpp" line="103"/>
@@ -12167,7 +12314,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="186"/>
         <source>Add folder</source>
-        <translation>Añadir carpeta</translation>
+        <translation>Agregar carpeta</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="187"/>
@@ -12177,12 +12324,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="188"/>
         <source>Add character</source>
-        <translation>Añadir personaje</translation>
+        <translation>Agregar personaje</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="189"/>
         <source>Add location</source>
-        <translation>Añadir localización</translation>
+        <translation>Agregar locación</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="190"/>
@@ -12197,12 +12344,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="192"/>
         <source>Add comic book</source>
-        <translation>Agregar libro de historieta</translation>
+        <translation>Agregar cómic</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="193"/>
         <source>Add audioplay</source>
-        <translation>Agregar audioplay</translation>
+        <translation>Agregar audiodrama</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="194"/>
@@ -12227,7 +12374,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="198"/>
         <source>Add presentation</source>
-        <translation>Añadir presentación</translation>
+        <translation>Agregar presentación</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="202"/>
@@ -12247,7 +12394,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="209"/>
         <source>Create a document to note down the location&apos;s description and keep the details.</source>
-        <translation>Crear documento para anotar la descripción de la localización y conservar los detalles.</translation>
+        <translation>Crear documento para anotar la descripción de la locación y conservar los detalles.</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="211"/>
@@ -12257,27 +12404,27 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="214"/>
         <source>Create a document set to streamline your work on the feature film, series, or animation.</source>
-        <translation>Crear conjunto de documentos para optimizar su trabajo en el largometraje, serie o animación.</translation>
+        <translation>Crea un conjunto de documentos para trabajar en tu largometraje, serie o animación.</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="217"/>
         <source>Create a document set to streamline your work on the comic book, graphic novel, or manga.</source>
-        <translation>Crear un conjunto de documentos para facilitar su trabajo en la historieta, novela gráfica o manga.</translation>
+        <translation>Crea un conjunto de documentos para trabajar en tu cómic, novela gráfica o manga.</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="220"/>
         <source>Create a document set to streamline your work on the audio drama, or podcast.</source>
-        <translation>Cree un conjunto de documentos para agilizar el trabajo en su  audiodrama o podcast.</translation>
+        <translation>Crea un conjunto de documentos para trabajar en tu audiodrama o pódcast.</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="222"/>
         <source>Create a document set to streamline your work on the stage play, or musical.</source>
-        <translation>Cree un conjunto de documentos para agilizar el trabajo en su obra de teatro o musical.</translation>
+        <translation>Crea un conjunto de documentos para trabajar en tu obra de teatro o musical.</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="224"/>
         <source>Create a document set to streamline your work on the fiction book.</source>
-        <translation>Crea un conjunto de documentos para agilizar tu trabajo en el libro de ficción.</translation>
+        <translation>Crea un conjunto de documentos para trabajar en tu libro de ficción.</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="226"/>
@@ -12302,17 +12449,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="346"/>
         <source>Choose the file to import</source>
-        <translation>Seleccione archivo para importar</translation>
+        <translation>Selecciona el archivo que quieres importar</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="369"/>
         <source>The character should have a name</source>
-        <translation>El personaje debería tener un nombre</translation>
+        <translation>El personaje debe tener un nombre</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="371"/>
         <source>The location should have a name</source>
-        <translation>La localización debería tener un nombre</translation>
+        <translation>La locación debe tener un nombre</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="373"/>
@@ -12332,7 +12479,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="430"/>
         <source>Can&apos;t read data from the file</source>
-        <translation>No se puede leer los datos del archivo</translation>
+        <translation>No se pudieron leer los datos del archivo</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="513"/>
@@ -12347,7 +12494,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="541"/>
         <source>World of story</source>
-        <translation>Historia del mundo</translation>
+        <translation>Mundo de la historia</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="542"/>
@@ -12357,7 +12504,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="544"/>
         <source>Add document</source>
-        <translation>Añadir documento</translation>
+        <translation>Agregar documento</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="551"/>
@@ -12378,17 +12525,17 @@ Entra el Personaje B.</translation>
         <location filename="../ui/project/create_document_dialog.cpp" line="554"/>
         <location filename="../ui/project/create_document_dialog.cpp" line="555"/>
         <source>Choose file for importing</source>
-        <translation>Seleccione archivo para importar</translation>
+        <translation>Selecciona el archivo que quieres importar</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="557"/>
         <source>Document can be created only with a PRO or CREATOR version of the app.</source>
-        <translation type="unfinished"></translation>
+        <translation>Para crear este documento, necesitas la versión PRO o CREATOR.</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="558"/>
         <source>Upgrade to PRO</source>
-        <translation>Actualizar a PRO</translation>
+        <translation>Pasar a PRO</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog.cpp" line="559"/>
@@ -12421,7 +12568,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog_option.cpp" line="224"/>
         <source>Location</source>
-        <translation>Localización</translation>
+        <translation>Locación</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog_option.cpp" line="229"/>
@@ -12436,12 +12583,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_document_dialog_option.cpp" line="239"/>
         <source>Comic book</source>
-        <translation>Historieta</translation>
+        <translation>Cómic</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog_option.cpp" line="244"/>
         <source>Audioplay</source>
-        <translation>Podcast</translation>
+        <translation>Audiodrama</translation>
     </message>
     <message>
         <location filename="../ui/project/create_document_dialog_option.cpp" line="249"/>
@@ -12474,7 +12621,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="176"/>
         <source>Choose the file to import</source>
-        <translation>Seleccione archivo para importar</translation>
+        <translation>Selecciona el archivo que quieres importar</translation>
     </message>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="186"/>
@@ -12484,12 +12631,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="187"/>
         <source>Importing from DOC files is not supported. You need to save the file in DOCX format and repeat the import.</source>
-        <translation>Importar archivos DOC no es compatible. Necesitas guardar el archivo como DOCX y repetir la importación.</translation>
+        <translation>No se pueden importar archivos DOC. Guarda el archivo en formato DOCX y vuelve a importarlo.</translation>
     </message>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="240"/>
         <source>Draft from external file</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrador de un archivo externo</translation>
     </message>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="302"/>
@@ -12499,12 +12646,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="302"/>
         <source>Create document draft</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear borrador del documento</translation>
     </message>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="304"/>
         <source>Store actual draft as a separate document to keep your progress.</source>
-        <translation type="unfinished"></translation>
+        <translation>Guarda el borrador actual como un documento independiente para conservar tu progreso.</translation>
     </message>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="305"/>
@@ -12514,17 +12661,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="306"/>
         <source>Based on</source>
-        <translation type="unfinished"></translation>
+        <translation>Basado en</translation>
     </message>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="307"/>
         <source>Choose file with draft to import</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona el archivo del borrador que quieres importar</translation>
     </message>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="308"/>
         <source>Choose file for importing</source>
-        <translation>Seleccione archivo para importar</translation>
+        <translation>Selecciona el archivo que quieres importar</translation>
     </message>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="113"/>
@@ -12534,7 +12681,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="111"/>
         <source>Lock text editing for &quot;%1&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>Bloquear la edición del texto de «%1»</translation>
     </message>
     <message>
         <location filename="../ui/project/create_draft_dialog.cpp" line="310"/>
@@ -12557,17 +12704,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/create_location_dialog.cpp" line="68"/>
         <source>The location should have a name</source>
-        <translation>La localización debería tener un nombre</translation>
+        <translation>La locación debe tener un nombre</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/create_location_dialog.cpp" line="101"/>
         <source>Create new location</source>
-        <translation>Crear nueva localización</translation>
+        <translation>Crear nueva locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/create_location_dialog.cpp" line="102"/>
         <source>Location name</source>
-        <translation>Nombre de la localización</translation>
+        <translation>Nombre de la locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/create_location_dialog.cpp" line="103"/>
@@ -12585,12 +12732,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="176"/>
         <source>Choose the folder where new story will be saved</source>
-        <translation>Elija la carpeta donde se guardará la nueva historia</translation>
+        <translation>Elige la carpeta donde se guardará la nueva historia</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="184"/>
         <source>Choose the file to import</source>
-        <translation>Seleccione archivo para importar</translation>
+        <translation>Selecciona el archivo que quieres importar</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="194"/>
@@ -12600,7 +12747,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="195"/>
         <source>Importing from DOC files is not supported. You need to save the file in DOCX format and repeat the import.</source>
-        <translation>Importar archivos DOC no es compatible. Necesitas guardar el archivo como DOCX y repetir la importación.</translation>
+        <translation>No se pueden importar archivos DOC. Guarda el archivo en formato DOCX y vuelve a importarlo.</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="211"/>
@@ -12610,7 +12757,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="292"/>
         <source>Since connection to the cloud service unavailable, you only can create new story on the local computer.</source>
-        <translation>Dado que la conexión con el servicio en la nube no está disponible, solo se puede crear una nueva historia en el ordenador local.</translation>
+        <translation>Sin conexión al servicio en la nube, solo puedes crear historias en esta computadora.</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="323"/>
@@ -12620,7 +12767,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="361"/>
         <source>The story will be created on the local computer.</source>
-        <translation>Esta historia se creará en el ordenador local.</translation>
+        <translation>La historia se creará en esta computadora.</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="362"/>
@@ -12630,7 +12777,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="364"/>
         <source>Subscribe to CREATOR version</source>
-        <translation type="unfinished"></translation>
+        <translation>Suscribirme a CREATOR</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="391"/>
@@ -12660,12 +12807,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="424"/>
         <source>Comic book</source>
-        <translation>Historieta</translation>
+        <translation>Cómic</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="429"/>
         <source>Audioplay</source>
-        <translation>Podcast</translation>
+        <translation>Audiodrama</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="434"/>
@@ -12685,7 +12832,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="446"/>
         <source>Save story on the local computer</source>
-        <translation>Guardar la historia en el ordenador local</translation>
+        <translation>Guardar la historia en esta computadora</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="447"/>
@@ -12705,17 +12852,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="451"/>
         <source>Choose the folder where the new story will be placed</source>
-        <translation>Seleccione la carpeta donde se ubicará la nueva historia</translation>
+        <translation>Elige la carpeta donde se guardará la nueva historia</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="452"/>
         <source>Choose file with story to import</source>
-        <translation>Elija archivo con historia a importar</translation>
+        <translation>Elige el archivo de la historia que quieres importar</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="453"/>
         <source>Choose file for importing</source>
-        <translation>Seleccione archivo para importar</translation>
+        <translation>Selecciona el archivo que quieres importar</translation>
     </message>
     <message>
         <location filename="../ui/projects/create_project_dialog.cpp" line="454"/>
@@ -12772,8 +12919,8 @@ Entra el Personaje B.</translation>
         <location filename="../ui/notifications/credits_view.cpp" line="58"/>
         <source>%n credits were added to your balance.</source>
         <translation>
-            <numerusform>%n crédito fue añadido a tu balance.</numerusform>
-            <numerusform>%n créditos fueron añadidos a tu balance.</numerusform>
+            <numerusform>Se agregó %n crédito a tu saldo.</numerusform>
+            <numerusform>Se agregaron %n créditos a tu saldo.</numerusform>
         </translation>
     </message>
 </context>
@@ -12851,12 +12998,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/images_gallery/images_gallery_sidebar.cpp" line="164"/>
         <source>Images gallery name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de la galería de imágenes</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/images_gallery/images_gallery_sidebar.cpp" line="165"/>
         <source>Images gallery description</source>
-        <translation type="unfinished"></translation>
+        <translation>Descripción de la galería de imágenes</translation>
     </message>
 </context>
 <context>
@@ -12864,33 +13011,33 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/images_gallery/images_gallery_view.cpp" line="215"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/images_gallery/images_gallery_view.cpp" line="217"/>
         <source>Activate PRO version to unlock full access to the images gallery module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las funciones de la galería de imágenes</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/images_gallery/images_gallery_view.cpp" line="218"/>
         <source>Unlock images gallery</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear galería de imágenes</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/images_gallery/images_gallery_view.cpp" line="220"/>
         <source>Add images to the gallery</source>
-        <translation>Añadir imágenes a la galería</translation>
+        <translation>Agregar imágenes a la galería</translation>
     </message>
 </context>
 <context>
     <name>Ui::ImagesList</name>
     <message>
-        <location filename="../../corelib/ui/modules/images_list/images_list.cpp" line="577"/>
+        <location filename="../../corelib/ui/modules/images_list/images_list.cpp" line="580"/>
         <source>Choose image</source>
         <translation>Elegir imagen</translation>
     </message>
     <message>
-        <location filename="../../corelib/ui/modules/images_list/images_list.cpp" line="578"/>
+        <location filename="../../corelib/ui/modules/images_list/images_list.cpp" line="581"/>
         <source>Images</source>
         <translation>Imágenes</translation>
     </message>
@@ -12940,7 +13087,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/import/import_dialog.cpp" line="736"/>
         <source>Import locations</source>
-        <translation>Importar localizaciones</translation>
+        <translation>Importar locaciones</translation>
     </message>
     <message>
         <location filename="../ui/import/import_dialog.cpp" line="737"/>
@@ -12955,7 +13102,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/import/import_dialog.cpp" line="49"/>
         <source>Audioplay</source>
-        <translation>Podcast</translation>
+        <translation>Audiodrama</translation>
     </message>
     <message>
         <location filename="../ui/import/import_dialog.cpp" line="45"/>
@@ -12965,7 +13112,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/import/import_dialog.cpp" line="53"/>
         <source>Comic Book</source>
-        <translation>Historieta</translation>
+        <translation>Cómic</translation>
     </message>
     <message>
         <location filename="../ui/import/import_dialog.cpp" line="57"/>
@@ -13023,7 +13170,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/settings/language_dialog.cpp" line="315"/>
         <source>Translation is ready for %1%</source>
-        <translation>La traducción está lista para el %1%</translation>
+        <translation>Traducción completada al %1 %</translation>
     </message>
     <message>
         <location filename="../ui/settings/language_dialog.cpp" line="325"/>
@@ -13112,22 +13259,22 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="352"/>
         <source>Apply new location name</source>
-        <translation>Aplicar nuevo nombre de localización</translation>
+        <translation>Aplicar nuevo nombre de locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="772"/>
         <source>You&apos;re in the base profile mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás viendo el perfil básico</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="774"/>
         <source>Activate PRO version to unlock full access to the location profile module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder al perfil completo de la locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="775"/>
         <source>Unlock full profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear perfil completo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="777"/>
@@ -13167,7 +13314,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="778"/>
         <source>Select location color</source>
-        <translation>Seleccionar el color de la ubicación</translation>
+        <translation>Seleccionar el color de la locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="783"/>
@@ -13182,27 +13329,27 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="785"/>
         <source>Soundstage</source>
-        <translation type="unfinished"></translation>
+        <translation>Estudio de filmación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="786"/>
         <source>Add photo +</source>
-        <translation>Añadir foto +</translation>
+        <translation>Agregar foto +</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="786"/>
         <source>Change photo...</source>
-        <translation>Cambiar foto...</translation>
+        <translation>Cambiar foto…</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="787"/>
         <source>Do you want to delete the location&apos;s main photo?</source>
-        <translation>¿Desea borrar la fotografía principal de esta localización?</translation>
+        <translation>¿Quieres eliminar la foto principal de la locación?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="788"/>
         <source>Select an area for the location main photo</source>
-        <translation>Seleccionar área para la foto principal de esta localización</translation>
+        <translation>Selecciona un área para la foto principal de la locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="790"/>
@@ -13247,7 +13394,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="800"/>
         <source>Location</source>
-        <translation>Localización</translation>
+        <translation>Locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_information/location_information_view.cpp" line="801"/>
@@ -13280,27 +13427,27 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/location_scenes/location_scenes_view.cpp" line="336"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_scenes/location_scenes_view.cpp" line="338"/>
         <source>Activate PRO version to unlock full access to the location scenes module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las escenas de la locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_scenes/location_scenes_view.cpp" line="339"/>
         <source>Go back to location</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver a la locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_scenes/location_scenes_view.cpp" line="340"/>
         <source>Unlock report</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear informe</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/location_scenes/location_scenes_view.cpp" line="341"/>
         <source>Update location scenes list</source>
-        <translation>Actualizar la lista de escenas de ubicaciones</translation>
+        <translation>Actualizar la lista de escenas de la locación</translation>
     </message>
 </context>
 <context>
@@ -13308,7 +13455,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/export/locations_export_dialog.cpp" line="49"/>
         <source>Export locations</source>
-        <translation>Exportar locaciónes</translation>
+        <translation>Exportar locaciones</translation>
     </message>
 </context>
 <context>
@@ -13316,7 +13463,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="356"/>
         <source>Apply new location name</source>
-        <translation>Aplicar nuevo nombre de localización</translation>
+        <translation>Aplicar nuevo nombre de locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="362"/>
@@ -13327,18 +13474,18 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="644"/>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="814"/>
         <source>To create a new route, hold the Option button and move one location to another.</source>
-        <translation>Para crear una nueva ruta, presiona el botón Option y mueva una localización a otra.</translation>
+        <translation>Para crear una ruta, mantén presionada la tecla Opción y arrastra una locación hacia otra.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="647"/>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="817"/>
         <source>To create a new route, hold the Alt button and move one location to another.</source>
-        <translation>Para crear una nueva ruta, presione el botón Alt y mueve una localización a otra.</translation>
+        <translation>Para crear una ruta, mantén presionada la tecla Alt y arrastra una locación hacia otra.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="651"/>
         <source>%1 has no routes with other locations</source>
-        <translation>%1 no tiene rutas con otras localizaciones</translation>
+        <translation>%1 no tiene rutas con otras locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="653"/>
@@ -13362,7 +13509,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="810"/>
         <source>To see location info and all their routes, select concrete location.</source>
-        <translation>Para ver info de localización y todas sus rutas, seleccione una localización concreta.</translation>
+        <translation>Selecciona una locación para ver su información y todas sus rutas.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="811"/>
@@ -13387,7 +13534,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="824"/>
         <source>Border line type</source>
-        <translation>Tipo de bordeado </translation>
+        <translation>Tipo de bordeado</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="825"/>
@@ -13412,22 +13559,22 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="831"/>
         <source>Add photo +</source>
-        <translation>Añadir foto +</translation>
+        <translation>Agregar foto +</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="831"/>
         <source>Change photo...</source>
-        <translation>Cambiar foto...</translation>
+        <translation>Cambiar foto…</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="832"/>
         <source>Do you want to delete the location&apos;s main photo?</source>
-        <translation>¿Desea borrar la fotografía principal de esta localización?</translation>
+        <translation>¿Quieres eliminar la foto principal de la locación?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="833"/>
         <source>Select an area for the location main photo</source>
-        <translation>Seleccionar área para la fotografía principal de esta localización</translation>
+        <translation>Selecciona un área para la foto principal de la locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="834"/>
@@ -13438,7 +13585,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="835"/>
         <source>Select location color</source>
-        <translation>Seleccionar el color de la ubicación</translation>
+        <translation>Seleccionar el color de la locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_sidebar.cpp" line="836"/>
@@ -13489,59 +13636,59 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::LocationsMapView</name>
     <message>
-        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="201"/>
+        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="203"/>
         <source>Choose the file to save image</source>
         <translation>Elige el archivo para guardar la imagen</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="406"/>
-        <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="408"/>
-        <source>Activate PRO version to unlock full access to the locations map module</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="409"/>
-        <source>Unlock locations map</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="410"/>
-        <source>Add location</source>
-        <translation>Añadir localización</translation>
+        <source>You&apos;re in the read only mode</source>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="411"/>
-        <source>Add group</source>
-        <translation>Añadir grupo</translation>
+        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="412"/>
+        <source>Activate PRO version to unlock full access to the locations map module</source>
+        <translation>Activa la versión PRO para acceder a todas las funciones del mapa de locaciones</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="413"/>
+        <source>Unlock locations map</source>
+        <translation>Desbloquear mapa de locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="414"/>
+        <source>Add location</source>
+        <translation>Agregar locación</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="415"/>
+        <source>Add group</source>
+        <translation>Agregar grupo</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="418"/>
         <source>Remove selected item</source>
         <translation>Eliminar elemento seleccionado</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="425"/>
+        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="429"/>
         <source>Show routes titles only for the selected locations</source>
-        <translation>Mostrar títulos de rutas solo para la localización seleccionada</translation>
+        <translation>Mostrar los nombres de las rutas solo para las locaciones seleccionadas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="428"/>
+        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="432"/>
         <source>Save locations map to image</source>
-        <translation>Guardar el mapa de ubicaciones como imagen</translation>
+        <translation>Guardar el mapa de locaciones como imagen</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="430"/>
+        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="434"/>
         <source>Here will be a locations map.</source>
-        <translation>Aquí habrá un mapa de localizaciones.</translation>
+        <translation>Aquí aparecerá el mapa de locaciones.</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="431"/>
+        <location filename="../management_layer/plugins/locations_map/ui/locations_map_view.cpp" line="435"/>
         <source>It&apos;s time to create the first location!</source>
-        <translation>¡Es hora de crear la primera localización!</translation>
+        <translation>¡Es hora de crear la primera locación!</translation>
     </message>
 </context>
 <context>
@@ -13549,32 +13696,32 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="142"/>
         <source>Email invalid</source>
-        <translation>Email incorrecto</translation>
+        <translation>Correo electrónico no válido</translation>
     </message>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="80"/>
         <source>The confirmation code we&apos;ve sent expired.</source>
-        <translation>El código de confirmación que enviamos ha expirado.</translation>
+        <translation>El código de confirmación que te enviamos venció.</translation>
     </message>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="82"/>
         <source>We&apos;ve sent a confirmation code to the e-mail above, please enter it here to verify</source>
-        <translation>Hemos enviado un código de confirmación al correo electrónico, favor de escribirlo aquí para verificar</translation>
+        <translation>Escribe aquí el código de confirmación que enviamos a tu correo electrónico.</translation>
     </message>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="214"/>
         <source>Get into your account</source>
-        <translation>Entra en tu cuenta</translation>
+        <translation>Accede a tu cuenta</translation>
     </message>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="217"/>
         <source>Sign in to get access to extended features of the FREE, PRO and CREATOR versions</source>
-        <translation type="unfinished"></translation>
+        <translation>Inicia sesión para acceder a las funciones adicionales de las versiones FREE, PRO y CREATOR</translation>
     </message>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="218"/>
         <source>Email</source>
-        <translation>Email</translation>
+        <translation>Correo electrónico</translation>
     </message>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="220"/>
@@ -13584,12 +13731,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="221"/>
         <source>Sign in</source>
-        <translation>Registrarse</translation>
+        <translation>Iniciar sesión</translation>
     </message>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="222"/>
         <source>Send code again</source>
-        <translation>Enviar código otra vez</translation>
+        <translation>Reenviar código</translation>
     </message>
     <message>
         <location filename="../ui/account/login_dialog.cpp" line="223"/>
@@ -13617,7 +13764,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/logline_generator/logline_generator_dialog.cpp" line="513"/>
         <source>Untick if you don&apos;t want to include theme.</source>
-        <translation>Desmarque si no desea incluir el tema.</translation>
+        <translation>Desmarca la casilla si no quieres incluir el tema.</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/logline_generator/logline_generator_dialog.cpp" line="523"/>
@@ -13628,17 +13775,17 @@ Entra el Personaje B.</translation>
         <location filename="../../corelib/ui/modules/logline_generator/logline_generator_dialog.cpp" line="534"/>
         <location filename="../../corelib/ui/modules/logline_generator/logline_generator_dialog.cpp" line="539"/>
         <source>Untick if you don&apos;t want to include MPR.</source>
-        <translation>Desmarque si no desea incluir PMR.</translation>
+        <translation>Desmarca la casilla si no quieres incluir PMR.</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/logline_generator/logline_generator_dialog.cpp" line="550"/>
         <source>Untick if you don&apos;t want to include special rules.</source>
-        <translation>Desmarque si no desea incluir reglas especiales.</translation>
+        <translation>Desmarca la casilla si no quieres incluir reglas especiales.</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/logline_generator/logline_generator_dialog.cpp" line="560"/>
         <source>Untick if you don&apos;t want to include stakes.</source>
-        <translation>Desmarque si no desea incluir conflictos.</translation>
+        <translation>Desmarca la casilla si no quieres incluir conflictos.</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/logline_generator/logline_generator_dialog.cpp" line="592"/>
@@ -13701,7 +13848,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/logline_generator/logline_generator_dialog.cpp" line="763"/>
         <source>Check out my new logline</source>
-        <translation>Verificar mi nueva logline</translation>
+        <translation>Lee mi nueva logline</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/logline_generator/logline_generator_dialog.cpp" line="789"/>
@@ -13910,19 +14057,19 @@ Entra el Personaje B.</translation>
     <name>Ui::MenuView</name>
     <message>
         <location filename="../ui/menu_view.cpp" line="331"/>
-        <location filename="../ui/menu_view.cpp" line="571"/>
+        <location filename="../ui/menu_view.cpp" line="576"/>
         <source>Hide developers version</source>
         <translation>Ocultar versión de desarrolladores</translation>
     </message>
     <message>
         <location filename="../ui/menu_view.cpp" line="332"/>
-        <location filename="../ui/menu_view.cpp" line="572"/>
+        <location filename="../ui/menu_view.cpp" line="577"/>
         <source>Show developers version</source>
         <translation>Mostrar versión de desarrolladores</translation>
     </message>
     <message>
         <location filename="../ui/menu_view.cpp" line="412"/>
-        <location filename="../ui/menu_view.cpp" line="548"/>
+        <location filename="../ui/menu_view.cpp" line="553"/>
         <source>All changes saved</source>
         <translation>Se guardaron todos los cambios</translation>
     </message>
@@ -13932,128 +14079,128 @@ Entra el Personaje B.</translation>
         <translation>Guardar cambios</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="543"/>
+        <location filename="../ui/menu_view.cpp" line="548"/>
         <source>Sign in</source>
-        <translation>Registrarse</translation>
+        <translation>Iniciar sesión</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="544"/>
+        <location filename="../ui/menu_view.cpp" line="549"/>
         <source>Stories</source>
         <translation>Historias</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="545"/>
+        <location filename="../ui/menu_view.cpp" line="550"/>
         <source>Create story</source>
         <translation>Crear historia</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="546"/>
+        <location filename="../ui/menu_view.cpp" line="551"/>
         <source>Open story</source>
         <translation>Abrir historia</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="552"/>
+        <location filename="../ui/menu_view.cpp" line="557"/>
         <source>Import documents...</source>
         <translation>Importar documentos...</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="553"/>
+        <location filename="../ui/menu_view.cpp" line="558"/>
         <source>Export current document...</source>
         <translation>Exportar documento actual</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="547"/>
+        <location filename="../ui/menu_view.cpp" line="552"/>
         <source>Save story changes</source>
         <translation>Guardar cambios en la historia</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="551"/>
+        <location filename="../ui/menu_view.cpp" line="556"/>
         <source>Save story as...</source>
         <translation>Guardar historia como...</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="554"/>
+        <location filename="../ui/menu_view.cpp" line="559"/>
         <source>Full screen</source>
         <translation>Pantalla completa</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="557"/>
+        <location filename="../ui/menu_view.cpp" line="562"/>
         <source>Application settings</source>
-        <translation>Ajustes del programa</translation>
+        <translation>Configuración de la aplicación</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="559"/>
+        <location filename="../ui/menu_view.cpp" line="564"/>
         <source>Show writing statistics</source>
         <translation>Mostrar estadísticas de escritura</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="560"/>
+        <location filename="../ui/menu_view.cpp" line="565"/>
         <source>Show writing sprint timer</source>
-        <translation>Mostrar cronómetro de escritura rápida</translation>
+        <translation>Mostrar el temporizador de escritura intensiva</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="561"/>
+        <location filename="../ui/menu_view.cpp" line="566"/>
         <source>Show notifications</source>
         <translation>Mostrar notificaciones</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="564"/>
+        <location filename="../ui/menu_view.cpp" line="569"/>
         <source>Version</source>
         <translation>Versión</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="565"/>
+        <location filename="../ui/menu_view.cpp" line="570"/>
         <source>About</source>
         <translation>Acerca de</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="567"/>
+        <location filename="../ui/menu_view.cpp" line="572"/>
         <source>Back to main menu</source>
         <translation>Volver al menú principal</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="568"/>
-        <location filename="../ui/menu_view.cpp" line="575"/>
+        <location filename="../ui/menu_view.cpp" line="573"/>
+        <location filename="../ui/menu_view.cpp" line="580"/>
         <source>Notifications</source>
         <translation>Notificaciones</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="569"/>
+        <location filename="../ui/menu_view.cpp" line="574"/>
         <source>Notifications preferences</source>
         <translation>Preferencias de notificaciones</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="574"/>
+        <location filename="../ui/menu_view.cpp" line="579"/>
         <source>Account</source>
         <translation>Cuenta</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="576"/>
+        <location filename="../ui/menu_view.cpp" line="581"/>
         <source>Writing statistics</source>
         <translation>Estadísticas de escritura</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="577"/>
+        <location filename="../ui/menu_view.cpp" line="582"/>
         <source>Writing sprint</source>
-        <translation>Maratón de escritura</translation>
+        <translation>Sesión de escritura intensiva</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="632"/>
+        <location filename="../ui/menu_view.cpp" line="637"/>
         <source>About Story Architect</source>
         <translation>Acerca de Story Architect</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="637"/>
+        <location filename="../ui/menu_view.cpp" line="642"/>
         <source>Preferences</source>
         <translation>Preferencias</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="662"/>
+        <location filename="../ui/menu_view.cpp" line="667"/>
         <source>File</source>
         <translation>Archivo</translation>
     </message>
     <message>
-        <location filename="../ui/menu_view.cpp" line="676"/>
+        <location filename="../ui/menu_view.cpp" line="681"/>
         <source>View</source>
         <translation>Ver</translation>
     </message>
@@ -14154,7 +14301,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/mind_map/ui/mind_map_sidebar.cpp" line="774"/>
         <source>Items color</source>
-        <translation type="unfinished"></translation>
+        <translation>Color de los elementos</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/mind_map/ui/mind_map_sidebar.cpp" line="776"/>
@@ -14172,7 +14319,7 @@ Entra el Personaje B.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="316"/>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="911"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="910"/>
         <source>Add child node</source>
         <translation>Agregar nodo hijo</translation>
     </message>
@@ -14187,72 +14334,72 @@ Entra el Personaje B.</translation>
         <translation>Nuevo grupo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="367"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="365"/>
         <source>Choose the file to save image</source>
         <translation>Elige el archivo para guardar la imagen</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="682"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="680"/>
         <source>Writing ideas</source>
         <translation>Ideas para escribir</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="701"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="699"/>
         <source>Ideas</source>
         <translation>Ideas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="891"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="890"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="892"/>
+        <source>Activate PRO version to unlock full access to the mind map module</source>
+        <translation>Activa la versión PRO para acceder a todas las funciones del mapa mental</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="893"/>
-        <source>Activate PRO version to unlock full access to the mind map module</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="894"/>
         <source>Unlock mind map</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear mapa mental</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="898"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="897"/>
         <source>Undo last action</source>
         <translation>Deshacer última acción</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="903"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="902"/>
         <source>Redo last action</source>
         <translation>Rehacer última acción</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="908"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="907"/>
         <source>Add node</source>
         <translation>Agregar nodo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="912"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="911"/>
         <source>Add group</source>
-        <translation>Añadir grupo</translation>
+        <translation>Agregar grupo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="915"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="914"/>
         <source>Remove selected item</source>
         <translation>Eliminar elemento seleccionado</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="924"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="923"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="927"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="926"/>
         <source>Show connections titles only for the selected nodes</source>
         <translation>Mostrar los títulos de las conexiones solo para los nodos seleccionados</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="928"/>
+        <location filename="../management_layer/plugins/mind_map/ui/mind_map_view.cpp" line="927"/>
         <source>Save mind map to image</source>
         <translation>Guardar mapa mental como imagen</translation>
     </message>
@@ -14262,7 +14409,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="246"/>
         <source>Characters relations</source>
-        <translation>Conexiones entre personajes</translation>
+        <translation>Relaciones entre personajes</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="249"/>
@@ -14272,27 +14419,27 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="252"/>
         <source>Character dialogues</source>
-        <translation>Diálogos del personajes</translation>
+        <translation>Diálogos del personaje</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="255"/>
         <source>Locations map</source>
-        <translation>Mapa de localizaciones</translation>
+        <translation>Mapa de locaciones</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="258"/>
         <source>Location information</source>
-        <translation>Información de localización</translation>
+        <translation>Información de la locación</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="261"/>
         <source>Location scenes</source>
-        <translation>Localización/escena</translation>
+        <translation>Escenas de la locación</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="264"/>
         <source>Worlds map</source>
-        <translation>Mapa del mundo</translation>
+        <translation>Mapa de mundos</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="267"/>
@@ -14307,17 +14454,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="273"/>
         <source>Index cards</source>
-        <translation type="unfinished"></translation>
+        <translation>Tarjetas</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="276"/>
         <source>Story timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>Línea de tiempo de la historia</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="279"/>
         <source>Screenplay breakdown</source>
-        <translation type="unfinished"></translation>
+        <translation>Desglose del guion</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="282"/>
@@ -14342,98 +14489,98 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="294"/>
         <source>Cloud synchronization</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronización en la nube</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="297"/>
         <source>Series statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Estadísticas de la serie</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="362"/>
         <source>characters relations map</source>
-        <translation type="unfinished"></translation>
+        <translation>mapa de relaciones entre personajes</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="366"/>
         <source>full character profile</source>
-        <translation type="unfinished"></translation>
+        <translation>perfil completo del personaje</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="370"/>
         <source>character dialogues report</source>
-        <translation type="unfinished"></translation>
+        <translation>informe de diálogos del personaje</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="374"/>
         <source>locations map</source>
-        <translation type="unfinished"></translation>
+        <translation>mapa de locaciones</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="378"/>
         <source>full location profile</source>
-        <translation type="unfinished"></translation>
+        <translation>perfil completo de la locación</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="382"/>
         <source>location scenes report</source>
-        <translation type="unfinished"></translation>
+        <translation>informe de escenas de la locación</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="386"/>
         <source>worlds map</source>
-        <translation type="unfinished"></translation>
+        <translation>mapa de mundos</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="390"/>
         <source>world profile</source>
-        <translation type="unfinished"></translation>
+        <translation>perfil del mundo</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="394"/>
         <source>story index cards</source>
-        <translation type="unfinished"></translation>
+        <translation>tarjetas de la historia</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="398"/>
         <source>story timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>línea de tiempo de la historia</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="402"/>
         <source>extended statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>estadísticas avanzadas</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="406"/>
         <source>images gallery</source>
-        <translation type="unfinished"></translation>
+        <translation>galería de imágenes</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="410"/>
         <source>mind maps</source>
-        <translation type="unfinished"></translation>
+        <translation>mapas mentales</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="414"/>
         <source>presentation</source>
-        <translation type="unfinished"></translation>
+        <translation>presentación</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="418"/>
         <source>Subscribe to PRO version and get advanced features that speed up and simplify your work</source>
-        <translation type="unfinished"></translation>
+        <translation>Suscríbete a PRO y obtén funciones avanzadas que agilizan y simplifican tu trabajo</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="424"/>
         <source>Subscribe to PRO version and unlock access to the</source>
-        <translation type="unfinished"></translation>
+        <translation>Suscríbete a PRO para acceder a</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="425"/>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="501"/>
         <source>and other advanced features that speed up and simplify your work</source>
-        <translation type="unfinished"></translation>
+        <translation>y a otras funciones avanzadas que agilizan y simplifican tu trabajo</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="450"/>
@@ -14443,92 +14590,92 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="453"/>
         <source>Get access to the best features with a PRO subscription</source>
-        <translation type="unfinished"></translation>
+        <translation>Accede a las mejores funciones con una suscripción a PRO</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="458"/>
         <source>Advanced worldbuilding tools (full character, location and world profiles and maps)</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas avanzadas para crear mundos (perfiles completos y mapas de personajes, locaciones y mundos)</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="459"/>
         <source>Story timeline, index cards, extended statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Línea de tiempo de la historia, tarjetas y estadísticas avanzadas</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="460"/>
         <source>Extended research tools (mind maps, images gallery and presentations)</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas de investigación avanzadas (mapas mentales, galería de imágenes y presentaciones)</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="462"/>
         <source>Become a PRO user</source>
-        <translation type="unfinished"></translation>
+        <translation>Suscribirme a PRO</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="478"/>
         <source>cloud sync, real time collaboration</source>
-        <translation type="unfinished"></translation>
+        <translation>sincronización en la nube y colaboración en tiempo real</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="482"/>
         <source>screenplay breakdown</source>
-        <translation type="unfinished"></translation>
+        <translation>desglose del guion</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="486"/>
         <source>series plan</source>
-        <translation type="unfinished"></translation>
+        <translation>plan de la serie</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="490"/>
         <source>series statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>estadísticas de la serie</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="494"/>
         <source>Subscribe to CREATOR version and get advanced features that speed up and simplify your work</source>
-        <translation type="unfinished"></translation>
+        <translation>Suscríbete a CREATOR y obtén funciones avanzadas que agilizan y simplifican tu trabajo</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="500"/>
         <source>Subscribe to CREATOR version and unlock access to the</source>
-        <translation type="unfinished"></translation>
+        <translation>Suscríbete a CREATOR para acceder a</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="516"/>
         <source>Activate CREATOR</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar CREATOR</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="519"/>
         <source>Get access to all features with a CREATOR subscription</source>
-        <translation type="unfinished"></translation>
+        <translation>Accede a todas las funciones con una suscripción a CREATOR</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="528"/>
         <source>Become a CREATOR user</source>
-        <translation type="unfinished"></translation>
+        <translation>Suscribirme a CREATOR</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="523"/>
         <source>Cloud sync and real time collaboration</source>
-        <translation type="unfinished"></translation>
+        <translation>Sincronización en la nube y colaboración en tiempo real</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="524"/>
         <source>Preproduction tools (screenplay breakdown)</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas de preproducción (desglose del guion)</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="525"/>
         <source>Showrunner tools (series plan, series statistics)</source>
-        <translation type="unfinished"></translation>
+        <translation>Herramientas para dirigir series (plan y estadísticas de la serie)</translation>
     </message>
     <message>
         <location filename="../../corelib/ui/modules/promo_widget/module_promo_widget.cpp" line="526"/>
         <source>Plus everything from the PRO version</source>
-        <translation type="unfinished"></translation>
+        <translation>Además de todo lo que incluye la versión PRO</translation>
     </message>
 </context>
 <context>
@@ -14632,57 +14779,57 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::NovelCardsSidebar</name>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="234"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="235"/>
         <source>Please enter positive number</source>
         <translation>Por favor, introduce un número positivo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="463"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="464"/>
         <source>View</source>
         <translation>Ver</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="464"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="465"/>
         <source>Lock cards positions</source>
         <translation>Bloquear posición de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="465"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="466"/>
         <source>Arrange cards in rows</source>
         <translation>Ordenar tarjetas en filas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="466"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="467"/>
         <source>Arrange cards in columns</source>
         <translation>Ordenar tarjetas en columnas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="467"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="468"/>
         <source>Card size</source>
         <translation>Tamaño de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="468"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="469"/>
         <source>Card ratio</source>
         <translation>Proporción de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="469"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="470"/>
         <source>Space between cards</source>
         <translation>Espacio entre tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="470"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="471"/>
         <source>Arrange cards by</source>
         <translation>Ordenar tarjetas por</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="471"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="472"/>
         <source>in row</source>
         <translation>en filas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="472"/>
+        <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_sidebar.cpp" line="473"/>
         <source>Keep empty to fit cards on screen</source>
         <translation>Mantener vacío para que las tarjetas se adapten a la pantalla</translation>
     </message>
@@ -14702,17 +14849,17 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_toolbar.cpp" line="159"/>
         <source>Add part</source>
-        <translation>Añadir Parte</translation>
+        <translation>Agregar parte</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_toolbar.cpp" line="160"/>
         <source>Add chapter</source>
-        <translation>Añadir Capítulo</translation>
+        <translation>Agregar capítulo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_toolbar.cpp" line="161"/>
         <source>Add scene</source>
-        <translation>Añadir escena</translation>
+        <translation>Agregar escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_toolbar.cpp" line="162"/>
@@ -14745,22 +14892,22 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_view.cpp" line="956"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_view.cpp" line="958"/>
         <source>Activate PRO version to unlock full access to the novel cards module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las funciones de las tarjetas de la novela</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_view.cpp" line="959"/>
         <source>Go back to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver al texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_cards/ui/novel_cards_view.cpp" line="960"/>
         <source>Unlock cards</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear tarjetas</translation>
     </message>
 </context>
 <context>
@@ -14812,8 +14959,8 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/novel_information/novel_information_view.cpp" line="134"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message>
@@ -14839,7 +14986,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_information/novel_information_view.cpp" line="245"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_information/novel_information_view.cpp" line="246"/>
@@ -14865,37 +15012,37 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::NovelOutlineEdit</name>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="998"/>
+        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="969"/>
         <source>End of part</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin de la parte</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="999"/>
+        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="970"/>
         <source>End of chapter</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin del capítulo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1272"/>
+        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1243"/>
         <source>Bookmark</source>
         <translation>Marcador</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1276"/>
+        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1247"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1281"/>
+        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1252"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1286"/>
+        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1257"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1293"/>
+        <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit.cpp" line="1264"/>
         <source>Show/hide list</source>
         <translation>Mostrar/ocultar lista</translation>
     </message>
@@ -14940,12 +15087,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit_toolbar.cpp" line="334"/>
         <source>Disable review mode</source>
-        <translation>Deshabilitar modo de revisión</translation>
+        <translation>Desactivar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit_toolbar.cpp" line="335"/>
         <source>Enable review mode</source>
-        <translation>Habilitar modo de revisión</translation>
+        <translation>Activar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit_toolbar.cpp" line="336"/>
@@ -14960,12 +15107,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit_toolbar.cpp" line="339"/>
         <source>Show full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todo el texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit_toolbar.cpp" line="340"/>
         <source>Show only current chapter text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar solo el texto del capítulo actual</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_outline/text/novel_outline_edit_toolbar.cpp" line="341"/>
@@ -14976,72 +15123,72 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::NovelOutlineView</name>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="327"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="330"/>
         <source>Hide scene parameters</source>
         <translation>Ocultar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="328"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="331"/>
         <source>Show scene parameters</source>
         <translation>Mostrar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="329"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="332"/>
         <source>Hide bookmarks list</source>
         <translation>Ocultar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="330"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="333"/>
         <source>Show bookmarks list</source>
         <translation>Mostrar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1432"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1435"/>
         <source>Writing text</source>
         <translation>Escribir texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1760"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1773"/>
         <source>Formatting</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1761"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1774"/>
         <source>Scene parameters</source>
         <translation>Parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1762"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1775"/>
         <source>Comments</source>
         <translation>Comentarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1763"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1776"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1764"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1777"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1767"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1780"/>
         <source>Start prompt from something like &quot;Write a novel about ...&quot;, or &quot;Write a chapter about ...&quot;</source>
-        <translation>Comienza el prompt con algo como &quot;Escribe una novela sobre ...&quot; o &quot;Escribe un capítulo sobre ...&quot;</translation>
+        <translation>Empieza la instrucción con algo como &quot;Escribe una novela sobre ...&quot; o &quot;Escribe un capítulo sobre ...&quot;</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1784"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1797"/>
         <source>In the whole text</source>
         <translation>En todo el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1785"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1798"/>
         <source>In scene heading</source>
         <translation>En encabezado de escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1786"/>
+        <location filename="../management_layer/plugins/novel_outline/novel_outline_view.cpp" line="1799"/>
         <source>In beats</source>
         <translation>En compases</translation>
     </message>
@@ -15056,7 +15203,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_parameters/novel_parameters_view.cpp" line="211"/>
         <source>Print header on title page</source>
-        <translation>Imprimir encabezado en página de título</translation>
+        <translation>Imprimir encabezado en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_parameters/novel_parameters_view.cpp" line="212"/>
@@ -15066,7 +15213,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_parameters/novel_parameters_view.cpp" line="213"/>
         <source>Print footer on title page</source>
-        <translation>Imprimir pie de página en página de título</translation>
+        <translation>Imprimir pie de página en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_parameters/novel_parameters_view.cpp" line="214"/>
@@ -15099,43 +15246,43 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_statistics/novel_statistics_view.cpp" line="204"/>
         <source>Text statistics</source>
-        <translation>Estadísticas del documento</translation>
+        <translation>Estadísticas del texto</translation>
     </message>
 </context>
 <context>
     <name>Ui::NovelTextEdit</name>
     <message>
-        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1266"/>
+        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1237"/>
         <source>End of part</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin de la parte</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1267"/>
+        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1238"/>
         <source>End of chapter</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin del capítulo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1648"/>
+        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1619"/>
         <source>Bookmark</source>
         <translation>Marcador</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1652"/>
+        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1623"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1657"/>
+        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1628"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1662"/>
+        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1633"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1668"/>
+        <location filename="../management_layer/plugins/novel_text/text/novel_text_edit.cpp" line="1639"/>
         <source>Show/hide list</source>
         <translation>Mostrar/ocultar lista</translation>
     </message>
@@ -15190,12 +15337,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_text/text/novel_text_edit_toolbar.cpp" line="352"/>
         <source>Disable review mode</source>
-        <translation>Deshabilitar modo de revisión</translation>
+        <translation>Desactivar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_text/text/novel_text_edit_toolbar.cpp" line="353"/>
         <source>Enable review mode</source>
-        <translation>Habilitar modo de revisión</translation>
+        <translation>Activar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_text/text/novel_text_edit_toolbar.cpp" line="354"/>
@@ -15210,12 +15357,12 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_text/text/novel_text_edit_toolbar.cpp" line="357"/>
         <source>Show full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todo el texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_text/text/novel_text_edit_toolbar.cpp" line="358"/>
         <source>Show only current chapter text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar solo el texto del capítulo actual</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_text/text/novel_text_edit_toolbar.cpp" line="359"/>
@@ -15229,7 +15376,7 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/novel_text_structure/ui/novel_text_structure_view.cpp" line="120"/>
         <source>%n page(s)</source>
         <translation>
-            <numerusform>%n página(s)</numerusform>
+            <numerusform>%n página</numerusform>
             <numerusform>%n páginas</numerusform>
         </translation>
     </message>
@@ -15237,32 +15384,32 @@ Entra el Personaje B.</translation>
         <location filename="../management_layer/plugins/novel_text_structure/ui/novel_text_structure_view.cpp" line="121"/>
         <source>%n scene(s)</source>
         <translation>
-            <numerusform>%n escena(s)</numerusform>
-            <numerusform>%n escena(s)</numerusform>
+            <numerusform>%n escena</numerusform>
+            <numerusform>%n escenas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/novel_text_structure/ui/novel_text_structure_view.cpp" line="122"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/novel_text_structure/ui/novel_text_structure_view.cpp" line="123"/>
         <source>%n character(s)</source>
         <translation>
-            <numerusform>%n personaje(s)</numerusform>
-            <numerusform>%n personaje(s)</numerusform>
+            <numerusform>%n carácter</numerusform>
+            <numerusform>%n caracteres</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/novel_text_structure/ui/novel_text_structure_view.cpp" line="124"/>
         <source>%n character(s) with spaces</source>
         <translation>
-            <numerusform>%n carácter(es) con espacios</numerusform>
-            <numerusform>%n carácter(es) con espacios</numerusform>
+            <numerusform>%n carácter con espacios</numerusform>
+            <numerusform>%n caracteres con espacios</numerusform>
         </translation>
     </message>
     <message>
@@ -15275,88 +15422,88 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::NovelTextView</name>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="341"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="344"/>
         <source>Hide scene parameters</source>
         <translation>Ocultar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="342"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="345"/>
         <source>Show scene parameters</source>
         <translation>Mostrar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="343"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="346"/>
         <source>Hide bookmarks list</source>
         <translation>Ocultar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="344"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="347"/>
         <source>Show bookmarks list</source>
         <translation>Mostrar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1489"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1492"/>
         <source>Writing text</source>
         <translation>Escribir texto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1726"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1729"/>
         <source>Document translation will take %n word(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>La traducción del documento consumirá %n palabra</numerusform>
+            <numerusform>La traducción del documento consumirá %n palabras</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1728"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1731"/>
         <source>Script generation will take %n word(s)</source>
         <translation>
-            <numerusform>La generación del guion tomará %n palabra(s)</numerusform>
-            <numerusform>La generación del guion tomará %n palabra(s)</numerusform>
+            <numerusform>Generar el guion consumirá %n palabra</numerusform>
+            <numerusform>Generar el guion consumirá %n palabras</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1841"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1854"/>
         <source>Formatting</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1842"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1855"/>
         <source>Scene parameters</source>
         <translation>Parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1843"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1856"/>
         <source>Comments</source>
         <translation>Comentarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1844"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1857"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1845"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1858"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1848"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1861"/>
         <source>Start prompt from something like &quot;Write a novel about ...&quot;, or &quot;Write a chapter about ...&quot;</source>
-        <translation>Comienza el prompt con algo como &quot;Escribe una novela sobre ...&quot; o &quot;Escribe un capítulo sobre ...&quot;</translation>
+        <translation>Empieza la instrucción con algo como &quot;Escribe una novela sobre ...&quot; o &quot;Escribe un capítulo sobre ...&quot;</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1865"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1878"/>
         <source>In the whole text</source>
         <translation>En todo el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1866"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1879"/>
         <source>In scene heading</source>
         <translation>En encabezado de escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1867"/>
+        <location filename="../management_layer/plugins/novel_text/novel_text_view.cpp" line="1880"/>
         <source>In text</source>
         <translation>En texto</translation>
     </message>
@@ -15482,37 +15629,37 @@ Entra el Personaje B.</translation>
 <context>
     <name>Ui::NovelTimelineSidebar</name>
     <message>
-        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="412"/>
+        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="414"/>
         <source>View</source>
         <translation>Ver</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="413"/>
-        <source>Arrange timeline horizontal</source>
-        <translation>Organizar línea de tiempo horizontal</translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="414"/>
-        <source>Arrange timeline vertical</source>
-        <translation>Organizar línea de tiempo vertical</translation>
-    </message>
-    <message>
         <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="415"/>
+        <source>Arrange timeline horizontal</source>
+        <translation>Organizar la línea de tiempo horizontalmente</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="416"/>
+        <source>Arrange timeline vertical</source>
+        <translation>Organizar la línea de tiempo verticalmente</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="417"/>
         <source>Card size</source>
         <translation>Tamaño de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="416"/>
+        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="418"/>
         <source>Card ratio</source>
         <translation>Proporción de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="417"/>
+        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="419"/>
         <source>Space between cards</source>
         <translation>Espacio entre tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="418"/>
+        <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_sidebar.cpp" line="420"/>
         <source>Timeline scale</source>
         <translation>Escala de la línea de tiempo</translation>
     </message>
@@ -15532,7 +15679,7 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_toolbar.cpp" line="137"/>
         <source>Add scene</source>
-        <translation>Añadir escena</translation>
+        <translation>Agregar escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_toolbar.cpp" line="138"/>
@@ -15560,250 +15707,251 @@ Entra el Personaje B.</translation>
     <message>
         <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_view.cpp" line="951"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_view.cpp" line="953"/>
         <source>Activate PRO version to unlock full access to the novel timeline module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las funciones de la línea de tiempo de la novela</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_view.cpp" line="954"/>
         <source>Go back to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver al texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/novel_timeline/ui/novel_timeline_view.cpp" line="955"/>
         <source>Unlock timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear línea de tiempo</translation>
     </message>
 </context>
 <context>
     <name>Ui::OnboardingNavigator</name>
     <message>
         <location filename="../ui/onboarding/onboarding_navigator.cpp" line="655"/>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="934"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="936"/>
         <source>Translation is ready for %1%</source>
-        <translation>La traducción está lista para el %1%</translation>
+        <translation>Traducción completada al %1 %</translation>
     </message>
     <message>
         <location filename="../ui/onboarding/onboarding_navigator.cpp" line="708"/>
         <source>The confirmation code we&apos;ve sent expired.</source>
-        <translation>El código de confirmación que enviamos ha expirado.</translation>
+        <translation>El código de confirmación que te enviamos venció.</translation>
     </message>
     <message>
         <location filename="../ui/onboarding/onboarding_navigator.cpp" line="716"/>
         <source>Email invalid</source>
-        <translation>Email incorrecto</translation>
+        <translation>Correo electrónico no válido</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="875"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="877"/>
         <source>We&apos;ve sent a confirmation code to the e-mail above, please enter it here to verify</source>
-        <translation>Hemos enviado un código de confirmación al correo electrónico, favor de escribirlo aquí para verificar</translation>
+        <translation>Escribe aquí el código de confirmación que enviamos a tu correo electrónico.</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="736"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="738"/>
         <source>Choose image</source>
         <translation>Elegir imagen</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="737"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="739"/>
         <source>Images</source>
         <translation>Imágenes</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="746"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="748"/>
         <source>Select an area for the avatar</source>
         <translation>Seleccionar un área para el avatar</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="762"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="764"/>
         <source>Username can&apos;t be empty, please fill it</source>
-        <translation>El nombre de usuario no puede estar vacío, por favor, rellénalo</translation>
+        <translation>Escribe tu nombre de usuario</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="928"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="930"/>
         <source>Welcome to the Story Architect</source>
         <translation>Bienvenido a Story Architect</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="929"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="931"/>
         <source>Let&apos;s configure something before start</source>
         <translation>Configuremos algunos detalles antes de empezar</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="930"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="932"/>
         <source>Language</source>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="936"/>
-        <source>Choose application theme</source>
-        <translation>Elige el tema del programa</translation>
-    </message>
-    <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="937"/>
-        <source>Setup size of the user interface elements</source>
-        <translation>Tamaño de configuración de los elementos de la interfaz de usuario</translation>
-    </message>
-    <message>
         <location filename="../ui/onboarding/onboarding_navigator.cpp" line="938"/>
+        <source>Choose application theme</source>
+        <translation>Elige el tema de la aplicación</translation>
+    </message>
+    <message>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="939"/>
+        <source>Setup size of the user interface elements</source>
+        <translation>Ajusta el tamaño de los elementos de la interfaz</translation>
+    </message>
+    <message>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="940"/>
         <source>small</source>
         <translation>pequeño</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="939"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="941"/>
         <source>big</source>
         <translation>grande</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="940"/>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="958"/>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="970"/>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="977"/>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="993"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="942"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="960"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="972"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="979"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="995"/>
         <source>Continue</source>
         <translation>Continuar</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="957"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="959"/>
         <source>I want to receive STARC news</source>
         <translation>Quiero recibir noticias de STARC</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="944"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="946"/>
         <source>Such as writing sprints, writing statistics, worldbuilding tools, story development tools, collaboration and more</source>
-        <translation>Como writing sprints, estadísticas de escritura, herramientas de worldbuilding, herramientas de desarrollo de historias, colaboración en grupos y más</translation>
+        <translation>Sesiones de escritura intensiva, estadísticas de escritura, herramientas para crear mundos y desarrollar historias, colaboración en equipo y mucho más</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="943"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="945"/>
         <source>Sign in to get access to the extended
 FREE, PRO and CREATOR features</source>
-        <translation type="unfinished"></translation>
+        <translation>Inicia sesión para acceder a las funciones adicionales
+de las versiones FREE, PRO y CREATOR</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="946"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="948"/>
         <source>Email</source>
-        <translation>Email</translation>
+        <translation>Correo electrónico</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="947"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="949"/>
         <source>Confirmation code</source>
         <translation>Código de confirmación</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="948"/>
-        <source>Sign up</source>
-        <translation>Registrarse</translation>
-    </message>
-    <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="949"/>
-        <source>Send code again</source>
-        <translation>Enviar código otra vez</translation>
-    </message>
-    <message>
         <location filename="../ui/onboarding/onboarding_navigator.cpp" line="950"/>
+        <source>Sign up</source>
+        <translation>Crear cuenta</translation>
+    </message>
+    <message>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="951"/>
+        <source>Send code again</source>
+        <translation>Reenviar código</translation>
+    </message>
+    <message>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="952"/>
         <source>Continue without sign in</source>
         <translation>Continuar sin iniciar sesión</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="952"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="954"/>
         <source>Set up your account</source>
-        <translation>Configure su cuenta</translation>
+        <translation>Configura tu cuenta</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="953"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="955"/>
         <source>Personalize your workspace</source>
         <translation>Personaliza tu espacio de trabajo</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="954"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="956"/>
         <source>Change avatar</source>
         <translation>Cambiar avatar</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="955"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="957"/>
         <source>Your name</source>
         <translation>Tu nombre</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="956"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="958"/>
         <source>Your bio</source>
         <translation>Biografía</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="960"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="962"/>
         <source>Customize your workspace</source>
         <translation>Personaliza tu espacio de trabajo</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="961"/>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="973"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="963"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="975"/>
         <source>Feel at home</source>
         <translation>Siéntete como en casa</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="963"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="965"/>
         <source>Story Architect provides tools for working with any form of writing. Choose which ones you plan to use:</source>
         <translation>Story Architect ofrece herramientas para trabajar con cualquier forma de escritura. Elige cuáles planeas usar:</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="965"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="967"/>
         <source>Screenplay</source>
         <translation>Guion</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="966"/>
-        <source>Comic book</source>
-        <translation>Historieta</translation>
-    </message>
-    <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="967"/>
-        <source>Audioplay</source>
-        <translation>Podcast</translation>
-    </message>
-    <message>
         <location filename="../ui/onboarding/onboarding_navigator.cpp" line="968"/>
+        <source>Comic book</source>
+        <translation>Cómic</translation>
+    </message>
+    <message>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="969"/>
+        <source>Audioplay</source>
+        <translation>Audiodrama</translation>
+    </message>
+    <message>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="970"/>
         <source>Stageplay</source>
         <translation>Guion Teatral</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="969"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="971"/>
         <source>Novel</source>
         <translation>Novela</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="972"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="974"/>
         <source>Customize your work environment</source>
         <translation>Personaliza tu entorno de trabajo</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="975"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="977"/>
         <source>We&apos;ll help you get used to STARC by leveraging your experience with other applications.</source>
         <translation>Te ayudaremos a acostumbrarte a STARC aprovechando tu experiencia con otras aplicaciones.</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="978"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="980"/>
         <source>Application</source>
         <translation>Aplicación</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="979"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="981"/>
         <source>Adapt the interface and workflow</source>
         <translation>Adapta la interfaz y el flujo de trabajo</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="981"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="983"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="982"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="984"/>
         <source>Your writing mate</source>
-        <translation type="unfinished"></translation>
+        <translation>Tu asistente de escritura</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="984"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="986"/>
         <source>An intelligent assistant speeds up your work and helps you hear yourself clearly. It will help you:
 
 • paraphrase, supplement, expand, abbreviate, translate, and summarize text
@@ -15813,25 +15961,33 @@ FREE, PRO and CREATOR features</source>
 • translate a script, comic, or novel into any language while fully preserving its formatting
 
 • create a summary of any text document, convert a script to a novel and back, and much more.</source>
-        <translation type="unfinished"></translation>
+        <translation>Un asistente inteligente que agiliza tu trabajo y te ayuda a encontrar tu propia voz. Puede ayudarte con estas tareas.
+
+• Reformular, completar, ampliar, acortar, traducir y resumir textos.
+
+• Generar ideas y organizarlas en textos o mapas mentales.
+
+• Traducir un guion, un cómic o una novela a cualquier idioma sin perder el formato original.
+
+• Resumir cualquier documento de texto, convertir un guion en una novela o viceversa y mucho más.</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="992"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="994"/>
         <source>Enable AI assistant</source>
         <translation>Habilitar asistente de IA</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="995"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="997"/>
         <source>Before you get started</source>
         <translation>Antes de empezar</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="996"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="998"/>
         <source>Feel our care</source>
         <translation>Siente nuestro cuidado</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="998"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1000"/>
         <source>You should know that Story Architect cares about the safety of your work, so the app:
 
 • automatically saves changes every three seconds when there is no activity
@@ -15852,22 +16008,22 @@ This will help to protect your creativity in any unforeseen situation.</source>
 Esto ayudará a proteger tu creatividad ante cualquier situación imprevista.</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1006"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1008"/>
         <source>Thanks I&apos;ll know</source>
         <translation>Gracias, lo tendré en cuenta</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1008"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1010"/>
         <source>Follow us on social media</source>
         <translation>Siguemos en redes sociales</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1009"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1011"/>
         <source>Let&apos;s unite to make the best app for writers</source>
         <translation>Unámonos para crear la mejor aplicación para escritores</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1010"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1012"/>
         <source>Be the first to know our news, fresh updates and special offers.
 
 Get in touch with our technical support, share your feedback and suggest improvements.
@@ -15880,7 +16036,7 @@ Ponte en contacto con nuestro soporte técnico, comparte tus comentarios y sugie
 Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y charla sobre la vida.</translation>
     </message>
     <message>
-        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1020"/>
+        <location filename="../ui/onboarding/onboarding_navigator.cpp" line="1022"/>
         <source>Start writing</source>
         <translation>Empezar a escribir</translation>
     </message>
@@ -15890,12 +16046,12 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../ui/onboarding/onboarding_view.cpp" line="95"/>
         <source>Translation is ready for %1%. Know how you can improve it.</source>
-        <translation>La traducción está lista al %1%. Sepa cómo puede mejorarla. </translation>
+        <translation>Traducción completada al %1 %. Descubre cómo puedes mejorarla.</translation>
     </message>
     <message>
         <location filename="../ui/onboarding/onboarding_view.cpp" line="436"/>
         <source>Choose preferred language</source>
-        <translation>Elegir idioma preferido</translation>
+        <translation>Elige tu idioma</translation>
     </message>
     <message>
         <location filename="../ui/onboarding/onboarding_view.cpp" line="438"/>
@@ -15910,17 +16066,17 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../ui/onboarding/onboarding_view.cpp" line="440"/>
         <source>Skip initial setup</source>
-        <translation>Saltar configuración inicial</translation>
+        <translation>Omitir configuración inicial</translation>
     </message>
     <message>
         <location filename="../ui/onboarding/onboarding_view.cpp" line="442"/>
         <source>Choose application theme</source>
-        <translation>Elige el tema del programa</translation>
+        <translation>Elige el tema de la aplicación</translation>
     </message>
     <message>
         <location filename="../ui/onboarding/onboarding_view.cpp" line="443"/>
         <source>Setup size of the user interface elements</source>
-        <translation>Tamaño de configuración de los elementos de la interfaz de usuario</translation>
+        <translation>Ajusta el tamaño de los elementos de la interfaz</translation>
     </message>
     <message>
         <location filename="../ui/onboarding/onboarding_view.cpp" line="444"/>
@@ -15961,22 +16117,22 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_view.cpp" line="396"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_view.cpp" line="398"/>
         <source>Activate PRO version to unlock full access to the presentation module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las funciones de las presentaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_view.cpp" line="399"/>
         <source>Unlock presentation</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear presentación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/presentation/presentation_view.cpp" line="403"/>
         <source>Load new presentation</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargar nueva presentación</translation>
     </message>
 </context>
 <context>
@@ -15984,7 +16140,7 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../management_layer/plugins/project_collaborators/ui/project_collaborators_access_dialog.cpp" line="226"/>
         <source>Email invalid</source>
-        <translation>Email incorrecto</translation>
+        <translation>Correo electrónico no válido</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/project_collaborators/ui/project_collaborators_access_dialog.cpp" line="363"/>
@@ -15994,7 +16150,7 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../management_layer/plugins/project_collaborators/ui/project_collaborators_access_dialog.cpp" line="365"/>
         <source>Email</source>
-        <translation>Email</translation>
+        <translation>Correo electrónico</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/project_collaborators/ui/project_collaborators_access_dialog.cpp" line="366"/>
@@ -16085,7 +16241,7 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../management_layer/plugins/project_collaborators/ui/project_collaborators_view.cpp" line="242"/>
         <source>Email invalid</source>
-        <translation>Email incorrecto</translation>
+        <translation>Correo electrónico no válido</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/project_collaborators/ui/project_collaborators_view.cpp" line="329"/>
@@ -16133,7 +16289,7 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../management_layer/plugins/project_collaborators/ui/project_collaborators_view.cpp" line="393"/>
         <source>Email</source>
-        <translation>Email</translation>
+        <translation>Correo electrónico</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/project_collaborators/ui/project_collaborators_view.cpp" line="395"/>
@@ -16171,7 +16327,7 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../management_layer/plugins/project_information/project_information_view.cpp" line="154"/>
         <source>Add cover +</source>
-        <translation>Añadir portada +</translation>
+        <translation>Agregar portada +</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/project_information/project_information_view.cpp" line="154"/>
@@ -16199,7 +16355,7 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../ui/project/project_navigator.cpp" line="372"/>
         <source>Add document</source>
-        <translation>Añadir documento</translation>
+        <translation>Agregar documento</translation>
     </message>
     <message>
         <location filename="../ui/project/project_navigator.cpp" line="373"/>
@@ -16210,118 +16366,128 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
 <context>
     <name>Ui::ProjectParametersView</name>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="600"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="647"/>
         <source>Override common settings for screenplays</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar una configuración distinta de la general para los guiones</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="601"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="648"/>
         <source>Template</source>
         <translation>Plantilla</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="602"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="649"/>
         <source>Print scenes numbers</source>
         <translation>Imprimir números de escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="603"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="650"/>
         <source>on the left</source>
         <translation>a la izquierda</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="604"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="651"/>
         <source>on the right</source>
         <translation>a la derecha</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="605"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="652"/>
         <source>Print dialogues numbers</source>
         <translation>Imprimir números de diálogos</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="606"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="654"/>
+        <source>Automatically fill scene characters list</source>
+        <translation>Completar automáticamente la lista de personajes de la escena</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="656"/>
+        <source>Automatically correct screenplay text on page breaks</source>
+        <translation>Ajustar automáticamente el texto del guion en los saltos de página</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="657"/>
         <source>Calculate duration based on the count of pages</source>
         <translation>Calcular duración según el número de páginas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="607"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="613"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="658"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="664"/>
         <source>at the rate of</source>
         <translation>a razón de</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="608"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="659"/>
         <source>pages</source>
         <translation>páginas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="609"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="616"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="660"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="667"/>
         <source>has duration</source>
         <translation>dura</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="610"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="617"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="621"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="624"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="626"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="628"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="630"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="632"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="661"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="668"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="672"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="675"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="677"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="679"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="681"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="683"/>
         <source>seconds</source>
         <translation>segundos</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="612"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="663"/>
         <source>Calculate duration based on the count of letters</source>
         <translation>Calcular duración según el número de caracteres</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="614"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="665"/>
         <source>letters</source>
         <translation>Caracteres</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="615"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="666"/>
         <source>including spaces</source>
         <translation>Incluir espacios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="618"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="669"/>
         <source>Calculate duration based on the custom rules</source>
         <translation>Calcular duración según parámetros personalizadas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="619"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="670"/>
         <source>For action</source>
         <translation>Para acción</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="620"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="671"/>
         <source>Per entry</source>
         <translation>Por acceso</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="622"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="627"/>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="631"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="673"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="678"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="682"/>
         <source>+</source>
         <translation>+</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="623"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="674"/>
         <source>Each 50 characters</source>
-        <translation>Cada 50 caracteres </translation>
+        <translation>Cada 50 caracteres</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="625"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="676"/>
         <source>For dialogue</source>
         <translation>Para diálogo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="629"/>
+        <location filename="../management_layer/plugins/project_parameters/project_parameters_view.cpp" line="680"/>
         <source>For scene heading</source>
         <translation>Para encabezado de escena</translation>
     </message>
@@ -16337,37 +16503,37 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
 <context>
     <name>Ui::ProjectView</name>
     <message>
-        <location filename="../ui/project/project_view.cpp" line="304"/>
+        <location filename="../ui/project/project_view.cpp" line="270"/>
         <source>Here will be an editor of the document you choose in the navigator (at left).</source>
         <translation>Aquí habrá un editor del documento que elijas en el navegador (a la izquierda).</translation>
     </message>
     <message>
-        <location filename="../ui/project/project_view.cpp" line="305"/>
+        <location filename="../ui/project/project_view.cpp" line="271"/>
         <source>Choose an item to edit, or</source>
         <translation>Elegir un elemento para editar, o</translation>
     </message>
     <message>
-        <location filename="../ui/project/project_view.cpp" line="306"/>
+        <location filename="../ui/project/project_view.cpp" line="272"/>
         <source>create a new one</source>
         <translation>crear uno nuevo</translation>
     </message>
     <message>
-        <location filename="../ui/project/project_view.cpp" line="308"/>
+        <location filename="../ui/project/project_view.cpp" line="274"/>
         <source>Document content loading...</source>
         <translation>Cargando contenido del documento....</translation>
     </message>
     <message>
-        <location filename="../ui/project/project_view.cpp" line="310"/>
+        <location filename="../ui/project/project_view.cpp" line="276"/>
         <source>Please, wait a while and document editor will be activated.</source>
         <translation>Por favor, espera un momento y el editor de documentos se activará.</translation>
     </message>
     <message>
-        <location filename="../ui/project/project_view.cpp" line="313"/>
+        <location filename="../ui/project/project_view.cpp" line="279"/>
         <source>Ooops... looks like editor of this document not implemented yet.</source>
         <translation>Vaya, parece que el editor de este documento no está implementado aún.</translation>
     </message>
     <message>
-        <location filename="../ui/project/project_view.cpp" line="315"/>
+        <location filename="../ui/project/project_view.cpp" line="281"/>
         <source>But don&apos;t worry, it will be here in one of the future updates!</source>
         <translation>Pero no te preocupes, ¡estará incluido en una de las futuras actualizaciones!</translation>
     </message>
@@ -16403,12 +16569,12 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../ui/projects/projects_view.cpp" line="194"/>
         <source>Here will be a list of your stories.</source>
-        <translation>Aquí habrá una lista de tus historias</translation>
+        <translation>Aquí aparecerán tus historias.</translation>
     </message>
     <message>
         <location filename="../ui/projects/projects_view.cpp" line="195"/>
         <source>It&apos;s time to create the first story!</source>
-        <translation>¡Es hora de crear la primera historia!</translation>
+        <translation>¡Es hora de crear tu primera historia!</translation>
     </message>
     <message>
         <location filename="../ui/projects/projects_view.cpp" line="192"/>
@@ -16488,7 +16654,7 @@ Discute todo con la comunidad de escritores, comparte tu trabajo en progreso y c
     <message>
         <location filename="../ui/account/purchase_gift_dialog.cpp" line="100"/>
         <source>Email invalid</source>
-        <translation>Email incorrecto</translation>
+        <translation>Correo electrónico no válido</translation>
     </message>
     <message>
         <location filename="../ui/account/purchase_gift_dialog.cpp" line="129"/>
@@ -16545,7 +16711,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/recycle_bin/recycle_bin_view.cpp" line="69"/>
         <source>There are no documents in the recycle bin, but when they will be here, you&apos;ll be able to check them out.</source>
-        <translation>No hay documentos en la papelera de reciclaje, pero cuando haya, podrá consultarlos.</translation>
+        <translation>Aquí aparecerán los documentos que envíes a la papelera de reciclaje.</translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/recycle_bin/recycle_bin_view.cpp" line="75"/>
@@ -16644,7 +16810,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown/ui/screenplay_breakdown_add_resources_view.cpp" line="329"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
 </context>
 <context>
@@ -16695,12 +16861,12 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_breakdown/ui/screenplay_breakdown_create_resource_view.cpp" line="202"/>
         <location filename="../management_layer/plugins/screenplay_breakdown/ui/screenplay_breakdown_create_resource_view.cpp" line="478"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown/ui/screenplay_breakdown_create_resource_view.cpp" line="244"/>
         <source>Please fill element name</source>
-        <translation>Por favor, rellene el nombre del elemento</translation>
+        <translation>Escribe el nombre del elemento</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown/ui/screenplay_breakdown_create_resource_view.cpp" line="261"/>
@@ -16757,7 +16923,7 @@ El período de validez del código promocional es de 1 año</translation>
         <translation>Agregar el elemento &quot;%1&quot; para el texto seleccionado</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/ui/screenplay_breakdown_resources_toolbar.cpp" line="241"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/ui/screenplay_breakdown_resources_toolbar.cpp" line="246"/>
         <source>Add element for selected text</source>
         <translation>Agregar elemento para el texto seleccionado</translation>
     </message>
@@ -16876,17 +17042,17 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_character_dialog.cpp" line="260"/>
         <source>Add photo +</source>
-        <translation>Añadir foto +</translation>
+        <translation>Agregar foto +</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_character_dialog.cpp" line="260"/>
         <source>Change photo...</source>
-        <translation>Cambiar foto...</translation>
+        <translation>Cambiar foto…</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_character_dialog.cpp" line="261"/>
         <source>Do you want to delete the character&apos;s main photo?</source>
-        <translation>¿Desea borrar la foto del personaje principal?</translation>
+        <translation>¿Quieres eliminar la foto principal del personaje?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_character_dialog.cpp" line="262"/>
@@ -16914,7 +17080,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_location_dialog.cpp" line="210"/>
         <source>Create new location</source>
-        <translation>Crear nueva localización</translation>
+        <translation>Crear nueva locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_location_dialog.cpp" line="211"/>
@@ -16959,22 +17125,22 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_location_dialog.cpp" line="219"/>
         <source>Add photo +</source>
-        <translation>Añadir foto +</translation>
+        <translation>Agregar foto +</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_location_dialog.cpp" line="219"/>
         <source>Change photo...</source>
-        <translation>Cambiar foto...</translation>
+        <translation>Cambiar foto…</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_location_dialog.cpp" line="220"/>
         <source>Do you want to delete the location&apos;s main photo?</source>
-        <translation>¿Desea borrar la fotografía principal de esta localización?</translation>
+        <translation>¿Quieres eliminar la foto principal de la locación?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_location_dialog.cpp" line="221"/>
         <source>Select an area for the location main photo</source>
-        <translation>Seleccionar área para la fotografía principal de esta localización</translation>
+        <translation>Selecciona un área para la foto principal de la locación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_location_dialog.cpp" line="222"/>
@@ -16997,7 +17163,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_resource_category_dialog.cpp" line="155"/>
         <source>Create new category</source>
-        <translation>Crear nueva categoría </translation>
+        <translation>Crear nueva categoría</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_resource_category_dialog.cpp" line="156"/>
@@ -17093,7 +17259,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_view.cpp" line="446"/>
         <source>Locations</source>
-        <translation>Localizaciones</translation>
+        <translation>Locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_breakdown_structure/ui/screenplay_breakdown_structure_view.cpp" line="447"/>
@@ -17104,127 +17270,127 @@ El período de validez del código promocional es de 1 año</translation>
 <context>
     <name>Ui::ScreenplayBreakdownView</name>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="407"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="409"/>
         <source>Hide scene parameters</source>
         <translation>Ocultar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="408"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="410"/>
         <source>Show scene parameters</source>
         <translation>Mostrar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="409"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="411"/>
         <source>Hide bookmarks list</source>
         <translation>Ocultar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="410"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="412"/>
         <source>Show bookmarks list</source>
         <translation>Mostrar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="412"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="414"/>
         <source>Hide screenplay dictionaries</source>
         <translation>Ocultar diccionarios del guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="413"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="415"/>
         <source>Show screenplay dictionaries</source>
         <translation>Mostrar diccionarios del guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="1297"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="1300"/>
         <source>Do you really want to remove element &quot;%1&quot; from current scene?</source>
-        <translation>¿Realmente deseas eliminar el elemento &quot;%1&quot; de la escena actual?</translation>
+        <translation>¿Quieres eliminar el elemento &quot;%1&quot; de la escena actual?</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2135"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2187"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2138"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2190"/>
         <source>Go back to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver al texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2139"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2191"/>
         <source>Unlock breakdown</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear desglose</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2141"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2193"/>
         <source>Elements</source>
         <translation>Elementos</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2162"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2214"/>
         <source>In the whole text</source>
         <translation>En todo el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2163"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2215"/>
         <source>In scene heading</source>
         <translation>En encabezado de escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2164"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2216"/>
         <source>In cast list</source>
         <translation>En la lista de reparto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2165"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2217"/>
         <source>In action</source>
         <translation>En acción</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2166"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2218"/>
         <source>In character</source>
         <translation>En personaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2167"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2219"/>
         <source>In dialogue</source>
         <translation>En diálogo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="1299"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="1302"/>
         <source>No</source>
         <translation>No</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="1300"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="1303"/>
         <source>Yes, remove</source>
         <translation>Sí, eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2137"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2189"/>
         <source>Activate CREATOR version to unlock full access to the screenplay breakdown module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión CREATOR para acceder a todas las funciones del desglose del guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2142"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2194"/>
         <source>Formatting</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2143"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2195"/>
         <source>Scene parameters</source>
         <translation>Parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2144"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2196"/>
         <source>Comments</source>
         <translation>Comentarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2145"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2197"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2146"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/screenplay_breakdown_view.cpp" line="2198"/>
         <source>Dictionaries</source>
         <translation>Diccionarios</translation>
     </message>
@@ -17330,57 +17496,57 @@ El período de validez del código promocional es de 1 año</translation>
 <context>
     <name>Ui::ScreenplayCardsSidebar</name>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="235"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="236"/>
         <source>Please enter positive number</source>
         <translation>Por favor, introduce un número positivo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="464"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="465"/>
         <source>View</source>
         <translation>Ver</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="465"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="466"/>
         <source>Lock cards positions</source>
         <translation>Bloquear posición de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="466"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="467"/>
         <source>Arrange cards in rows</source>
         <translation>Ordenar tarjetas en filas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="467"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="468"/>
         <source>Arrange cards in columns</source>
         <translation>Ordenar tarjetas en columnas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="468"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="469"/>
         <source>Card size</source>
         <translation>Tamaño de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="469"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="470"/>
         <source>Card ratio</source>
         <translation>Proporción de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="470"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="471"/>
         <source>Space between cards</source>
         <translation>Espacio entre tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="471"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="472"/>
         <source>Arrange cards by</source>
         <translation>Ordenar tarjetas por</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="472"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="473"/>
         <source>in row</source>
         <translation>en filas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="473"/>
+        <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_sidebar.cpp" line="474"/>
         <source>Keep empty to fit cards on screen</source>
         <translation>Mantener vacío para que las tarjetas se adapten a la pantalla</translation>
     </message>
@@ -17400,17 +17566,17 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_toolbar.cpp" line="162"/>
         <source>Add act</source>
-        <translation>Añadir acto</translation>
+        <translation>Agregar acto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_toolbar.cpp" line="163"/>
         <source>Add sequence</source>
-        <translation>Añadir secuencia</translation>
+        <translation>Agregar secuencia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_toolbar.cpp" line="164"/>
         <source>Add scene</source>
-        <translation>Añadir escena</translation>
+        <translation>Agregar escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_toolbar.cpp" line="165"/>
@@ -17443,22 +17609,22 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_view.cpp" line="999"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_view.cpp" line="1001"/>
         <source>Activate PRO version to unlock full access to the screenplay cards module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las funciones de las tarjetas del guion</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_view.cpp" line="1002"/>
         <source>Go back to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver al texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_cards/ui/screenplay_cards_view.cpp" line="1003"/>
         <source>Unlock cards</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear tarjetas</translation>
     </message>
 </context>
 <context>
@@ -17518,8 +17684,8 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_statistics/reports/screenplay_gender_report_view.cpp" line="199"/>
         <source>Passed %n time(s)</source>
         <translation>
-            <numerusform>Pasó %n veces</numerusform>
-            <numerusform>Pasó %n vez(s)</numerusform>
+            <numerusform>Se cumple %n vez</numerusform>
+            <numerusform>Se cumple %n veces</numerusform>
         </translation>
     </message>
     <message>
@@ -17569,19 +17735,19 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_information/screenplay_information_view.cpp" line="157"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_information/screenplay_information_view.cpp" line="278"/>
         <source>Comment</source>
-        <translation type="unfinished"></translation>
+        <translation>Comentario</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_information/screenplay_information_view.cpp" line="279"/>
         <source>Send for checking</source>
-        <translation type="unfinished"></translation>
+        <translation>Enviar a revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_information/screenplay_information_view.cpp" line="281"/>
@@ -17606,7 +17772,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_information/screenplay_information_view.cpp" line="285"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_information/screenplay_information_view.cpp" line="286"/>
@@ -17639,7 +17805,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_parameters/screenplay_parameters_view.cpp" line="303"/>
         <source>Print header on title page</source>
-        <translation>Imprimir encabezado en página de título</translation>
+        <translation>Imprimir encabezado en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_parameters/screenplay_parameters_view.cpp" line="304"/>
@@ -17649,7 +17815,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_parameters/screenplay_parameters_view.cpp" line="305"/>
         <source>Print footer on title page</source>
-        <translation>Imprimir pie de página en página de título</translation>
+        <translation>Imprimir pie de página en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_parameters/screenplay_parameters_view.cpp" line="186"/>
@@ -17736,8 +17902,8 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_series_information/screenplay_series_information_view.cpp" line="143"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message>
@@ -17763,7 +17929,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_information/screenplay_series_information_view.cpp" line="254"/>
         <source>Title page</source>
-        <translation>Título de Página </translation>
+        <translation>Portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_information/screenplay_series_information_view.cpp" line="255"/>
@@ -17778,7 +17944,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_information/screenplay_series_information_view.cpp" line="257"/>
         <source>Screenplay</source>
-        <translation>Guión</translation>
+        <translation>Guion</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_information/screenplay_series_information_view.cpp" line="258"/>
@@ -17796,7 +17962,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_parameters/screenplay_series_parameters_view.cpp" line="168"/>
         <source>Print header on title page</source>
-        <translation>Imprimir encabezado en página de título</translation>
+        <translation>Imprimir encabezado en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_parameters/screenplay_series_parameters_view.cpp" line="169"/>
@@ -17806,7 +17972,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_parameters/screenplay_series_parameters_view.cpp" line="170"/>
         <source>Print footer on title page</source>
-        <translation>Imprimir pie de página en página de título</translation>
+        <translation>Imprimir pie de página en la portada</translation>
     </message>
 </context>
 <context>
@@ -17864,17 +18030,17 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_sidebar.cpp" line="414"/>
         <source>Story line name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre de la trama</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_sidebar.cpp" line="415"/>
         <source>Episode name</source>
-        <translation type="unfinished"></translation>
+        <translation>Nombre del episodio</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_sidebar.cpp" line="416"/>
         <source>Episode story line description</source>
-        <translation type="unfinished"></translation>
+        <translation>Descripción de la trama del episodio</translation>
     </message>
 </context>
 <context>
@@ -17892,12 +18058,12 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_toolbar.cpp" line="151"/>
         <source>Add episode</source>
-        <translation type="unfinished"></translation>
+        <translation>Agregar episodio</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_toolbar.cpp" line="152"/>
         <source>Add story line</source>
-        <translation type="unfinished"></translation>
+        <translation>Agregar trama</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_toolbar.cpp" line="153"/>
@@ -17907,12 +18073,12 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_toolbar.cpp" line="163"/>
         <source>Search story lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar tramas</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_toolbar.cpp" line="167"/>
         <source>Export episodes plan</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar plan de episodios</translation>
     </message>
 </context>
 <context>
@@ -17920,7 +18086,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_view.cpp" line="517"/>
         <source>Do you really want to remove story line &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Quieres eliminar la trama «%1»?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_view.cpp" line="518"/>
@@ -17935,22 +18101,22 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_view.cpp" line="566"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_view.cpp" line="568"/>
         <source>Activate CREATOR version to unlock full access to the screenplay series plan module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión CREATOR para acceder a todas las funciones del plan de la serie</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_view.cpp" line="569"/>
         <source>Go back to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver al texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_plan/ui/screenplay_series_plan_view.cpp" line="570"/>
         <source>Unlock series plan</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear plan de la serie</translation>
     </message>
 </context>
 <context>
@@ -17968,7 +18134,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_sidebar.cpp" line="743"/>
         <source>Locations statistics</source>
-        <translation>Estadísticas por localizaciones</translation>
+        <translation>Estadísticas por locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_sidebar.cpp" line="744"/>
@@ -18027,17 +18193,17 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_sidebar.cpp" line="756"/>
         <source>Sort locations</source>
-        <translation>Ordenar ubicaciones</translation>
+        <translation>Ordenar locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_sidebar.cpp" line="759"/>
         <source>from most to least occurrences</source>
-        <translation type="unfinished"></translation>
+        <translation>de mayor a menor frecuencia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_sidebar.cpp" line="760"/>
         <source>from least to most occurrences</source>
-        <translation type="unfinished"></translation>
+        <translation>de menor a mayor frecuencia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_sidebar.cpp" line="761"/>
@@ -18096,17 +18262,17 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_view.cpp" line="368"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_view.cpp" line="370"/>
         <source>Activate CREATOR version to unlock full access to the series statistics module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión CREATOR para acceder a todas las estadísticas de la serie</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_view.cpp" line="371"/>
         <source>Unlock statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear estadísticas</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_view.cpp" line="372"/>
@@ -18121,12 +18287,12 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_view.cpp" line="374"/>
         <source>No statistics available</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay estadísticas disponibles</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/screenplay_series_statistics_view.cpp" line="375"/>
         <source>Statistics appear when you&apos;ll start to write screenplay</source>
-        <translation type="unfinished"></translation>
+        <translation>Las estadísticas aparecerán cuando empieces a escribir el guion</translation>
     </message>
 </context>
 <context>
@@ -18154,7 +18320,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/reports/screenplay_series_summary_report_view.cpp" line="312"/>
         <source>Text statistics</source>
-        <translation>Estadísticas del documento</translation>
+        <translation>Estadísticas del texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/reports/screenplay_series_summary_report_view.cpp" line="313"/>
@@ -18164,7 +18330,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/reports/screenplay_series_summary_report_view.cpp" line="314"/>
         <source>Locations statistics</source>
-        <translation>Estadísticas por localizaciones</translation>
+        <translation>Estadísticas por locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_series_statistics/reports/screenplay_series_summary_report_view.cpp" line="315"/>
@@ -18188,7 +18354,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="885"/>
         <source>Locations statistics</source>
-        <translation>Estadísticas por localizaciones</translation>
+        <translation>Estadísticas por locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="886"/>
@@ -18211,14 +18377,14 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="899"/>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="909"/>
         <source>by script order</source>
-        <translation>Por orden del guion</translation>
+        <translation>por orden del guion</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="891"/>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="900"/>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="910"/>
         <source>by alphabetical order</source>
-        <translation>Por orden alfabético</translation>
+        <translation>por orden alfabético</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="892"/>
@@ -18248,17 +18414,17 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="898"/>
         <source>Sort locations</source>
-        <translation>Ordenar ubicaciones</translation>
+        <translation>Ordenar locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="901"/>
         <source>from most to least occurrences</source>
-        <translation type="unfinished"></translation>
+        <translation>de mayor a menor frecuencia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="902"/>
         <source>from least to most occurrences</source>
-        <translation type="unfinished"></translation>
+        <translation>de menor a mayor frecuencia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="903"/>
@@ -18338,7 +18504,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="927"/>
         <source>Dialogues count</source>
-        <translation>Cantidad de diálogos </translation>
+        <translation>Cantidad de diálogos</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_sidebar.cpp" line="916"/>
@@ -18365,25 +18531,25 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_statistics_structure/screenplay_statistics_structure_view.cpp" line="144"/>
         <location filename="../management_layer/plugins/screenplay_series_statistics_structure/screenplay_series_statistics_structure_view.cpp" line="140"/>
         <source>Scene report</source>
-        <translation>Reporte de Escenas</translation>
+        <translation>Informe de escenas</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics_structure/screenplay_statistics_structure_view.cpp" line="145"/>
         <location filename="../management_layer/plugins/screenplay_series_statistics_structure/screenplay_series_statistics_structure_view.cpp" line="141"/>
         <source>Location report</source>
-        <translation>Reporte de locaciones</translation>
+        <translation>Informe de locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics_structure/screenplay_statistics_structure_view.cpp" line="146"/>
         <location filename="../management_layer/plugins/screenplay_series_statistics_structure/screenplay_series_statistics_structure_view.cpp" line="142"/>
         <source>Cast report</source>
-        <translation>Reporte de Elenco</translation>
+        <translation>Informe de reparto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics_structure/screenplay_statistics_structure_view.cpp" line="147"/>
         <location filename="../management_layer/plugins/screenplay_series_statistics_structure/screenplay_series_statistics_structure_view.cpp" line="143"/>
         <source>Dialogues report</source>
-        <translation>Reporte de díalogos</translation>
+        <translation>Informe de diálogos</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics_structure/screenplay_statistics_structure_view.cpp" line="148"/>
@@ -18413,17 +18579,17 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_view.cpp" line="405"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_view.cpp" line="407"/>
         <source>Activate PRO version to unlock full access to the statistics module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las estadísticas</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_view.cpp" line="408"/>
         <source>Unlock statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear estadísticas</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_view.cpp" line="409"/>
@@ -18438,12 +18604,12 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_view.cpp" line="411"/>
         <source>No statistics available</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay estadísticas disponibles</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/screenplay_statistics_view.cpp" line="412"/>
         <source>Statistics appear when you&apos;ll start to write screenplay</source>
-        <translation type="unfinished"></translation>
+        <translation>Las estadísticas aparecerán cuando empieces a escribir el guion</translation>
     </message>
 </context>
 <context>
@@ -18479,7 +18645,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/reports/screenplay_summary_report_view.cpp" line="311"/>
         <source>Text statistics</source>
-        <translation>Estadísticas del documento</translation>
+        <translation>Estadísticas del texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/reports/screenplay_summary_report_view.cpp" line="312"/>
@@ -18489,7 +18655,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/reports/screenplay_summary_report_view.cpp" line="313"/>
         <source>Locations statistics</source>
-        <translation>Estadísticas por localizaciones</translation>
+        <translation>Estadísticas por locaciones</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_statistics/reports/screenplay_summary_report_view.cpp" line="314"/>
@@ -18779,7 +18945,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../ui/settings/screenplay_template/screenplay_template_tool_bar.cpp" line="89"/>
         <source>Title page template</source>
-        <translation>Plantilla página de título</translation>
+        <translation>Plantilla de portada</translation>
     </message>
     <message>
         <location filename="../ui/settings/screenplay_template/screenplay_template_tool_bar.cpp" line="90"/>
@@ -18803,56 +18969,56 @@ El período de validez del código promocional es de 1 año</translation>
 <context>
     <name>Ui::ScreenplayTextEdit</name>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1773"/>
-        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1792"/>
+        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1745"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1761"/>
         <source>Merge paragraph</source>
         <translation>Unir párrafo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1775"/>
-        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1794"/>
+        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1747"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1763"/>
         <source>Split paragraph</source>
         <translation>Separar párrafo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1740"/>
-        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1823"/>
+        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1712"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1792"/>
         <source>Bookmark</source>
         <translation>Marcador</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1337"/>
-        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1343"/>
+        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1309"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1312"/>
         <source>End of act</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin del acto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1338"/>
-        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1344"/>
+        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1310"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1313"/>
         <source>End of folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin de la carpeta</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1744"/>
-        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1827"/>
+        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1716"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1796"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1750"/>
-        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1833"/>
+        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1722"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1802"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1756"/>
-        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1839"/>
+        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1728"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1808"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1763"/>
-        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1846"/>
+        <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit.cpp" line="1735"/>
+        <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit.cpp" line="1815"/>
         <source>Show/hide list</source>
         <translation>Mostrar/ocultar lista</translation>
     </message>
@@ -18915,13 +19081,13 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit_toolbar.cpp" line="356"/>
         <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit_toolbar.cpp" line="318"/>
         <source>Disable review mode</source>
-        <translation>Deshabilitar modo de revisión</translation>
+        <translation>Desactivar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit_toolbar.cpp" line="357"/>
         <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit_toolbar.cpp" line="319"/>
         <source>Enable review mode</source>
-        <translation>Habilitar modo de revisión</translation>
+        <translation>Activar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit_toolbar.cpp" line="358"/>
@@ -18937,13 +19103,13 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit_toolbar.cpp" line="361"/>
         <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit_toolbar.cpp" line="321"/>
         <source>Show full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todo el texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit_toolbar.cpp" line="362"/>
         <location filename="../management_layer/plugins/screenplay_breakdown/text/screenplay_text_edit_toolbar.cpp" line="322"/>
         <source>Show only current scene text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar solo el texto de la escena actual</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_text/text/screenplay_text_edit_toolbar.cpp" line="363"/>
@@ -18968,7 +19134,7 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_text_structure/ui/screenplay_text_structure_view.cpp" line="122"/>
         <source>%n page(s)</source>
         <translation>
-            <numerusform>%n página(s)</numerusform>
+            <numerusform>%n página</numerusform>
             <numerusform>%n páginas</numerusform>
         </translation>
     </message>
@@ -18976,173 +19142,173 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../management_layer/plugins/screenplay_text_structure/ui/screenplay_text_structure_view.cpp" line="123"/>
         <source>%n scene(s)</source>
         <translation>
-            <numerusform>%n escena(s)</numerusform>
-            <numerusform>%n escena(s)</numerusform>
+            <numerusform>%n escena</numerusform>
+            <numerusform>%n escenas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/screenplay_text_structure/ui/screenplay_text_structure_view.cpp" line="124"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/screenplay_text_structure/ui/screenplay_text_structure_view.cpp" line="125"/>
         <source>%n character(s)</source>
         <translation>
-            <numerusform>%n personaje(s)</numerusform>
-            <numerusform>%n personaje(s)</numerusform>
+            <numerusform>%n carácter</numerusform>
+            <numerusform>%n caracteres</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/screenplay_text_structure/ui/screenplay_text_structure_view.cpp" line="126"/>
         <source>%n character(s) with spaces</source>
         <translation>
-            <numerusform>%n carácter(es) con espacios</numerusform>
-            <numerusform>%n carácter(es) con espacios</numerusform>
+            <numerusform>%n carácter con espacios</numerusform>
+            <numerusform>%n caracteres con espacios</numerusform>
         </translation>
     </message>
 </context>
 <context>
     <name>Ui::ScreenplayTextView</name>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="400"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="402"/>
         <source>Hide scene parameters</source>
         <translation>Ocultar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="401"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="403"/>
         <source>Show scene parameters</source>
         <translation>Mostrar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="402"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="404"/>
         <source>Hide bookmarks list</source>
         <translation>Ocultar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="405"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="407"/>
         <source>Hide screenplay dictionaries</source>
         <translation>Ocultar diccionarios del guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="406"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="408"/>
         <source>Show screenplay dictionaries</source>
         <translation>Mostrar diccionarios del guion</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="408"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="410"/>
         <source>Hide compliance check results</source>
-        <translation type="unfinished"></translation>
+        <translation>Ocultar resultados de la verificación de requisitos</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="409"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="411"/>
         <source>Show compliance check results</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar resultados de la verificación de requisitos</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="1640"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="1677"/>
         <source>Writing text</source>
         <translation>Escribir texto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="1956"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="1998"/>
         <source>Document translation will take %n word(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>La traducción del documento consumirá %n palabra</numerusform>
+            <numerusform>La traducción del documento consumirá %n palabras</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="1958"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2000"/>
         <source>Synopsis generation will take %n word(s)</source>
         <translation>
-            <numerusform>La generación del sinopsis tomará %n palabra(s).</numerusform>
-            <numerusform>La generación del sinopsis tomará %n palabra(s).</numerusform>
+            <numerusform>Generar la sinopsis consumirá %n palabra</numerusform>
+            <numerusform>Generar la sinopsis consumirá %n palabras</numerusform>
         </translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="1960"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2002"/>
         <source>Novel generation will take %n word(s)</source>
         <translation>
-            <numerusform>La generación de la novela tomará %n palabra(s)</numerusform>
-            <numerusform>La generación de la novela tomará %n palabra(s)</numerusform>
+            <numerusform>Generar la novela consumirá %n palabra</numerusform>
+            <numerusform>Generar la novela consumirá %n palabras</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2086"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2138"/>
         <source>Formatting</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2087"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2139"/>
         <source>Scene parameters</source>
         <translation>Parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2088"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2140"/>
         <source>Comments</source>
         <translation>Comentarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2089"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2141"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2090"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2142"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2091"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2143"/>
         <source>Dictionaries</source>
         <translation>Diccionarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2092"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2144"/>
         <source>Checklist</source>
-        <translation type="unfinished"></translation>
+        <translation>Lista de verificación</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2095"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2147"/>
         <source>Start prompt from something like &quot;Write a screenplay about ...&quot;, or &quot;Write a short movie screenplay about ...&quot;</source>
-        <translation>Comienza el prompt con algo como &quot;Escribe un guion de cine sobre...&quot; o &quot;Escribe un guion de cortometraje sobre...&quot;</translation>
+        <translation>Empieza la instrucción con algo como &quot;Escribe un guion de cine sobre...&quot; o &quot;Escribe un guion de cortometraje sobre...&quot;</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2112"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2164"/>
         <source>In the whole text</source>
         <translation>En todo el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2113"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2165"/>
         <source>In scene heading</source>
         <translation>En encabezado de escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2114"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2166"/>
         <source>In cast list</source>
         <translation>En la lista de reparto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2115"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2167"/>
         <source>In action</source>
         <translation>En acción</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2116"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2168"/>
         <source>In character</source>
         <translation>En personaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2117"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="2169"/>
         <source>In dialogue</source>
         <translation>En diálogo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="403"/>
+        <location filename="../management_layer/plugins/screenplay_text/screenplay_text_view.cpp" line="405"/>
         <source>Show bookmarks list</source>
         <translation>Mostrar lista de marcadores</translation>
     </message>
@@ -19268,37 +19434,37 @@ El período de validez del código promocional es de 1 año</translation>
 <context>
     <name>Ui::ScreenplayTimelineSidebar</name>
     <message>
-        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="415"/>
+        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="417"/>
         <source>View</source>
         <translation>Ver</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="416"/>
-        <source>Arrange timeline horizontal</source>
-        <translation>Organizar línea de tiempo horizontal</translation>
-    </message>
-    <message>
-        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="417"/>
-        <source>Arrange timeline vertical</source>
-        <translation>Organizar línea de tiempo vertical.</translation>
-    </message>
-    <message>
         <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="418"/>
+        <source>Arrange timeline horizontal</source>
+        <translation>Organizar la línea de tiempo horizontalmente</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="419"/>
+        <source>Arrange timeline vertical</source>
+        <translation>Organizar la línea de tiempo verticalmente</translation>
+    </message>
+    <message>
+        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="420"/>
         <source>Card size</source>
         <translation>Tamaño de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="419"/>
+        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="421"/>
         <source>Card ratio</source>
         <translation>Proporción de las tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="420"/>
+        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="422"/>
         <source>Space between cards</source>
         <translation>Espacio entre tarjetas</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="421"/>
+        <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_sidebar.cpp" line="423"/>
         <source>Timeline scale</source>
         <translation>Escala de la línea de tiempo</translation>
     </message>
@@ -19318,7 +19484,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_toolbar.cpp" line="139"/>
         <source>Add scene</source>
-        <translation>Añadir escena</translation>
+        <translation>Agregar escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_toolbar.cpp" line="140"/>
@@ -19346,58 +19512,58 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_view.cpp" line="961"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_view.cpp" line="963"/>
         <source>Activate PRO version to unlock full access to the screenplay timeline module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las funciones de la línea de tiempo del guion</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_view.cpp" line="964"/>
         <source>Go back to text</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver al texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_timeline/ui/screenplay_timeline_view.cpp" line="965"/>
         <source>Unlock timeline</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear línea de tiempo</translation>
     </message>
 </context>
 <context>
     <name>Ui::ScreenplayTreatmentEdit</name>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1045"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1017"/>
         <source>End of act</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin del acto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1046"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1018"/>
         <source>End of folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin de la carpeta</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1311"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1283"/>
         <source>Bookmark</source>
         <translation>Marcador</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1315"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1287"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1321"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1293"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1327"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1299"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1334"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit.cpp" line="1306"/>
         <source>Show/hide list</source>
         <translation>Mostrar/ocultar lista</translation>
     </message>
@@ -19442,12 +19608,12 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit_toolbar.cpp" line="336"/>
         <source>Disable review mode</source>
-        <translation>Deshabilitar modo de revisión</translation>
+        <translation>Desactivar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit_toolbar.cpp" line="337"/>
         <source>Enable review mode</source>
-        <translation>Habilitar modo de revisión</translation>
+        <translation>Activar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit_toolbar.cpp" line="338"/>
@@ -19462,12 +19628,12 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit_toolbar.cpp" line="341"/>
         <source>Show full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todo el texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit_toolbar.cpp" line="342"/>
         <source>Show only current scene text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar solo el texto de la escena actual</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/screenplay_treatment/text/screenplay_treatment_edit_toolbar.cpp" line="343"/>
@@ -19478,72 +19644,72 @@ El período de validez del código promocional es de 1 año</translation>
 <context>
     <name>Ui::ScreenplayTreatmentView</name>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="348"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="349"/>
         <source>Hide scene parameters</source>
         <translation>Ocultar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="349"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="350"/>
         <source>Show scene parameters</source>
         <translation>Mostrar los parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="350"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="351"/>
         <source>Hide bookmarks list</source>
         <translation>Ocultar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="351"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="352"/>
         <source>Show bookmarks list</source>
         <translation>Mostrar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1449"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1450"/>
         <source>Writing text</source>
         <translation>Escribir texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1812"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1827"/>
         <source>Formatting</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1813"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1828"/>
         <source>Scene parameters</source>
         <translation>Parámetros de la escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1814"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1829"/>
         <source>Comments</source>
         <translation>Comentarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1815"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1830"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1816"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1831"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1819"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1834"/>
         <source>Start prompt from something like &quot;Write a novel about ...&quot;, or &quot;Write a chapter about ...&quot;</source>
-        <translation>Comienza el prompt con algo como &quot;Escribe una novela sobre ...&quot; o &quot;Escribe un capítulo sobre ...&quot;</translation>
+        <translation>Empieza la instrucción con algo como &quot;Escribe una novela sobre ...&quot; o &quot;Escribe un capítulo sobre ...&quot;</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1836"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1851"/>
         <source>In the whole text</source>
         <translation>En todo el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1837"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1852"/>
         <source>In scene heading</source>
         <translation>En encabezado de escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1838"/>
+        <location filename="../management_layer/plugins/screenplay_treatment/screenplay_treatment_view.cpp" line="1853"/>
         <source>In beats</source>
         <translation>En compases</translation>
     </message>
@@ -19553,7 +19719,7 @@ El período de validez del código promocional es de 1 año</translation>
     <message>
         <location filename="../ui/export/script_export_dialog.cpp" line="255"/>
         <source>Title page</source>
-        <translation>Título de Página </translation>
+        <translation>Portada</translation>
     </message>
     <message>
         <location filename="../ui/export/script_export_dialog.cpp" line="256"/>
@@ -19664,8 +19830,8 @@ El período de validez del código promocional es de 1 año</translation>
         <location filename="../ui/session_statistics/session_statistics_navigator.cpp" line="170"/>
         <source>word(s)</source>
         <translation>
-            <numerusform>palabra(s)</numerusform>
-            <numerusform>palabra(s)</numerusform>
+            <numerusform>palabra</numerusform>
+            <numerusform>palabras</numerusform>
         </translation>
     </message>
     <message>
@@ -19823,7 +19989,7 @@ INICIADA</translation>
     <message>
         <location filename="../ui/settings/settings_navigator.cpp" line="196"/>
         <source>Application settings</source>
-        <translation>Configuración del programa</translation>
+        <translation>Configuración de la aplicación</translation>
     </message>
     <message>
         <location filename="../ui/settings/settings_navigator.cpp" line="199"/>
@@ -19863,12 +20029,12 @@ INICIADA</translation>
     <message>
         <location filename="../ui/settings/settings_navigator.cpp" line="212"/>
         <source>Comic book</source>
-        <translation>Historieta</translation>
+        <translation>Cómic</translation>
     </message>
     <message>
         <location filename="../ui/settings/settings_navigator.cpp" line="213"/>
         <source>Audioplay</source>
-        <translation>Podcast</translation>
+        <translation>Audiodrama</translation>
     </message>
     <message>
         <location filename="../ui/settings/settings_navigator.cpp" line="214"/>
@@ -19888,7 +20054,7 @@ INICIADA</translation>
     <message>
         <location filename="../ui/settings/settings_navigator.cpp" line="217"/>
         <source>Advanced</source>
-        <translation type="unfinished"></translation>
+        <translation>Opciones avanzadas</translation>
     </message>
     <message>
         <location filename="../ui/settings/settings_navigator.cpp" line="219"/>
@@ -19907,1299 +20073,1304 @@ INICIADA</translation>
 <context>
     <name>Ui::SettingsView</name>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="1780"/>
+        <location filename="../ui/settings/settings_view.cpp" line="1783"/>
         <source>Choose the folder where backups will be saved</source>
         <translation>Elegir la carpeta en la que guardarán las copias de seguridad</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="1902"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2067"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2403"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2575"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2762"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2925"/>
+        <location filename="../ui/settings/settings_view.cpp" line="1905"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2071"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2409"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2581"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2768"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2931"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="1910"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2075"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2411"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2583"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2770"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2933"/>
+        <location filename="../ui/settings/settings_view.cpp" line="1913"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2079"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2417"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2589"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2776"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2939"/>
         <source>Create new template based on current</source>
         <translation>Crear una nueva plantilla basada en la actual</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="1917"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2082"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2418"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2590"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2777"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2940"/>
-        <source>Save to file</source>
-        <translation>Guardar en archivo</translation>
-    </message>
-    <message>
-        <location filename="../ui/settings/settings_view.cpp" line="1923"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2088"/>
+        <location filename="../ui/settings/settings_view.cpp" line="1920"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2086"/>
         <location filename="../ui/settings/settings_view.cpp" line="2424"/>
         <location filename="../ui/settings/settings_view.cpp" line="2596"/>
         <location filename="../ui/settings/settings_view.cpp" line="2783"/>
         <location filename="../ui/settings/settings_view.cpp" line="2946"/>
+        <source>Save to file</source>
+        <translation>Guardar en archivo</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings/settings_view.cpp" line="1926"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2092"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2430"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2602"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2789"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2952"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="1930"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2095"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2431"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2603"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2790"/>
-        <location filename="../ui/settings/settings_view.cpp" line="2953"/>
+        <location filename="../ui/settings/settings_view.cpp" line="1933"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2099"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2437"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2609"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2796"/>
+        <location filename="../ui/settings/settings_view.cpp" line="2959"/>
         <source>Load template from file</source>
         <translation>Cargar plantilla de archivo</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4104"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4115"/>
         <source>Application settings</source>
-        <translation>Configuración del programa</translation>
+        <translation>Configuración de la aplicación</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4105"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4116"/>
         <source>Language</source>
         <translation>Idioma</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4109"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4120"/>
         <source>Make application interface compact</source>
         <translation>Hacer la interfaz de la aplicación compacta</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4118"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4129"/>
         <source>Qty</source>
         <translation>Cantidad</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4119"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4130"/>
         <source>Text editing</source>
         <translation>Edición de texto</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4120"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4131"/>
         <source>Show documents pages</source>
         <translation>Mostrar páginas del documento</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4121"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4132"/>
         <source>Use typewriter sound for keys pressing</source>
         <translation>Usar sonido de máquina de escribir al presionar teclas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4122"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4133"/>
         <source>Spell check</source>
         <translation>Comprobar ortografía</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4123"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4134"/>
         <source>Spelling dictionary</source>
         <translation>Diccionario de ortografía</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4125"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4136"/>
         <source>Afrikaans</source>
         <translation>Africano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4126"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4137"/>
         <source>Aragonese</source>
         <translation>Aragonés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4127"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4138"/>
         <source>Arabic</source>
         <translation>Árabe</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4128"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4139"/>
         <source>Asturian</source>
         <translation>Asturiano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4129"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4140"/>
         <source>Azerbaijani</source>
         <translation>Azerbaiyano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4130"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4141"/>
         <source>Belarusian</source>
         <translation>Bielorruso</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4131"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4142"/>
         <source>Bulgarian</source>
         <translation>Búlgaro</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4132"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4143"/>
         <source>Bengali</source>
         <translation>Bengalí</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4133"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4144"/>
         <source>Tibetan</source>
         <translation>Tibetano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4134"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4145"/>
         <source>Breton</source>
         <translation>Bretón</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4135"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4146"/>
         <source>Bosnian</source>
         <translation>Bosnio</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4136"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4147"/>
         <source>Catalan (Valencian)</source>
         <translation>Catalán (valenciano)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4137"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4148"/>
         <source>Catalan</source>
         <translation>Catalán</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4138"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4149"/>
         <source>Czech</source>
         <translation>Checo</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4139"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4150"/>
         <source>Welsh</source>
         <translation>Galés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4140"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4151"/>
         <source>Danish</source>
         <translation>Danés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4141"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4152"/>
         <source>German (Austria)</source>
         <translation>Alemán (Austria)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4142"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4153"/>
         <source>German (Switzerland)</source>
         <translation>Alemán (Suiza)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4143"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4154"/>
         <source>German</source>
         <translation>Alemán</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4144"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4155"/>
         <source>Greek (Polytonic)</source>
         <translation>Griego (politónico)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4145"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4156"/>
         <source>Greek</source>
         <translation>Griego</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4146"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4157"/>
         <source>English (Australia)</source>
         <translation>Inglés (Australia)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4147"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4158"/>
         <source>English (Canada)</source>
         <translation>Inglés (Canadá)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4148"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4159"/>
         <source>English (United Kingdom)</source>
         <translation>Inglés (Reino Unido)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4149"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4160"/>
         <source>English (New Zealand)</source>
         <translation>Inglés (Nueva Zelanda)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4150"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4161"/>
         <source>English (South Africa)</source>
         <translation>Inglés (Sudáfrica)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4151"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4162"/>
         <source>English (United States)</source>
         <translation>Inglés (Estados Unidos)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4152"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4163"/>
         <source>Esperanto</source>
         <translation>Esperanto</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4153"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4164"/>
         <source>Spanish (Argentina)</source>
         <translation>Español (Argentina)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4154"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4165"/>
         <source>Spanish (Bolivia)</source>
         <translation>Español (Bolivia)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4155"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4166"/>
         <source>Spanish (Chile)</source>
         <translation>Español (Chile)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4156"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4167"/>
         <source>Spanish (Colombia)</source>
         <translation>Español (Colombia)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4157"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4168"/>
         <source>Spanish (Costa Rica)</source>
         <translation>Español (Costa Rica)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4158"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4169"/>
         <source>Spanish (Cuba)</source>
         <translation>Español (Cuba)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4159"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4170"/>
         <source>Spanish (Dominican Republic)</source>
         <translation>Español (República Dominicana)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4160"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4171"/>
         <source>Spanish (Ecuador)</source>
         <translation>Español (Ecuador)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4161"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4172"/>
         <source>Spanish (Guatemala)</source>
         <translation>Español (Guatemala)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4162"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4173"/>
         <source>Spanish (Honduras)</source>
         <translation>Español (Honduras)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4163"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4174"/>
         <source>Spanish (Mexico)</source>
         <translation>Español (México)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4164"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4175"/>
         <source>Spanish (Nicaragua)</source>
         <translation>Español (Nicaragua)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4165"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4176"/>
         <source>Spanish (Panama)</source>
         <translation>Español (Panamá)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4166"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4177"/>
         <source>Spanish (Peru)</source>
         <translation>Español (Perú)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4167"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4178"/>
         <source>Spanish (Philippines)</source>
         <translation>Español (Filipinas)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4168"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4179"/>
         <source>Spanish (Puerto Rico)</source>
         <translation>Español (Puerto Rico)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4169"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4180"/>
         <source>Spanish (Paraguay)</source>
         <translation>Español (Paraguay)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4170"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4181"/>
         <source>Spanish (El Salvador)</source>
         <translation>Español (El Salvador)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4171"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4182"/>
         <source>Spanish (United States)</source>
         <translation>Español (Estados Unidos)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4172"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4183"/>
         <source>Spanish (Uruguay)</source>
         <translation>Español (Uruguay)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4173"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4184"/>
         <source>Spanish (Venezuela)</source>
         <translation>Español (Venezuela)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4174"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4185"/>
         <source>Spanish</source>
         <translation>Español</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4175"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4186"/>
         <source>Estonian</source>
         <translation>Estonio</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4176"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4187"/>
         <source>Basque</source>
         <translation>Vasco</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4177"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4188"/>
         <source>Persian</source>
         <translation>Persa</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4178"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4189"/>
         <source>Faroese</source>
-        <translation>Faroese</translation>
+        <translation>Feroés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4179"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4190"/>
         <source>French</source>
         <translation>Francés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4180"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4191"/>
         <source>Friulian</source>
         <translation>Friuliano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4181"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4192"/>
         <source>Western Frisian</source>
         <translation>Frisón occidental</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4182"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4193"/>
         <source>Irish</source>
         <translation>Irlandés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4183"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4194"/>
         <source>Gaelic</source>
         <translation>Gaélico</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4184"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4195"/>
         <source>Galician</source>
         <translation>Gallego</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4185"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4196"/>
         <source>Gujarati</source>
         <translation>Gujarati</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4186"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4197"/>
         <source>Guarani</source>
-        <translation>Guarani</translation>
+        <translation>Guaraní</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4187"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4198"/>
         <source>Hebrew</source>
         <translation>Hebreo</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4188"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4199"/>
         <source>Hindi</source>
         <translation>Hindi</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4189"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4200"/>
         <source>Croatian</source>
         <translation>Croata</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4190"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4201"/>
         <source>Hungarian</source>
         <translation>Húngaro</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4191"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4202"/>
         <source>Armenian</source>
         <translation>Armenio</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4192"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4203"/>
         <source>Armenian (Western)</source>
         <translation>Armenio (Occidente)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4193"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4204"/>
         <source>Interlingua</source>
         <translation>Interlingua</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4194"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4205"/>
         <source>Indonesian</source>
         <translation>Indonesio</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4195"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4206"/>
         <source>Icelandic</source>
         <translation>Islandés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4196"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4207"/>
         <source>Italian</source>
         <translation>Italiano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4197"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4208"/>
         <source>Georgian</source>
         <translation>Georgiano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4198"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4209"/>
         <source>Kazakh</source>
         <translation>Kazajo</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4199"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4210"/>
         <source>Kurdish</source>
         <translation>Kurdo</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4200"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4211"/>
         <source>Korean</source>
         <translation>Coreano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4201"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4212"/>
         <source>Latin</source>
         <translation>Latín</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4202"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4213"/>
         <source>Luxembourgish</source>
         <translation>Luxemburgués</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4203"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4214"/>
         <source>Lao</source>
         <translation>Laos</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4204"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4215"/>
         <source>Lithuanian</source>
         <translation>Lituano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4205"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4216"/>
         <source>Latgalian</source>
-        <translation>Latgalian</translation>
+        <translation>Latgaliano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4206"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4217"/>
         <source>Latvian</source>
         <translation>Letón</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4207"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4218"/>
         <source>Macedonian</source>
         <translation>Macedónio</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4208"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4219"/>
         <source>Mongolian</source>
         <translation>Mongol</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4209"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4220"/>
         <source>Maltese</source>
         <translation>Maltés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4210"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4214"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4221"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4225"/>
         <source>Norwegian</source>
         <translation>Noruego</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4211"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4222"/>
         <source>Low German</source>
         <translation>Alemán Bajo</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4212"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4223"/>
         <source>Nepali</source>
         <translation>Nepalí</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4213"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4224"/>
         <source>Dutch</source>
         <translation>Holandés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4215"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4226"/>
         <source>Occitan</source>
         <translation>Occitano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4216"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4227"/>
         <source>Polish</source>
         <translation>Polaco</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4217"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4228"/>
         <source>Portuguese (Brazilian)</source>
         <translation>Portugués (Brasil)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4218"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4229"/>
         <source>Portuguese</source>
         <translation>Portugués</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4219"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4230"/>
         <source>Quechua</source>
         <translation>Quechua</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4220"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4231"/>
         <source>Romanian</source>
         <translation>Rumano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4221"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4232"/>
         <source>Russian (with Yo)</source>
         <translation>Ruso (con Yo)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4222"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4233"/>
         <source>Russian</source>
         <translation>Ruso</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4223"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4234"/>
         <source>Kinyarwanda</source>
         <translation>Kinyarwanda</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4224"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4235"/>
         <source>Sinhala</source>
         <translation>Cingalés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4225"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4236"/>
         <source>Slovak</source>
         <translation>Eslovaco</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4226"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4237"/>
         <source>Slovenian</source>
         <translation>Esloveno</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4227"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4238"/>
         <source>Albanian</source>
         <translation>Albanés</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4228"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4239"/>
         <source>Serbian (Latin)</source>
         <translation>Serbio (latín)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4229"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4240"/>
         <source>Serbian</source>
         <translation>Serbio</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4230"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4241"/>
         <source>Swedish (Finland)</source>
         <translation>Sueco (Finlandia)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4231"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4242"/>
         <source>Swedish</source>
         <translation>Sueco</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4232"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4243"/>
         <source>Swahili</source>
         <translation>Swahili</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4233"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4244"/>
         <source>Tamil</source>
         <translation>Tamil</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4234"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4245"/>
         <source>Telugu</source>
         <translation>Telugu</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4235"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4246"/>
         <source>Thai</source>
         <translation>Tailandé</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4236"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4247"/>
         <source>Turkmen</source>
         <translation>Turcomano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4237"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4248"/>
         <source>Klingon (Latin)</source>
-        <translation>Klingon (Latin)</translation>
+        <translation>Klingon (alfabeto latino)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4238"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4249"/>
         <source>Klingon</source>
         <translation>Klingon</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4239"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4250"/>
         <source>Turkish</source>
         <translation>Turco</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4240"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4251"/>
         <source>Ukrainian</source>
         <translation>Ucraniano</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4241"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4252"/>
         <source>Vietnamese</source>
         <translation>Vietnamita</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4251"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4262"/>
         <source>User interface</source>
         <translation>Interfaz de usuario</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4252"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4263"/>
         <source>Manage user dictionary</source>
         <translation>Administrar diccionario de usuario</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4257"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4268"/>
         <source>Automatic text corrections</source>
         <translation>Correcciones de texto automáticas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4258"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4269"/>
         <source>Correct DOuble CApitals</source>
         <translation>Corregir Mayúsculas Dobles</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4259"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4270"/>
         <source>Capitalize single &quot;i&quot; letter</source>
         <translation>Capitalizar la letra &apos;i&apos; individual</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4260"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4271"/>
         <source>Replace three single dots with ellipsis</source>
         <translation>Remplazar tres puntos por puntos suspensivos</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4261"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4272"/>
         <source>Replace vertical quotation marks to curly ones</source>
         <translation>Sustituir las comillas verticales por las rizadas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4262"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4273"/>
         <source>Replace two dashes with em dash</source>
         <translation>Sustituir dos guiones por un guion em</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4263"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4274"/>
         <source>Avoid multiple spaces</source>
         <translation>Evitar espacios múltiples</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4264"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4275"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4265"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4276"/>
         <source>Enable AI assistant</source>
         <translation>Habilitar asistente de IA</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4272"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4283"/>
         <source>Turn on/off text and folders module</source>
         <translation>Activar/desactivar módulo de texto y carpetas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4286"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4297"/>
         <source>Turn on/off screenplay module</source>
-        <translation>Activar/desactivar modulo de guion</translation>
+        <translation>Activar/desactivar módulo de guion</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4296"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4307"/>
+        <source>Automatically fill scene characters list</source>
+        <translation>Completar automáticamente la lista de personajes de la escena</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings/settings_view.cpp" line="4309"/>
         <source>Add a continuation (CONT&apos;D) to dialogues separated by an action</source>
-        <translation>Añadir continuación (CONT&apos;D) a diálogos separados por una acción</translation>
+        <translation>Agregar continuación (CONT&apos;D) a diálogos separados por una acción</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4298"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4311"/>
         <source>Automatically correct screenplay text on page breaks</source>
-        <translation>Corregir automáticamente texto de guion en saltos de página</translation>
+        <translation>Ajustar automáticamente el texto del guion en los saltos de página</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4306"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4364"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4388"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4417"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4319"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4377"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4401"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4430"/>
         <source>Show characters suggestions in empty paragraph</source>
         <translation>Mostrar sugerencias de personajes en párrafo vacío</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4348"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4361"/>
         <source>Use page eighths as a duration metric</source>
-        <translation type="unfinished"></translation>
+        <translation>Medir la duración en octavos de página</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4526"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4539"/>
         <source>Advanced settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración avanzada</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4528"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4541"/>
         <source>Use advanced handling to convert pixels to millimeters</source>
-        <translation type="unfinished"></translation>
+        <translation>Usar el método avanzado para convertir píxeles a milímetros</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4529"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4542"/>
         <source>Collect extended logs about application operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Registrar información detallada sobre el funcionamiento de la aplicación</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4309"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4322"/>
         <source>Screenplay navigator</source>
         <translation>Navegador de guion</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4310"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4323"/>
         <source>Show beats</source>
         <translation>Mostrar unidades de acción</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4311"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4324"/>
         <source>in treatment</source>
         <translation>En tratamiento</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4312"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4325"/>
         <source>in screenplay</source>
         <translation>En guion</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4333"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4346"/>
         <source>Calculate duration based on the custom rules</source>
         <translation>Calcular duración según parámetros personalizadas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4334"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4347"/>
         <source>For action</source>
         <translation>Para acción</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4335"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4348"/>
         <source>Per entry</source>
         <translation>Por acceso</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4337"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4342"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4346"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4350"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4355"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4359"/>
         <source>+</source>
         <translation>+</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4338"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4351"/>
         <source>Each 50 characters</source>
-        <translation>Cada 50 caracteres </translation>
+        <translation>Cada 50 caracteres</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4340"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4353"/>
         <source>For dialogue</source>
         <translation>Para diálogo</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4344"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4357"/>
         <source>For scene heading</source>
         <translation>Para encabezado de escena</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4351"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4364"/>
         <source>Turn on/off comic book module</source>
-        <translation>Activar/desactivar módulo de comic</translation>
+        <translation>Activar o desactivar el módulo de cómic</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4373"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4386"/>
         <source>Audioplay module</source>
-        <translation>Módulo del podcast</translation>
+        <translation>Módulo del audiodrama</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4374"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4387"/>
         <source>Turn on/off audioplay module</source>
-        <translation>Activar/desactivar módulo podcast</translation>
+        <translation>Activar/desactivar módulo audiodrama</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4379"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4392"/>
         <source>Show block numbers</source>
         <translation>Mostrar bloqueo numérico</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4380"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4393"/>
         <source>Continue block numbers through document</source>
         <translation>Continuar números de bloque a través del documento</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4427"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4440"/>
         <source>Novel module</source>
         <translation>Módulo de novela</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4428"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4441"/>
         <source>Turn on/off novel module</source>
         <translation>Activar/desactivar módulo de novela</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4442"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4455"/>
         <source>characters</source>
-        <translation>personajes</translation>
+        <translation>caracteres</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4443"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4456"/>
         <source>characters with spaces</source>
-        <translation>personajes con espacios</translation>
+        <translation>caracteres con espacios</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4447"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4460"/>
         <source>Application</source>
         <translation>Aplicación</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4450"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4463"/>
         <source>Action</source>
         <translation>Acción</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4454"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4467"/>
         <source>Simple text editor</source>
         <translation>Editor de texto simple</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4460"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4472"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4484"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4496"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4508"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4520"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4473"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4485"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4497"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4509"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4521"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4533"/>
         <source>If you press in empty paragraph</source>
         <translation>Si pulsas en un párrafo vacío</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4478"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4491"/>
         <source>Comic book editor</source>
         <translation>Editor de cómic</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4490"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4503"/>
         <source>Audioplay editor</source>
-        <translation>Editor de audioplay</translation>
+        <translation>Editor de audiodrama</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4502"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4515"/>
         <source>Stageplay editor</source>
         <translation>Editor de obra teatral</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4514"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4527"/>
         <source>Novel editor</source>
         <translation>Editor de novela</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4389"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4402"/>
         <source>Audioplay navigator</source>
-        <translation>Navegador del podcast</translation>
+        <translation>Navegador del audiodrama</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4398"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4411"/>
         <source>Calculate duration based on the count of words</source>
         <translation>Calcular duración en base al número de palabras</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4400"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4441"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4413"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4454"/>
         <source>words</source>
         <translation>palabras</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4404"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4417"/>
         <source>Stageplay module</source>
         <translation>Módulo de guion teatral</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4405"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4418"/>
         <source>Turn on/off stageplay module</source>
-        <translation>Activar/desactivar modulo de guion teatral</translation>
+        <translation>Activar/desactivar módulo de guion teatral</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4418"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4431"/>
         <source>Stageplay navigator</source>
         <translation>Navegador del guion teatral</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4466"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4479"/>
         <source>Screenplay editor</source>
         <translation>Editor de guion</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4457"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4469"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4481"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4493"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4505"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4517"/>
-        <source>Block name</source>
-        <translation>Nombre del bloque</translation>
-    </message>
-    <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4451"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4458"/>
         <location filename="../ui/settings/settings_view.cpp" line="4470"/>
         <location filename="../ui/settings/settings_view.cpp" line="4482"/>
         <location filename="../ui/settings/settings_view.cpp" line="4494"/>
         <location filename="../ui/settings/settings_view.cpp" line="4506"/>
         <location filename="../ui/settings/settings_view.cpp" line="4518"/>
-        <source>Shortcut</source>
-        <translation>Atajo</translation>
+        <location filename="../ui/settings/settings_view.cpp" line="4530"/>
+        <source>Block name</source>
+        <translation>Nombre del bloque</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4459"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4464"/>
         <location filename="../ui/settings/settings_view.cpp" line="4471"/>
         <location filename="../ui/settings/settings_view.cpp" line="4483"/>
         <location filename="../ui/settings/settings_view.cpp" line="4495"/>
         <location filename="../ui/settings/settings_view.cpp" line="4507"/>
         <location filename="../ui/settings/settings_view.cpp" line="4519"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4531"/>
+        <source>Shortcut</source>
+        <translation>Atajo</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings/settings_view.cpp" line="4472"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4484"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4496"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4508"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4520"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4532"/>
         <source>If you press in paragraphs end</source>
         <translation>Si presionas en el final de párrafos</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4463"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4475"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4487"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4499"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4511"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4523"/>
-        <source>Add paragraph</source>
-        <translation>Añadir parrafo</translation>
-    </message>
-    <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4464"/>
         <location filename="../ui/settings/settings_view.cpp" line="4476"/>
         <location filename="../ui/settings/settings_view.cpp" line="4488"/>
         <location filename="../ui/settings/settings_view.cpp" line="4500"/>
         <location filename="../ui/settings/settings_view.cpp" line="4512"/>
         <location filename="../ui/settings/settings_view.cpp" line="4524"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4536"/>
+        <source>Add paragraph</source>
+        <translation>Agregar párrafo</translation>
+    </message>
+    <message>
+        <location filename="../ui/settings/settings_view.cpp" line="4477"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4489"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4501"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4513"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4525"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4537"/>
         <source>Change to</source>
         <translation>Cambiar a</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4106"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4117"/>
         <source>Size of the user interface elements:</source>
         <translation>Tamaño de los elementos de la interfaz de usuario</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4107"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4118"/>
         <source>small</source>
         <translation>pequeño</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4108"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4119"/>
         <source>big</source>
         <translation>grande</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4110"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4121"/>
         <source>Save changes &amp; backups</source>
         <translation>Guardar cambios y copia de seguridad</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4111"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4122"/>
         <source>Automatically save changes as soon as possible</source>
         <translation>Guardar cambios automáticamente lo antes posible</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4113"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4124"/>
         <source>Autosave works very accurately.
 It saves the project every 3 seconds if you do not use your mouse or keyboard.
 If you work with no interruptions it saves the project every 3 minutes.</source>
-        <translation>Guardar los trabajos con precisión.
-Guarda los proyectos cada 3 segundos si no quieres usar tu ratón o teclado.
-Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
+        <translation>El proyecto se guarda automáticamente.
+Si no usas el mouse ni el teclado, se guarda cada 3 segundos.
+Si trabajas sin interrupciones, se guarda cada 3 minutos.</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4116"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4127"/>
         <source>Save backups</source>
         <translation>Guardar copias de seguridad</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4117"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4128"/>
         <source>Backups folder path</source>
         <translation>Ruta de la carpeta de las copias de seguridad</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4254"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4265"/>
         <source>Focus current paragraph</source>
         <translation>Enfocarse en el párrafo actual</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4256"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4267"/>
         <source>Use typewriter scrolling (keeps line with the cursor on the screen center)</source>
         <translation>Usar desplazamiento de máquina de escribir (mantiene la linea activa en el centro de la pantalla)</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4267"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4278"/>
         <source>Components</source>
         <translation>Componentes</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4271"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4282"/>
         <source>Simple text module</source>
-        <translation>Modulo de texto simple</translation>
+        <translation>Módulo de texto simple</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4273"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4287"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4352"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4375"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4406"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4429"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4284"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4298"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4365"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4388"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4419"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4442"/>
         <source>Text editor</source>
         <translation>Editor de texto</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4274"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4288"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4353"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4376"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4407"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4430"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4285"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4299"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4366"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4389"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4420"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4443"/>
         <source>Default template</source>
         <translation>Plantilla por defecto</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4276"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4290"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4355"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4378"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4409"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4432"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4287"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4301"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4368"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4391"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4422"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4445"/>
         <source>Available actions for the selected template</source>
         <translation>Acciones disponibles para la plantilla seleccionada</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4291"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4313"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4390"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4419"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4302"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4326"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4403"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4432"/>
         <source>Show scene number</source>
         <translation>Mostrar número de escena</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4292"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4303"/>
         <source>on the left</source>
         <translation>a la izquierda</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4293"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4304"/>
         <source>on the right</source>
         <translation>a la derecha</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4294"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4356"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4305"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4369"/>
         <source>Show dialogue number</source>
         <translation>Mostrar número de diálogo</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4253"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4264"/>
         <source>Highlight current line</source>
         <translation>Resaltar línea actual</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4277"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4365"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4433"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4288"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4378"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4446"/>
         <source>Navigator</source>
         <translation>Navegador</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4278"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4289"/>
         <source>Show chapter text, lines</source>
         <translation>Mostrar texto del capítulo, líneas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4285"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4296"/>
         <source>Screenplay module</source>
         <translation>Módulo de guion</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4299"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4312"/>
         <source>Save characters &amp; locations on typing</source>
-        <translation>Guardar personajes y ubicaciones al escribir</translation>
+        <translation>Guardar personajes y locaciones al escribir</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4301"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4314"/>
         <source>Show hints for all characters &amp; locations, or only for</source>
-        <translation>Mostrar sugerencias para todos los personajes y ubicaciones, o solo para</translation>
+        <translation>Mostrar sugerencias para todos los personajes y locaciones, o solo para</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4302"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4360"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4384"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4413"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4315"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4373"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4397"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4426"/>
         <source>primary</source>
         <translation>primario</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4303"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4361"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4385"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4414"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4316"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4374"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4398"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4427"/>
         <source>secondary</source>
         <translation>Secundario</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4304"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4362"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4386"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4415"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4317"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4375"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4399"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4428"/>
         <source>tertiary</source>
         <translation>Terciario</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4308"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4321"/>
         <source>Use opening parenthesis in dialogue to switch to parenthetical</source>
-        <translation type="unfinished"></translation>
+        <translation>Cambiar a acotación al abrir un paréntesis en un diálogo</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4314"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4391"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4420"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4434"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4327"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4404"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4433"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4447"/>
         <source>Show scene text, lines</source>
         <translation>Mostrar texto de escena, líneas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4320"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4397"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4333"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4410"/>
         <source>Duration</source>
         <translation>Duración</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4321"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4334"/>
         <source>Calculate duration based on the count of pages</source>
         <translation>Calcular duración según el número de páginas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4322"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4328"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4399"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4335"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4341"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4412"/>
         <source>at the rate of</source>
         <translation>a razón de</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4323"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4336"/>
         <source>pages</source>
         <translation>Páginas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4324"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4331"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4401"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4337"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4344"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4414"/>
         <source>has duration</source>
         <translation>dura</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4325"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4332"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4336"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4339"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4341"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4343"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4338"/>
         <location filename="../ui/settings/settings_view.cpp" line="4345"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4347"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4402"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4349"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4352"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4354"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4356"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4358"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4360"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4415"/>
         <source>seconds</source>
         <translation>segundos</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4327"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4340"/>
         <source>Calculate duration based on the count of letters</source>
         <translation>Calcular duración según el número de caracteres</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4329"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4342"/>
         <source>letters</source>
         <translation>Caracteres</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4330"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4343"/>
         <source>including spaces</source>
         <translation>Incluir espacios</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4350"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4363"/>
         <source>Comic book module</source>
-        <translation>Modulo de historieta</translation>
+        <translation>Módulo de cómic</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4357"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4381"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4410"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4370"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4394"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4423"/>
         <source>Save characters on typing</source>
         <translation>Guardar personajes al escribir</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4359"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4383"/>
-        <location filename="../ui/settings/settings_view.cpp" line="4412"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4372"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4396"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4425"/>
         <source>Show hints for all characters, or only for</source>
         <translation>Mostrar sugerencias para todos los personajes, o solo para</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4366"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4379"/>
         <source>Show panel text, lines</source>
         <translation>Mostrar texto de viñeta, lineas</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4440"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4453"/>
         <source>Scene content counter type</source>
         <translation>Tipo de contador de contenido de la escena</translation>
     </message>
     <message>
-        <location filename="../ui/settings/settings_view.cpp" line="4445"/>
+        <location filename="../ui/settings/settings_view.cpp" line="4458"/>
         <source>Shortcuts</source>
         <translation>Atajos</translation>
     </message>
@@ -21207,27 +21378,27 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
 <context>
     <name>Ui::SimpleTextEdit</name>
     <message>
-        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1078"/>
+        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1049"/>
         <source>Bookmark</source>
         <translation>Marcador</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1082"/>
+        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1053"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1087"/>
+        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1058"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1092"/>
+        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1063"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1099"/>
+        <location filename="../management_layer/plugins/simple_text/text/simple_text_edit.cpp" line="1070"/>
         <source>Show/hide list</source>
         <translation>Mostrar/ocultar lista</translation>
     </message>
@@ -21237,7 +21408,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/simple_text/text/simple_text_edit_toolbar.cpp" line="96"/>
         <source>Scene heading</source>
-        <translation>Encabezado</translation>
+        <translation>Encabezado de escena</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/simple_text/text/simple_text_edit_toolbar.cpp" line="314"/>
@@ -21272,12 +21443,12 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/simple_text/text/simple_text_edit_toolbar.cpp" line="329"/>
         <source>Disable review mode</source>
-        <translation>Deshabilitar el modo de revisión</translation>
+        <translation>Desactivar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/simple_text/text/simple_text_edit_toolbar.cpp" line="330"/>
         <source>Enable review mode</source>
-        <translation>Habilitar el modo de revisión</translation>
+        <translation>Activar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/simple_text/text/simple_text_edit_toolbar.cpp" line="331"/>
@@ -21292,12 +21463,12 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/simple_text/text/simple_text_edit_toolbar.cpp" line="334"/>
         <source>Show full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todo el texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/simple_text/text/simple_text_edit_toolbar.cpp" line="335"/>
         <source>Show only current scene text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar solo el texto de la escena actual</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/simple_text/text/simple_text_edit_toolbar.cpp" line="336"/>
@@ -21329,7 +21500,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
         <location filename="../management_layer/plugins/simple_text_structure/ui/simple_text_structure_view.cpp" line="115"/>
         <source>%n page(s)</source>
         <translation>
-            <numerusform>%n página(s)</numerusform>
+            <numerusform>%n página</numerusform>
             <numerusform>%n páginas</numerusform>
         </translation>
     </message>
@@ -21337,24 +21508,24 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
         <location filename="../management_layer/plugins/simple_text_structure/ui/simple_text_structure_view.cpp" line="116"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/simple_text_structure/ui/simple_text_structure_view.cpp" line="117"/>
         <source>%n character(s)</source>
         <translation>
-            <numerusform>%n personaje(s)</numerusform>
-            <numerusform>%n personaje(s)</numerusform>
+            <numerusform>%n carácter</numerusform>
+            <numerusform>%n caracteres</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/simple_text_structure/ui/simple_text_structure_view.cpp" line="118"/>
         <source>%n character(s) with spaces</source>
         <translation>
-            <numerusform>%n carácter(es) con espacios</numerusform>
-            <numerusform>%n carácter(es) con espacios</numerusform>
+            <numerusform>%n carácter con espacios</numerusform>
+            <numerusform>%n caracteres con espacios</numerusform>
         </translation>
     </message>
     <message>
@@ -21367,50 +21538,50 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
 <context>
     <name>Ui::SimpleTextView</name>
     <message>
-        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="290"/>
+        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="292"/>
         <source>Hide bookmarks list</source>
         <translation>Ocultar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="291"/>
+        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="293"/>
         <source>Show bookmarks list</source>
         <translation>Mostrar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1047"/>
+        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1049"/>
         <source>Writing text</source>
         <translation>Escribir texto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1282"/>
+        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1284"/>
         <source>Document translation will take %n word(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>La traducción del documento consumirá %n palabra</numerusform>
+            <numerusform>La traducción del documento consumirá %n palabras</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1397"/>
+        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1409"/>
         <source>Formatting</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1398"/>
+        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1410"/>
         <source>Comments</source>
         <translation>Comentarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1399"/>
+        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1411"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1400"/>
+        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1412"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1403"/>
+        <location filename="../management_layer/plugins/simple_text/simple_text_view.cpp" line="1415"/>
         <source>Start prompt from something like &quot;Write a story about ...&quot;, or &quot;Write about ...&quot;, or simply ask AI about anything</source>
         <translation>Comienza el mensaje con algo como &quot;Escribe una historia sobre ...&quot;, o &quot;Escribe sobre ...&quot;, o simplemente hazle una pregunta al AI sobre cualquier tema</translation>
     </message>
@@ -21444,8 +21615,8 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
         <location filename="../management_layer/plugins/stageplay_information/stageplay_information_view.cpp" line="131"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message>
@@ -21471,7 +21642,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/stageplay_information/stageplay_information_view.cpp" line="237"/>
         <source>Title page</source>
-        <translation>Página de Título</translation>
+        <translation>Portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/stageplay_information/stageplay_information_view.cpp" line="238"/>
@@ -21499,7 +21670,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/stageplay_parameters/stageplay_parameters_view.cpp" line="211"/>
         <source>Print header on title page</source>
-        <translation>Imprimir encabezado en página de título</translation>
+        <translation>Imprimir encabezado en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/stageplay_parameters/stageplay_parameters_view.cpp" line="212"/>
@@ -21509,7 +21680,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/stageplay_parameters/stageplay_parameters_view.cpp" line="213"/>
         <source>Print footer on title page</source>
-        <translation>Imprimir pie de página en página de título</translation>
+        <translation>Imprimir pie de página en la portada</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/stageplay_parameters/stageplay_parameters_view.cpp" line="214"/>
@@ -21542,7 +21713,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/stageplay_statistics/stageplay_statistics_view.cpp" line="230"/>
         <source>Text statistics</source>
-        <translation>Estadísticas del documento</translation>
+        <translation>Estadísticas del texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/stageplay_statistics/stageplay_statistics_view.cpp" line="231"/>
@@ -21553,37 +21724,37 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
 <context>
     <name>Ui::StageplayTextEdit</name>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1217"/>
+        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1187"/>
         <source>End of act</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin del acto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1218"/>
+        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1188"/>
         <source>End of folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Fin de la carpeta</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1504"/>
+        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1474"/>
         <source>Bookmark</source>
         <translation>Marcador</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1508"/>
+        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1478"/>
         <source>Add</source>
-        <translation>Añadir</translation>
+        <translation>Agregar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1514"/>
+        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1484"/>
         <source>Edit</source>
         <translation>Editar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1519"/>
+        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1489"/>
         <source>Remove</source>
         <translation>Eliminar</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1526"/>
+        <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit.cpp" line="1496"/>
         <source>Show/hide list</source>
         <translation>Mostrar/ocultar lista</translation>
     </message>
@@ -21628,12 +21799,12 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit_toolbar.cpp" line="334"/>
         <source>Disable review mode</source>
-        <translation>Deshabilitar modo de revisión</translation>
+        <translation>Desactivar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit_toolbar.cpp" line="335"/>
         <source>Enable review mode</source>
-        <translation>Habilitar modo de revisión</translation>
+        <translation>Activar el modo de revisión</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit_toolbar.cpp" line="336"/>
@@ -21648,12 +21819,12 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit_toolbar.cpp" line="339"/>
         <source>Show full text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar todo el texto</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit_toolbar.cpp" line="340"/>
         <source>Show only current scene text</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar solo el texto de la escena actual</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/stageplay_text/text/stageplay_text_edit_toolbar.cpp" line="341"/>
@@ -21667,7 +21838,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
         <location filename="../management_layer/plugins/stageplay_text_structure/ui/stageplay_text_structure_view.cpp" line="120"/>
         <source>%n page(s)</source>
         <translation>
-            <numerusform>%n página(s)</numerusform>
+            <numerusform>%n página</numerusform>
             <numerusform>%n páginas</numerusform>
         </translation>
     </message>
@@ -21675,32 +21846,32 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
         <location filename="../management_layer/plugins/stageplay_text_structure/ui/stageplay_text_structure_view.cpp" line="121"/>
         <source>%n scene(s)</source>
         <translation>
-            <numerusform>%n escena(s)</numerusform>
-            <numerusform>%n escena(s)</numerusform>
+            <numerusform>%n escena</numerusform>
+            <numerusform>%n escenas</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/stageplay_text_structure/ui/stageplay_text_structure_view.cpp" line="122"/>
         <source>%n word(s)</source>
         <translation>
-            <numerusform>%n palabra(s)</numerusform>
-            <numerusform>%n palabra(s)</numerusform>
+            <numerusform>%n palabra</numerusform>
+            <numerusform>%n palabras</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/stageplay_text_structure/ui/stageplay_text_structure_view.cpp" line="123"/>
         <source>%n character(s)</source>
         <translation>
-            <numerusform>%n personaje(s)</numerusform>
-            <numerusform>%n personaje(s)</numerusform>
+            <numerusform>%n carácter</numerusform>
+            <numerusform>%n caracteres</numerusform>
         </translation>
     </message>
     <message numerus="yes">
         <location filename="../management_layer/plugins/stageplay_text_structure/ui/stageplay_text_structure_view.cpp" line="124"/>
         <source>%n character(s) with spaces</source>
         <translation>
-            <numerusform>%n carácter(es) con espacios</numerusform>
-            <numerusform>%n carácter(es) con espacios</numerusform>
+            <numerusform>%n carácter con espacios</numerusform>
+            <numerusform>%n caracteres con espacios</numerusform>
         </translation>
     </message>
     <message>
@@ -21712,70 +21883,70 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
 <context>
     <name>Ui::StageplayTextView</name>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="287"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="289"/>
         <source>Hide bookmarks list</source>
         <translation>Ocultar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="288"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="290"/>
         <source>Show bookmarks list</source>
         <translation>Mostrar lista de marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1058"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1060"/>
         <source>Writing text</source>
         <translation>Escribir texto</translation>
     </message>
     <message numerus="yes">
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1321"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1323"/>
         <source>Document translation will take %n word(s)</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>La traducción del documento consumirá %n palabra</numerusform>
+            <numerusform>La traducción del documento consumirá %n palabras</numerusform>
         </translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1438"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1450"/>
         <source>Formatting</source>
         <translation>Formato</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1439"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1451"/>
         <source>Comments</source>
         <translation>Comentarios</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1440"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1452"/>
         <source>AI assistant</source>
         <translation>Asistente de IA</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1441"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1453"/>
         <source>Bookmarks</source>
         <translation>Marcadores</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1444"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1456"/>
         <source>Start prompt from something like &quot;Write a stage play about ...&quot;</source>
         <translation>Comienza el mensaje con algo como &quot;Escribe una obra de teatro sobre ...&quot;.</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1460"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1472"/>
         <source>In the whole text</source>
         <translation>En todo el texto</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1461"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1473"/>
         <source>In scene heading</source>
         <translation>En encabezado de escena</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1462"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1474"/>
         <source>In character</source>
         <translation>En personaje</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1463"/>
+        <location filename="../management_layer/plugins/stageplay_text/stageplay_text_view.cpp" line="1475"/>
         <source>In dialogue</source>
         <translation>En diálogo</translation>
     </message>
@@ -21783,92 +21954,74 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
 <context>
     <name>Ui::SubscriptionView</name>
     <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="98"/>
-        <location filename="../ui/notifications/subscription_view.cpp" line="107"/>
+        <location filename="../ui/notifications/subscription_view.cpp" line="151"/>
+        <location filename="../ui/notifications/subscription_view.cpp" line="158"/>
         <source>Subscription ends</source>
         <translation>Fin de la suscripción</translation>
     </message>
     <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="87"/>
+        <location filename="../ui/notifications/subscription_view.cpp" line="124"/>
         <source>Subscription ended</source>
         <translation>Suscripción finalizada</translation>
     </message>
     <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="79"/>
+        <location filename="../ui/notifications/subscription_view.cpp" line="116"/>
         <source>Cloud projects removal</source>
         <translation>Eliminación de proyectos en la nube</translation>
     </message>
     <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="89"/>
+        <location filename="../ui/notifications/subscription_view.cpp" line="128"/>
         <source>Your PRO version subscription is expired. Account is switched to the FREE version.</source>
-        <translation>Tu suscripción a la versión PRO ha expirado. La cuenta ha sido cambiada a la versión GRATUITA.</translation>
+        <translation>Tu suscripción a PRO venció. Tu cuenta pasó a la versión FREE.</translation>
     </message>
     <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="100"/>
-        <source>Your PRO version subscription expires today.</source>
-        <translation>Tu suscripción a la versión PRO expira hoy.</translation>
+        <location filename="../ui/notifications/subscription_view.cpp" line="140"/>
+        <source>Your %1 version subscription is expired. All your organization&apos;s accounts switched to the FREE version and access to the workspaces limited.</source>
+        <translation>Tu suscripción a %1 venció. Todas las cuentas de tu organización pasaron a la versión FREE y se restringió el acceso a los espacios de trabajo.</translation>
     </message>
     <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="138"/>
+        <location filename="../ui/notifications/subscription_view.cpp" line="152"/>
+        <source>Your %1 version subscription expires today.</source>
+        <translation>Tu suscripción a %1 vence hoy.</translation>
+    </message>
+    <message numerus="yes">
+        <location filename="../ui/notifications/subscription_view.cpp" line="159"/>
+        <source>Your %1 version subscription expires in %n day(s).</source>
+        <translation>
+            <numerusform>Tu suscripción a %1 vence en %n día.</numerusform>
+            <numerusform>Tu suscripción a %1 vence en %n días.</numerusform>
+        </translation>
+    </message>
+    <message>
+        <location filename="../ui/notifications/subscription_view.cpp" line="167"/>
+        <source>Your %1 version subscription active until %2.</source>
+        <translation>Tu suscripción a %1 está activa hasta el %2.</translation>
+    </message>
+    <message>
+        <location filename="../ui/notifications/subscription_view.cpp" line="176"/>
+        <source>Your %1 version lifetime subscription activated.</source>
+        <translation>Se activó tu suscripción de por vida a %1.</translation>
+    </message>
+    <message>
+        <location filename="../ui/notifications/subscription_view.cpp" line="182"/>
         <source>Activate</source>
         <translation>Activar</translation>
     </message>
-    <message numerus="yes">
-        <location filename="../ui/notifications/subscription_view.cpp" line="109"/>
-        <source>Your PRO version subscription expires in %n day(s).</source>
-        <translation>
-            <numerusform>Tu suscripción a la versión PRO expirará en %n día(s).</numerusform>
-            <numerusform>Tu suscripción a la versión PRO expirará en %n día(s).</numerusform>
-        </translation>
-    </message>
-    <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="80"/>
-        <source>Your Story Architect cloud projects will be removed tomorrow if you don&apos;t renew CREATOR subscription.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="91"/>
-        <source>Your CREATOR version subscription is expired. Your cloud projects will be stored for 30 days and then removed if you don&apos;t reactivate CREATOR subscription.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="101"/>
-        <source>Your CREATOR version subscription expires today.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message numerus="yes">
-        <location filename="../ui/notifications/subscription_view.cpp" line="110"/>
-        <source>Your CREATOR version subscription expires in %n day(s).</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-        </translation>
-    </message>
     <message>
         <location filename="../ui/notifications/subscription_view.cpp" line="117"/>
-        <location filename="../ui/notifications/subscription_view.cpp" line="129"/>
+        <source>Your Story Architect cloud projects will be removed tomorrow if you don&apos;t renew CREATOR subscription.</source>
+        <translation>Si no renuevas tu suscripción a CREATOR, mañana se eliminarán tus proyectos de la nube de Story Architect.</translation>
+    </message>
+    <message>
+        <location filename="../ui/notifications/subscription_view.cpp" line="133"/>
+        <source>Your CREATOR version subscription is expired. Your cloud projects will be stored for 30 days and then removed if you don&apos;t reactivate CREATOR subscription.</source>
+        <translation>Tu suscripción a CREATOR venció. Tus proyectos se conservarán en la nube durante 30 días. Si no reactivas tu suscripción a CREATOR en ese plazo, se eliminarán.</translation>
+    </message>
+    <message>
+        <location filename="../ui/notifications/subscription_view.cpp" line="166"/>
+        <location filename="../ui/notifications/subscription_view.cpp" line="175"/>
         <source>Subscription renewed</source>
         <translation>Suscripción renovada</translation>
-    </message>
-    <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="119"/>
-        <source>Your PRO version subscription active until %1.</source>
-        <translation>Tu suscripción a la versión PRO está activa hasta el %1.</translation>
-    </message>
-    <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="121"/>
-        <source>Your CREATOR version subscription active until %1.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="131"/>
-        <source>Your PRO version lifetime subscription activated.</source>
-        <translation>Tu suscripción vitalicia a la versión PRO ha sido activada.</translation>
-    </message>
-    <message>
-        <location filename="../ui/notifications/subscription_view.cpp" line="132"/>
-        <source>Your CREATOR version lifetime subscription activated.</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -21896,7 +22049,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../ui/account/subscription_widget.cpp" line="182"/>
         <source>Try for free</source>
-        <translation>Prueba de forma gratuita</translation>
+        <translation>Probar gratis</translation>
     </message>
     <message>
         <location filename="../ui/account/subscription_widget.cpp" line="183"/>
@@ -21939,17 +22092,17 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../ui/account/team_dialog.cpp" line="197"/>
         <source>Enable review for documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Activar la revisión de documentos</translation>
     </message>
     <message>
         <location filename="../ui/account/team_dialog.cpp" line="198"/>
         <source>Config for review notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurar las notificaciones de revisión</translation>
     </message>
     <message>
         <location filename="../ui/account/team_dialog.cpp" line="199"/>
         <source>Add avatar +</source>
-        <translation>Añadir avatar</translation>
+        <translation>Agregar avatar +</translation>
     </message>
     <message>
         <location filename="../ui/account/team_dialog.cpp" line="199"/>
@@ -22116,7 +22269,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/title_page/text/title_page_edit_toolbar.cpp" line="220"/>
         <source>Restore default title page</source>
-        <translation>Restaurar página de titulo por defecto</translation>
+        <translation>Restaurar la portada predeterminada</translation>
     </message>
 </context>
 <context>
@@ -22132,37 +22285,37 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../ui/export/world_export_dialog.cpp" line="129"/>
         <source>Export world</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar mundo</translation>
     </message>
     <message>
         <location filename="../ui/export/world_export_dialog.cpp" line="131"/>
         <source>Include world description info</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir descripción del mundo</translation>
     </message>
     <message>
         <location filename="../ui/export/world_export_dialog.cpp" line="132"/>
         <source>Include nature info</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir información sobre la naturaleza</translation>
     </message>
     <message>
         <location filename="../ui/export/world_export_dialog.cpp" line="133"/>
         <source>Include culture info</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir información sobre la cultura</translation>
     </message>
     <message>
         <location filename="../ui/export/world_export_dialog.cpp" line="134"/>
         <source>Include system info</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir información sobre la organización del mundo</translation>
     </message>
     <message>
         <location filename="../ui/export/world_export_dialog.cpp" line="135"/>
         <source>Include politics info</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir información sobre la política</translation>
     </message>
     <message>
         <location filename="../ui/export/world_export_dialog.cpp" line="136"/>
         <source>Include magic info</source>
-        <translation type="unfinished"></translation>
+        <translation>Incluir información sobre la magia</translation>
     </message>
 </context>
 <context>
@@ -22269,17 +22422,17 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1412"/>
         <source>You&apos;re in the base profile mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás viendo el perfil básico</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1414"/>
         <source>Activate PRO version to unlock full access to the world profile module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder al perfil completo del mundo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1415"/>
         <source>Unlock full profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear perfil completo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1417"/>
@@ -22299,22 +22452,22 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1420"/>
         <source>Add photo +</source>
-        <translation>Añadir foto +</translation>
+        <translation>Agregar foto +</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1420"/>
         <source>Change photo...</source>
-        <translation>Cambiar foto...</translation>
+        <translation>Cambiar foto…</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1421"/>
         <source>Do you want to delete the world&apos;s main photo?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Quieres eliminar la foto principal del mundo?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1422"/>
         <source>Select an area for the world main photo</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona un área para la foto principal del mundo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1424"/>
@@ -22329,22 +22482,22 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1427"/>
         <source>Overview</source>
-        <translation type="unfinished"></translation>
+        <translation>Vista general</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1428"/>
         <source>Earth like?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Se parece a la Tierra?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1429"/>
         <source>World history</source>
-        <translation type="unfinished"></translation>
+        <translation>Historia del mundo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1430"/>
         <source>World mood</source>
-        <translation type="unfinished"></translation>
+        <translation>Atmósfera del mundo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1432"/>
@@ -22360,17 +22513,17 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1434"/>
         <source>Biology</source>
-        <translation type="unfinished"></translation>
+        <translation>Biología</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1435"/>
         <source>Physics</source>
-        <translation type="unfinished"></translation>
+        <translation>Física</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1436"/>
         <source>Astronomy</source>
-        <translation type="unfinished"></translation>
+        <translation>Astronomía</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1437"/>
@@ -22430,122 +22583,122 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1450"/>
         <source>System info</source>
-        <translation type="unfinished"></translation>
+        <translation>Organización del mundo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1451"/>
         <source>Technology</source>
-        <translation type="unfinished"></translation>
+        <translation>Tecnología</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1452"/>
         <source>Economy</source>
-        <translation type="unfinished"></translation>
+        <translation>Economía</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1453"/>
         <source>Trade</source>
-        <translation type="unfinished"></translation>
+        <translation>Comercio</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1454"/>
         <source>Business</source>
-        <translation type="unfinished"></translation>
+        <translation>Negocios</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1455"/>
         <source>Industry</source>
-        <translation type="unfinished"></translation>
+        <translation>Industria</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1456"/>
         <source>Currency</source>
-        <translation type="unfinished"></translation>
+        <translation>Moneda</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1457"/>
         <source>Education</source>
-        <translation type="unfinished"></translation>
+        <translation>Educación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1458"/>
         <source>Communication method</source>
-        <translation type="unfinished"></translation>
+        <translation>Medios de comunicación</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1459"/>
         <source>Art</source>
-        <translation type="unfinished"></translation>
+        <translation>Arte</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1460"/>
         <source>Entertainment</source>
-        <translation type="unfinished"></translation>
+        <translation>Entretenimiento</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1461"/>
         <source>Travel</source>
-        <translation type="unfinished"></translation>
+        <translation>Viajes</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1462"/>
         <source>Science</source>
-        <translation type="unfinished"></translation>
+        <translation>Ciencia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1464"/>
         <source>Politics info</source>
-        <translation type="unfinished"></translation>
+        <translation>Información sobre la política</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1465"/>
         <source>Government format</source>
-        <translation type="unfinished"></translation>
+        <translation>Forma de gobierno</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1466"/>
         <source>Government history</source>
-        <translation type="unfinished"></translation>
+        <translation>Historia del gobierno</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1467"/>
         <source>Laws and justice system</source>
-        <translation type="unfinished"></translation>
+        <translation>Leyes y sistema judicial</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1468"/>
         <source>Foreign relations</source>
-        <translation type="unfinished"></translation>
+        <translation>Relaciones exteriores</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1469"/>
         <source>People perception of government</source>
-        <translation type="unfinished"></translation>
+        <translation>Opinión de la población sobre el gobierno</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1470"/>
         <source>Propaganda</source>
-        <translation type="unfinished"></translation>
+        <translation>Propaganda</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1471"/>
         <source>Anti-government organisations</source>
-        <translation type="unfinished"></translation>
+        <translation>Organizaciones opositoras al gobierno</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1472"/>
         <source>Past war</source>
-        <translation type="unfinished"></translation>
+        <translation>Guerras pasadas</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1473"/>
         <source>Current war</source>
-        <translation type="unfinished"></translation>
+        <translation>Guerras actuales</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1474"/>
         <source>Potential war</source>
-        <translation type="unfinished"></translation>
+        <translation>Posibles guerras</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1476"/>
@@ -22555,27 +22708,27 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1478"/>
         <source>Magic rule</source>
-        <translation type="unfinished"></translation>
+        <translation>Reglas de la magia</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1479"/>
         <source>Who can use</source>
-        <translation type="unfinished"></translation>
+        <translation>Quién puede usarla</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1480"/>
         <source>Effect to world</source>
-        <translation type="unfinished"></translation>
+        <translation>Efectos en el mundo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1481"/>
         <source>Effect to society</source>
-        <translation type="unfinished"></translation>
+        <translation>Efectos en la sociedad</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1482"/>
         <source>Effect to technology</source>
-        <translation type="unfinished"></translation>
+        <translation>Efectos en la tecnología</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/world_information/world_information_view.cpp" line="1483"/>
@@ -22588,7 +22741,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/world_information/world_items_view.cpp" line="369"/>
         <source>Add one more</source>
-        <translation type="unfinished"></translation>
+        <translation>Agregar otro</translation>
     </message>
 </context>
 <context>
@@ -22619,7 +22772,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../ui/export/worlds_export_dialog.cpp" line="51"/>
         <source>Export worlds</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar mundos</translation>
     </message>
 </context>
 <context>
@@ -22633,18 +22786,18 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="606"/>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="775"/>
         <source>To create a new route, hold the Option button and move one world to another.</source>
-        <translation type="unfinished"></translation>
+        <translation>Para crear una ruta, mantén presionada la tecla Opción y arrastra un mundo hacia otro.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="609"/>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="778"/>
         <source>To create a new route, hold the Alt button and move one world to another.</source>
-        <translation type="unfinished"></translation>
+        <translation>Para crear una ruta, mantén presionada la tecla Alt y arrastra un mundo hacia otro.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="613"/>
         <source>%1 has no routes with other worlds</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 no tiene rutas hacia otros mundos</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="615"/>
@@ -22668,7 +22821,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="771"/>
         <source>To see world info and all their routes, select concrete world.</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona un mundo para ver su información y todas sus rutas.</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="772"/>
@@ -22693,7 +22846,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="785"/>
         <source>Border line type</source>
-        <translation>Tipo de bordeado </translation>
+        <translation>Tipo de bordeado</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="786"/>
@@ -22718,22 +22871,22 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="792"/>
         <source>Add photo +</source>
-        <translation>Añadir foto +</translation>
+        <translation>Agregar foto +</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="792"/>
         <source>Change photo...</source>
-        <translation>Cambiar foto...</translation>
+        <translation>Cambiar foto…</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="793"/>
         <source>Do you want to delete the world&apos;s main photo?</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Quieres eliminar la foto principal del mundo?</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="794"/>
         <source>Select an area for the world main photo</source>
-        <translation type="unfinished"></translation>
+        <translation>Selecciona un área para la foto principal del mundo</translation>
     </message>
     <message>
         <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_sidebar.cpp" line="795"/>
@@ -22765,59 +22918,59 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
 <context>
     <name>Ui::WorldsMapView</name>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="199"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="202"/>
         <source>Choose the file to save image</source>
         <translation>Elige el archivo para guardar la imagen</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="399"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="404"/>
         <source>You&apos;re in the read only mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Estás en modo de solo lectura</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="401"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="406"/>
         <source>Activate PRO version to unlock full access to the worlds map module</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa la versión PRO para acceder a todas las funciones del mapa de mundos</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="402"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="407"/>
         <source>Unlock worlds map</source>
-        <translation type="unfinished"></translation>
+        <translation>Desbloquear mapa de mundos</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="403"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="408"/>
         <source>Add world</source>
         <translation>Agregar mundo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="404"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="409"/>
         <source>Add group</source>
-        <translation>Añadir grupo</translation>
+        <translation>Agregar grupo</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="407"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="412"/>
         <source>Remove selected item</source>
         <translation>Eliminar elemento seleccionado</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="418"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="423"/>
         <source>Show routes titles only for the selected worlds</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar los nombres de las rutas solo para los mundos seleccionados</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="419"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="424"/>
         <source>Save worlds map to image</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar el mapa de mundos como imagen</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="421"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="426"/>
         <source>Here will be a worlds map.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aquí aparecerá el mapa de mundos.</translation>
     </message>
     <message>
-        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="422"/>
+        <location filename="../management_layer/plugins/worlds_map/ui/worlds_map_view.cpp" line="427"/>
         <source>It&apos;s time to create the first world!</source>
-        <translation type="unfinished"></translation>
+        <translation>¡Es hora de crear tu primer mundo!</translation>
     </message>
 </context>
 <context>
@@ -22825,12 +22978,12 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../ui/writing_session/writing_sprint_panel.cpp" line="236"/>
         <source>Until the end of the sprint left</source>
-        <translation>Hasta el final del sprint izquierdo</translation>
+        <translation>Tiempo restante</translation>
     </message>
     <message>
         <location filename="../ui/writing_session/writing_sprint_panel.cpp" line="242"/>
         <source>Sprint finished!</source>
-        <translation>¡Tiempo agotado!</translation>
+        <translation>¡Terminó la sesión de escritura!</translation>
     </message>
     <message numerus="yes">
         <location filename="../ui/writing_session/writing_sprint_panel.cpp" line="305"/>
@@ -22851,7 +23004,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../ui/writing_session/writing_sprint_panel.cpp" line="498"/>
         <source>Sprint duration</source>
-        <translation>Duración</translation>
+        <translation>Duración de la sesión</translation>
     </message>
     <message>
         <location filename="../ui/writing_session/writing_sprint_panel.cpp" line="499"/>
@@ -22861,7 +23014,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../ui/writing_session/writing_sprint_panel.cpp" line="500"/>
         <source>Play sound at end</source>
-        <translation type="unfinished"></translation>
+        <translation>Reproducir un sonido al finalizar</translation>
     </message>
     <message>
         <location filename="../ui/writing_session/writing_sprint_panel.cpp" line="501"/>
@@ -22876,7 +23029,7 @@ Si trabajas sin interrupciones guarda el proyecto cada 3 minutos.</translation>
     <message>
         <location filename="../ui/writing_session/writing_sprint_panel.cpp" line="503"/>
         <source>Restart sprint</source>
-        <translation>Reiniciar temporizador</translation>
+        <translation>Reiniciar sesión de escritura</translation>
     </message>
 </context>
 <context>

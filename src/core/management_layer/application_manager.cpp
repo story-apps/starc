@@ -263,7 +263,7 @@ public:
     /**
      * @brief Установить перевод
      */
-    void setTranslation(QLocale::Language _language);
+    void setTranslation(const QLocale& _locale);
 
     /**
      * @brief Установить тему
@@ -1351,13 +1351,13 @@ void ApplicationManager::Implementation::showLastContent()
     applicationView->setHideNavigationButtonAvailable(lastContent.isHideNavigatorButtonAvailable);
 }
 
-void ApplicationManager::Implementation::setTranslation(QLocale::Language _language)
+void ApplicationManager::Implementation::setTranslation(const QLocale& _locale)
 {
     //
     // Определим файл перевода
     //
-    const QLocale::Language currentLanguage
-        = _language != QLocale::AnyLanguage ? _language : QLocale::system().language();
+    const auto locale = LanguageHelper::applicationLocale(_locale);
+    const auto currentLanguage = locale.language();
     QString translation;
     switch (currentLanguage) {
     default:
@@ -1466,13 +1466,8 @@ void ApplicationManager::Implementation::setTranslation(QLocale::Language _langu
         break;
     }
 
-    case QLocale::LastLanguage + 1: {
-        translation = "pt_PT";
-        break;
-    }
-
     case QLocale::Portuguese: {
-        translation = "pt_BR";
+        translation = locale.country() == QLocale::Portugal ? "pt_PT" : "pt_BR";
         break;
     }
 
@@ -1520,9 +1515,14 @@ void ApplicationManager::Implementation::setTranslation(QLocale::Language _langu
         translation = "uk";
         break;
     }
+
+    case QLocale::Vietnamese: {
+        translation = "vi";
+        break;
+    }
     }
 
-    QLocale::setDefault(QLocale(currentLanguage));
+    QLocale::setDefault(locale);
 
     //
     // Подключим файл переводов программы
@@ -1556,7 +1556,7 @@ void ApplicationManager::Implementation::setTranslation(QLocale::Language _langu
             auto watcher = new QFileSystemWatcher(q);
             watcher->addPath(translationFilePath);
             connect(watcher, &QFileSystemWatcher::fileChanged, q, [this, watcher] {
-                setTranslation(QLocale().language());
+                setTranslation(QLocale());
                 watcher->deleteLater();
             });
             //
@@ -2991,6 +2991,7 @@ void ApplicationManager::exec(const QString& _fileToOpenPath)
     //
     auto language
         = settingsValue(DataStorageLayer::kApplicationLanguagedKey).value<QLocale::Language>();
+    auto localeName = settingsValue(DataStorageLayer::kApplicationLocaleKey).toString();
     //
     // ... cперва осуществим маппинг языков между версиями Qt если это необходимо
     //
@@ -3009,12 +3010,17 @@ void ApplicationManager::exec(const QString& _fileToOpenPath)
         }
 #endif
     }
+    auto locale = language == QLocale::AnyLanguage ? QLocale::system() : QLocale(language);
+    if (language == QLocale::Portuguese) {
+        locale = QLocale(language, localeName == "pt_PT" ? QLocale::Portugal : QLocale::Brazil);
+    }
     //
     // ... сохраняем корректный вариант языка и версию Qt в которой он был получен
     //
     setSettingsValue(DataStorageLayer::kApplicationLanguagedKey, language);
     setSettingsValue(DataStorageLayer::kApplicationLanguageQtVersionKey, (QT_VERSION >> 16) & 0xFF);
-    d->setTranslation(language);
+    setSettingsValue(DataStorageLayer::kApplicationLocaleKey, locale.name());
+    d->setTranslation(locale);
 
 
     //
@@ -3287,7 +3293,7 @@ void ApplicationManager::initConnections()
     // Менеджер посадки
     //
     connect(d->onboardingManager.data(), &OnboardingManager::languageChanged, this,
-            [this](QLocale::Language _language) { d->setTranslation(_language); });
+            [this](const QLocale& _locale) { d->setTranslation(_locale); });
     connect(d->onboardingManager.data(), &OnboardingManager::themeChanged, this,
             [this](Ui::ApplicationTheme _theme) { d->setDesignSystemTheme(_theme); });
     connect(d->onboardingManager.data(), &OnboardingManager::useCustomThemeRequested, this,
@@ -3302,7 +3308,8 @@ void ApplicationManager::initConnections()
             });
     connect(d->onboardingManager.data(), &OnboardingManager::finished, this, [this] {
         setSettingsValue(DataStorageLayer::kApplicationConfiguredKey, true);
-        setSettingsValue(DataStorageLayer::kApplicationLanguagedKey, QLocale::system().language());
+        setSettingsValue(DataStorageLayer::kApplicationLanguagedKey, QLocale().language());
+        setSettingsValue(DataStorageLayer::kApplicationLocaleKey, QLocale().name());
         setSettingsValue(DataStorageLayer::kApplicationThemeKey,
                          static_cast<int>(Ui::DesignSystem::theme()));
         if (Ui::DesignSystem::theme() == Ui::ApplicationTheme::Custom) {
@@ -3464,9 +3471,9 @@ void ApplicationManager::initConnections()
     connect(d->settingsManager.data(), &SettingsManager::closeSettingsRequested, this,
             [this] { d->showLastContent(); });
     connect(d->settingsManager.data(), &SettingsManager::applicationLanguageChanged, this,
-            [this](QLocale::Language _language) { d->setTranslation(_language); });
+            [this](const QLocale& _locale) { d->setTranslation(_locale); });
     connect(d->settingsManager.data(), &SettingsManager::applicationLanguageFileChanged, this,
-            [this] { d->setTranslation(QLocale().language()); });
+            [this] { d->setTranslation(QLocale()); });
     //
     auto postSpellingChangeEvent = [this] {
         auto event = new TextEditingOptionsChangeEvent;

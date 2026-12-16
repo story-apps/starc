@@ -8,6 +8,7 @@
 #include <utils/helpers/price_helper.h>
 
 #include <QDateTime>
+#include <QLocale>
 #include <QVBoxLayout>
 
 
@@ -167,8 +168,8 @@ void SubscriptionWidget::setPaymentOptions(const QVector<Domain::PaymentOption>&
     d->minimumPrice->setTextColor(
         ColorHelper::transparent(DesignSystem::color().onBackground(),
                                  hasTrial ? DesignSystem::inactiveTextOpacity() : 1.0));
-    d->minimumPrice->setText(
-        PriceHelper::adoptPriceLabel(tr("from $%1/mo").arg(minimumPrice, 0, 'f', 2)));
+    const auto price = QLocale().toString(minimumPrice, 'f', 2);
+    d->minimumPrice->setText(PriceHelper::adoptPriceLabel(tr("from $%1/mo").arg(price)));
     d->trialInfo->setVisible(hasTrial);
     d->tryButton->setVisible(hasTrial);
     d->buyButton->setVisible(!hasTrial && !d->isLifetime);

@@ -1156,7 +1156,7 @@ bool BaseTextEdit::updateEnteredText(const QKeyEvent* _event)
     }
 
     //
-    // Заменяем i на I для английского
+    // Переводим одиночную i в верхний регистр с учётом языка
     //
     if (d->capitalizeSingleILetter && !eventText.isEmpty()
         && (eventText.front().isPunct() || eventText.front().isSpace())
@@ -1167,7 +1167,7 @@ bool BaseTextEdit::updateEnteredText(const QKeyEvent* _event)
         //
         cursor.movePosition(QTextCursor::PreviousCharacter, QTextCursor::KeepAnchor,
                             2 + eventText.length());
-        cursor.insertText(QString(" I%1").arg(eventText));
+        cursor.insertText(TextHelper::smartToUpper(QString(" i")) + eventText);
 
         return true;
     }

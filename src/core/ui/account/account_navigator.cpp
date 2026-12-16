@@ -14,6 +14,7 @@
 
 #include <QAction>
 #include <QDate>
+#include <QLocale>
 #include <QScrollArea>
 #include <QStandardItemModel>
 #include <QVBoxLayout>
@@ -363,8 +364,8 @@ void AccountNavigator::Implementation::updateCreatorSubtitleLabel()
         const qreal divider = 1024. * 1024. * 1024.;
         creatorSpaceInfo->setText(
             tr("Used %1 GB from %2 GB")
-                .arg(QString::number(static_cast<qreal>(cloudStorageSizeUsed) / divider, 'f', 2),
-                     QString::number(static_cast<qreal>(cloudStorageSize) / divider, 'f', 2)));
+                .arg(QLocale().toString(static_cast<qreal>(cloudStorageSizeUsed) / divider, 'f', 2),
+                     QLocale().toString(static_cast<qreal>(cloudStorageSize) / divider, 'f', 2)));
     }
     creatorSubtitle->setText(
         creatorSubscriptionEnds.isNull()
@@ -379,8 +380,8 @@ void AccountNavigator::Implementation::updateStudioSubtitleLabel()
         const qreal divider = 1024. * 1024. * 1024.;
         studioSpaceInfo->setText(
             tr("Used %1 GB from %2 GB")
-                .arg(QString::number(static_cast<qreal>(cloudStorageSizeUsed) / divider, 'f', 2),
-                     QString::number(static_cast<qreal>(cloudStorageSize) / divider, 'f', 2)));
+                .arg(QLocale().toString(static_cast<qreal>(cloudStorageSizeUsed) / divider, 'f', 2),
+                     QLocale().toString(static_cast<qreal>(cloudStorageSize) / divider, 'f', 2)));
     }
     studioSubtitle->setText(
         studioSubscriptionEnds.isNull()
@@ -395,8 +396,8 @@ void AccountNavigator::Implementation::updateCampusSubtitleLabel()
         const qreal divider = 1024. * 1024. * 1024.;
         campusSpaceInfo->setText(
             tr("Used %1 GB from %2 GB")
-                .arg(QString::number(static_cast<qreal>(cloudStorageSizeUsed) / divider, 'f', 2),
-                     QString::number(static_cast<qreal>(cloudStorageSize) / divider, 'f', 2)));
+                .arg(QLocale().toString(static_cast<qreal>(cloudStorageSizeUsed) / divider, 'f', 2),
+                     QLocale().toString(static_cast<qreal>(cloudStorageSize) / divider, 'f', 2)));
     }
     campusSubtitle->setText(
         campusSubscriptionEnds.isNull()
@@ -406,9 +407,12 @@ void AccountNavigator::Implementation::updateCampusSubtitleLabel()
 
 void AccountNavigator::Implementation::updateCreditsSubtitleLabel()
 {
-    creditsSubtitle->setText(creditsAvailable > 0
-                                 ? tr("%n credits available", nullptr, creditsAvailable / 1000)
-                                 : tr("No credits available"));
+    if (creditsAvailable <= 0) {
+        creditsSubtitle->setText(tr("No credits available"));
+        return;
+    }
+
+    creditsSubtitle->setText(tr("%n credits available", nullptr, creditsAvailable / 1000));
 }
 
 void AccountNavigator::Implementation::setAccountTeamsCanBeAdded(bool _can)

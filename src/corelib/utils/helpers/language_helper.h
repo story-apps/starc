@@ -2,10 +2,18 @@
 
 #include <corelib_global.h>
 
+class QLocale;
+
 
 class CORE_LIBRARY_EXPORT LanguageHelper
 {
 public:
+    /**
+     * @brief Для португальского различаем Португалию и Бразилию а для остальных языков, как и
+     *        раньше, используем регион по умолчанию
+     */
+    static QLocale applicationLocale(const QLocale& _locale);
+
     /**
      * @brief Преобразовать значения языка из перечисления Qt6 в Qt5
      */

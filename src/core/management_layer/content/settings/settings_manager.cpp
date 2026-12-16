@@ -135,7 +135,7 @@ SettingsManager::Implementation::Implementation(SettingsManager* _q, QWidget* _p
 
 void SettingsManager::Implementation::loadApplicationSettings()
 {
-    view->setApplicationLanguage(settingsValue(DataStorageLayer::kApplicationLanguagedKey).toInt());
+    view->setApplicationLanguage(QLocale());
     view->setApplicationScaleFactor(
         settingsValue(DataStorageLayer::kApplicationScaleFactorKey).toReal());
     view->setApplicationDensity(settingsValue(DataStorageLayer::kApplicationDensityKey).toInt());
@@ -1030,7 +1030,7 @@ SettingsManager::SettingsManager(QObject* _parent, QWidget* _parentWidget,
 
     connect(d->view, &Ui::SettingsView::applicationLanguagePressed, this, [this, _parentWidget] {
         auto dialog = new Ui::LanguageDialog(_parentWidget);
-        dialog->setCurrentLanguage(QLocale().language());
+        dialog->setCurrentLanguage(QLocale());
         dialog->showDialog();
         //
         // Сначала сохраняем, а потом используем, чтобы в дев-версии корректно обрабатывался кейс,
@@ -1861,17 +1861,17 @@ void SettingsManager::reloadSettings()
 bool SettingsManager::eventFilter(QObject* _watched, QEvent* _event)
 {
     if (_event->type() == QEvent::LanguageChange && _watched == d->view) {
-        d->view->setApplicationLanguage(
-            settingsValue(DataStorageLayer::kApplicationLanguagedKey).toInt());
+        d->view->setApplicationLanguage(QLocale());
         d->loadShortcutsSettings();
     }
 
     return QObject::eventFilter(_watched, _event);
 }
 
-void SettingsManager::setApplicationLanguage(int _language)
+void SettingsManager::setApplicationLanguage(const QLocale& _locale)
 {
-    setSettingsValue(DataStorageLayer::kApplicationLanguagedKey, _language);
+    setSettingsValue(DataStorageLayer::kApplicationLanguagedKey, _locale.language());
+    setSettingsValue(DataStorageLayer::kApplicationLocaleKey, _locale.name());
 
     //
     // При задании конкретного языка, стираем информацию о кастомном файле

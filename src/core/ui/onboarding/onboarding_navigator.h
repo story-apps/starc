@@ -62,7 +62,7 @@ signals:
     /**
      * @brief Пользователь выбрал язык приложения
      */
-    void languageChanged(QLocale::Language _language);
+    void languageChanged(const QLocale& _locale);
 
     /**
      * @brief Пользователь выбрал тему приложения

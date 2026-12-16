@@ -1,5 +1,6 @@
 #include "language_helper.h"
 
+#include <QLocale>
 
 namespace {
 
@@ -379,6 +380,16 @@ inline int qt6LanguageIdToQt5Id(int _qt6Id) noexcept
 
 } // namespace
 
+
+QLocale LanguageHelper::applicationLocale(const QLocale& _locale)
+{
+    if (_locale.language() == QLocale::Portuguese) {
+        return QLocale(QLocale::Portuguese,
+                       _locale.name() == "pt_PT" ? QLocale::Portugal : QLocale::Brazil);
+    }
+
+    return QLocale(_locale.language());
+}
 
 int LanguageHelper::qt6LanguageIdToQt5Id(int _qt6Id)
 {

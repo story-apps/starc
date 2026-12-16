@@ -398,7 +398,8 @@ DesignSystem::Font::Implementation::Implementation(qreal _scaleFactor)
 
     case QLocale::Chinese: {
         fontFamilies.prepend(QLatin1String("Noto Sans"));
-        fontFamilies.prepend(QLatin1String("Noto San Chinese"));
+        fontFamilies.prepend(QLatin1String("Noto Sans CJK SC"));
+        fontFamilies.prepend(QLatin1String("Noto Sans SC"));
         break;
     }
 

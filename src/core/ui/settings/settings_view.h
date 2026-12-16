@@ -46,7 +46,7 @@ public:
     //
     // Задание параметров приложения
     //
-    void setApplicationLanguage(int _language);
+    void setApplicationLanguage(const QLocale& _locale);
     void setApplicationScaleFactor(qreal _scaleFactor);
     void setApplicationDensity(int _density);
     void setApplicationUseAutoSave(bool _use);

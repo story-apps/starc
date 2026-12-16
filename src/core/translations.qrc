@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>translations/translation_uk.qm</file>
+        <file>translations/translation_vi.qm</file>
         <file>translations/translation_sl.qm</file>
         <file>translations/translation_ru.qm</file>
         <file>translations/translation_it.qm</file>

@@ -3115,10 +3115,10 @@ void SettingsView::showAdvanced()
     d->scrollToTitle(d->advancedTitle);
 }
 
-void SettingsView::setApplicationLanguage(int _language)
+void SettingsView::setApplicationLanguage(const QLocale& _locale)
 {
-    auto languageString = [_language]() -> QString {
-        switch (_language) {
+    auto languageString = [&_locale]() -> QString {
+        switch (_locale.language()) {
         case QLocale::Arabic: {
             return "اَلْعَرَبِيَّةُ";
         }
@@ -3135,13 +3135,16 @@ void SettingsView::setApplicationLanguage(int _language)
             return "Català";
         }
         case QLocale::Chinese: {
-            return "汉语";
+            return "简体中文";
         }
         case QLocale::Croatian: {
             return "Hrvatski";
         }
         case QLocale::Danish: {
             return "Dansk";
+        }
+        case QLocale::Dutch: {
+            return "Nederlands";
         }
         case QLocale::English: {
             return "English";
@@ -3185,11 +3188,8 @@ void SettingsView::setApplicationLanguage(int _language)
         case QLocale::Polish: {
             return "Polski";
         }
-        case QLocale::LastLanguage + 1: {
-            return "Português";
-        }
         case QLocale::Portuguese: {
-            return "Português Brasileiro";
+            return _locale.name() == "pt_PT" ? "Português" : "Português Brasileiro";
         }
         case QLocale::Romanian: {
             return "Română";
@@ -3221,8 +3221,11 @@ void SettingsView::setApplicationLanguage(int _language)
         case QLocale::Ukrainian: {
             return "Українська";
         }
+        case QLocale::Vietnamese: {
+            return "Tiếng Việt";
+        }
         default: {
-            return QLocale::languageToString(static_cast<QLocale::Language>(_language));
+            return QLocale::languageToString(_locale.language());
         }
         }
     };

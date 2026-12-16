@@ -29,6 +29,7 @@ public:
      * @brief Получить список всех кнопок языков
      */
     std::vector<PercentRadioButton*> languages() const;
+    QLocale localeFor(const PercentRadioButton* _button) const;
 
 
     PercentRadioButton* arabic = nullptr;
@@ -52,8 +53,8 @@ public:
     PercentRadioButton* korean = nullptr;
     PercentRadioButton* persian = nullptr;
     PercentRadioButton* polish = nullptr;
-    PercentRadioButton* portuguese = nullptr;
-    PercentRadioButton* portugueseBrazil = nullptr;
+    PercentRadioButton* portuguesePortugal = nullptr;
+    PercentRadioButton* portugueseBrasilian = nullptr;
     PercentRadioButton* romanian = nullptr;
     PercentRadioButton* russian = nullptr;
     PercentRadioButton* slovenian = nullptr;
@@ -63,6 +64,7 @@ public:
     PercentRadioButton* telugu = nullptr;
     PercentRadioButton* turkish = nullptr;
     PercentRadioButton* ukrainian = nullptr;
+    PercentRadioButton* vietnamese = nullptr;
 
     Body1LinkLabel* languageHowToAddLink = nullptr;
 
@@ -78,34 +80,35 @@ LanguageDialog::Implementation::Implementation(QWidget* _parent)
     , azerbaijani(new PercentRadioButton(_parent, 73))
     , belarusian(new PercentRadioButton(_parent, 39))
     , catalan(new PercentRadioButton(_parent, 64))
-    , chinese(new PercentRadioButton(_parent, 80))
+    , chinese(new PercentRadioButton(_parent, 100))
     , croatian(new PercentRadioButton(_parent, 42))
     , danish(new PercentRadioButton(_parent, 71))
-    , dutch(new PercentRadioButton(_parent, 92))
+    , dutch(new PercentRadioButton(_parent, 100))
     , english(new PercentRadioButton(_parent, 100))
-    , french(new PercentRadioButton(_parent, 99))
+    , french(new PercentRadioButton(_parent, 100))
     , galician(new PercentRadioButton(_parent, 44))
-    , german(new PercentRadioButton(_parent, 88))
+    , german(new PercentRadioButton(_parent, 100))
     , greek(new PercentRadioButton(_parent, 99))
     , hebrew(new PercentRadioButton(_parent, 73))
     , hindi(new PercentRadioButton(_parent, 24))
     , hungarian(new PercentRadioButton(_parent, 27))
     , indonesian(new PercentRadioButton(_parent, 100))
-    , italian(new PercentRadioButton(_parent, 51))
+    , italian(new PercentRadioButton(_parent, 100))
     , korean(new PercentRadioButton(_parent, 46))
     , persian(new PercentRadioButton(_parent, 50))
-    , polish(new PercentRadioButton(_parent, 91))
-    , portuguese(new PercentRadioButton(_parent, 16))
-    , portugueseBrazil(new PercentRadioButton(_parent, 99))
+    , polish(new PercentRadioButton(_parent, 100))
+    , portuguesePortugal(new PercentRadioButton(_parent, 100))
+    , portugueseBrasilian(new PercentRadioButton(_parent, 100))
     , romanian(new PercentRadioButton(_parent, 38))
     , russian(new PercentRadioButton(_parent, 100))
     , slovenian(new PercentRadioButton(_parent, 100))
-    , spanish(new PercentRadioButton(_parent, 91))
+    , spanish(new PercentRadioButton(_parent, 100))
     , swedish(new PercentRadioButton(_parent, 32))
     , tamil(new PercentRadioButton(_parent, 30))
     , telugu(new PercentRadioButton(_parent, 93))
-    , turkish(new PercentRadioButton(_parent, 85))
+    , turkish(new PercentRadioButton(_parent, 100))
     , ukrainian(new PercentRadioButton(_parent, 92))
+    , vietnamese(new PercentRadioButton(_parent, 100))
     , languageHowToAddLink(new Body1LinkLabel(_parent))
     , translationProgressLabel(new Body2Label(_parent))
     , improveButton(new Button(_parent))
@@ -120,7 +123,7 @@ LanguageDialog::Implementation::Implementation(QWidget* _parent)
     belarusian->setProperty(kLanguageKey, QLocale::Belarusian);
     catalan->setText("Català");
     catalan->setProperty(kLanguageKey, QLocale::Catalan);
-    chinese->setText("汉语");
+    chinese->setText("简体中文");
     chinese->setProperty(kLanguageKey, QLocale::Chinese);
     croatian->setText("Hrvatski");
     croatian->setProperty(kLanguageKey, QLocale::Croatian);
@@ -155,10 +158,10 @@ LanguageDialog::Implementation::Implementation(QWidget* _parent)
     persian->setProperty(kLanguageKey, QLocale::Persian);
     polish->setText("Polski");
     polish->setProperty(kLanguageKey, QLocale::Polish);
-    portuguese->setText("Português");
-    portuguese->setProperty(kLanguageKey, QLocale::LastLanguage + 1);
-    portugueseBrazil->setText("Português Brasileiro");
-    portugueseBrazil->setProperty(kLanguageKey, QLocale::Portuguese);
+    portuguesePortugal->setText("Português");
+    portuguesePortugal->setProperty(kLanguageKey, QLocale::Portuguese);
+    portugueseBrasilian->setText("Português Brasileiro");
+    portugueseBrasilian->setProperty(kLanguageKey, QLocale::Portuguese);
     romanian->setText("Română");
     romanian->setProperty(kLanguageKey, QLocale::Romanian);
     russian->setText("Русский");
@@ -177,6 +180,8 @@ LanguageDialog::Implementation::Implementation(QWidget* _parent)
     turkish->setProperty(kLanguageKey, QLocale::Turkish);
     ukrainian->setText("Українська");
     ukrainian->setProperty(kLanguageKey, QLocale::Ukrainian);
+    vietnamese->setText("Tiếng Việt");
+    vietnamese->setProperty(kLanguageKey, QLocale::Vietnamese);
 
     languageHowToAddLink->setLink(QUrl("https://starc.app/translate"));
     translationProgressLabel->hide();
@@ -198,14 +203,51 @@ LanguageDialog::Implementation::Implementation(QWidget* _parent)
     }
 }
 
+QLocale LanguageDialog::Implementation::localeFor(const PercentRadioButton* _button) const
+{
+    if (_button == portugueseBrasilian || _button == portuguesePortugal) {
+        return QLocale(QLocale::Portuguese,
+                       _button == portuguesePortugal ? QLocale::Portugal : QLocale::Brazil);
+    }
+    return QLocale(static_cast<QLocale::Language>(_button->property(kLanguageKey).toInt()));
+}
+
 std::vector<PercentRadioButton*> LanguageDialog::Implementation::languages() const
 {
     return {
-        arabic,     azerbaijani,      belarusian, catalan,   chinese,   croatian, danish,
-        dutch,      english,          french,     galician,  german,    greek,    hebrew,
-        hindi,      hungarian,        indonesian, italian,   korean,    persian,  polish,
-        portuguese, portugueseBrazil, romanian,   russian,   slovenian, spanish,  swedish,
-        tamil,      telugu,           turkish,    ukrainian,
+        arabic,
+        azerbaijani,
+        belarusian,
+        catalan,
+        chinese,
+        croatian,
+        danish,
+        dutch,
+        english,
+        french,
+        galician,
+        german,
+        greek,
+        hebrew,
+        hindi,
+        hungarian,
+        indonesian,
+        italian,
+        korean,
+        persian,
+        polish,
+        portuguesePortugal,
+        portugueseBrasilian,
+        romanian,
+        russian,
+        slovenian,
+        spanish,
+        swedish,
+        tamil,
+        telugu,
+        turkish,
+        ukrainian,
+        vietnamese,
     };
 }
 
@@ -229,17 +271,39 @@ LanguageDialog::LanguageDialog(QWidget* _parent)
         }
     };
     buildFocusChain({
-        d->azerbaijani, d->belarusian, d->catalan,
-        d->danish,      d->german,     d->english,
-        d->spanish,     d->greek,      d->french,
-        d->galician,    d->croatian,   d->indonesian,
-        d->italian,     d->hungarian,  d->dutch,
-        d->polish,      d->portuguese, d->portugueseBrazil,
-        d->romanian,    d->russian,    d->slovenian,
-        d->swedish,     d->turkish,    d->ukrainian,
-        d->arabic,      d->chinese,    d->hebrew,
-        d->hindi,       d->persian,    d->tamil,
-        d->telugu,      d->korean,
+        d->azerbaijani,
+        d->belarusian,
+        d->catalan,
+        d->danish,
+        d->german,
+        d->english,
+        d->spanish,
+        d->greek,
+        d->french,
+        d->galician,
+        d->croatian,
+        d->indonesian,
+        d->italian,
+        d->hungarian,
+        d->dutch,
+        d->polish,
+        d->portuguesePortugal,
+        d->portugueseBrasilian,
+        d->romanian,
+        d->russian,
+        d->slovenian,
+        d->swedish,
+        d->vietnamese,
+        d->turkish,
+        d->ukrainian,
+        d->arabic,
+        d->chinese,
+        d->hebrew,
+        d->hindi,
+        d->persian,
+        d->tamil,
+        d->telugu,
+        d->korean,
     });
 
     int row = 0;
@@ -268,8 +332,8 @@ LanguageDialog::LanguageDialog(QWidget* _parent)
     addButton(d->hungarian);
     addButton(d->dutch);
     addButton(d->polish);
-    addButton(d->portuguese);
-    addButton(d->portugueseBrazil);
+    addButton(d->portuguesePortugal);
+    addButton(d->portugueseBrasilian);
     maximumRow = std::max(row, maximumRow);
     //
     row = 0;
@@ -278,6 +342,7 @@ LanguageDialog::LanguageDialog(QWidget* _parent)
     addButton(d->russian);
     addButton(d->slovenian);
     addButton(d->swedish);
+    addButton(d->vietnamese);
     addButton(d->turkish);
     addButton(d->ukrainian);
     maximumRow = std::max(row, maximumRow);
@@ -305,8 +370,7 @@ LanguageDialog::LanguageDialog(QWidget* _parent)
         connect(radioButton, &PercentRadioButton::checkedChanged, this,
                 [this, radioButton](bool _checked) {
                     if (_checked) {
-                        auto language = radioButton->property(kLanguageKey).toInt();
-                        emit languageChanged(static_cast<QLocale::Language>(language));
+                        emit languageChanged(d->localeFor(radioButton));
                         if (radioButton->percents == 100) {
                             d->translationProgressLabel->hide();
                             d->improveButton->hide();
@@ -334,10 +398,10 @@ LanguageDialog::LanguageDialog(QWidget* _parent)
     connect(d->closeButton, &Button::clicked, this, &LanguageDialog::hideDialog);
 }
 
-void LanguageDialog::setCurrentLanguage(QLocale::Language _language)
+void LanguageDialog::setCurrentLanguage(const QLocale& _locale)
 {
     for (auto radioButton : d->languages()) {
-        if (radioButton->property(kLanguageKey).toInt() == _language) {
+        if (d->localeFor(radioButton).name() == _locale.name()) {
             radioButton->setChecked(true);
             break;
         }

@@ -7,6 +7,7 @@
 #include <utils/helpers/price_helper.h>
 #include <utils/helpers/text_helper.h>
 
+#include <QLocale>
 #include <QPaintEvent>
 #include <QPainter>
 
@@ -153,9 +154,9 @@ void PurchaseDialogOptionWidget::paintEvent(QPaintEvent* _event)
         : "CREATOR";
     const auto paymentMethodsTitle = tr("Pay with:");
     const auto regularPrice = PriceHelper::adoptPriceLabel(
-        QString("$%1").arg(PriceHelper::adoptPrice(d->option.amount / 100.0), 0, 'f', 2));
+        QString("$%L1").arg(PriceHelper::adoptPrice(d->option.amount / 100.0), 0, 'f', 2));
     const auto totalPrice = PriceHelper::adoptPriceLabel(
-        QString("$%1").arg(PriceHelper::adoptPrice(d->option.totalAmount / 100.0), 0, 'f', 2));
+        QString("$%L1").arg(PriceHelper::adoptPrice(d->option.totalAmount / 100.0), 0, 'f', 2));
     auto paymentMethodsText
         = [](int _price) { return _price >= 2000 ? u8" \U000F019B" : u8" \U000F019B"; };
 
@@ -177,7 +178,7 @@ void PurchaseDialogOptionWidget::paintEvent(QPaintEvent* _event)
                    ? tr("%1 for %2")
                          .arg(subscriptionTypeTitle,
                               tr("%n month(s)", "", static_cast<int>(d->option.duration)))
-                   : tr("%1 credits").arg(d->option.credits));
+                   : tr("%1 credits").arg(QLocale().toString(d->option.credits)));
         painter.drawText(textRect, Qt::AlignLeft | Qt::AlignTop, title);
         //
         // ... размер скидки
@@ -261,7 +262,7 @@ void PurchaseDialogOptionWidget::paintEvent(QPaintEvent* _event)
         painter.setFont(DesignSystem::font().body1());
         const auto title = d->option.type == Domain::PaymentType::Subscription
             ? tr("%1 for %2").arg(subscriptionTypeTitle, tr("%n month(s)", "", months))
-            : tr("%1 credits").arg(d->option.credits);
+            : tr("%1 credits").arg(QLocale().toString(d->option.credits));
         painter.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, title);
         //
         // ... размер скидки
@@ -292,13 +293,11 @@ void PurchaseDialogOptionWidget::paintEvent(QPaintEvent* _event)
             painter.setPen(
                 ColorHelper::transparent(textColor(), DesignSystem::inactiveTextOpacity()));
             painter.setFont(DesignSystem::font().caption());
-            painter.drawText(
-                textRect, Qt::AlignLeft | Qt::AlignVCenter,
-                PriceHelper::adoptPriceLabel(
-                    tr("$%1 per month")
-                        .arg(PriceHelper::adoptPrice(d->option.totalAmount / 100.0
-                                                     / static_cast<qreal>(d->option.duration)),
-                             0, 'f', 2)));
+            const auto monthlyPrice = PriceHelper::adoptPrice(
+                d->option.totalAmount / 100.0 / static_cast<qreal>(d->option.duration));
+            const auto price = QLocale().toString(monthlyPrice, 'f', 2);
+            painter.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter,
+                             PriceHelper::adoptPriceLabel(tr("$%1 per month").arg(price)));
         }
         //
         // ... стоимость без скидки

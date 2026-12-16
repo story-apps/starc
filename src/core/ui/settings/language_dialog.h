@@ -18,13 +18,13 @@ public:
     /**
      * @brief Задать текущий язык приложения
      */
-    void setCurrentLanguage(QLocale::Language _language);
+    void setCurrentLanguage(const QLocale& _locale);
 
 signals:
     /**
      * @brief Пользователь изменил язык
      */
-    void languageChanged(QLocale::Language _language);
+    void languageChanged(const QLocale& _locale);
 
     /**
      * @brief Пользователь установил файл перевода для использоания

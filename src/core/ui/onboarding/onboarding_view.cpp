@@ -8,6 +8,7 @@
 #include <ui/widgets/radio_button/percent_radio_button.h>
 #include <ui/widgets/radio_button/radio_button_group.h>
 #include <ui/widgets/slider/slider.h>
+#include <utils/helpers/language_helper.h>
 
 #include <QGridLayout>
 #include <QSlider>
@@ -80,16 +81,15 @@ void OnboardingView::Implementation::initLanguagePage()
 {
     languageTitleLabel = new H5Label(languagePage);
 
-    auto initLanguageButton = [this](const QString& _name, QLocale::Language _language,
-                                     int _percent) {
+    auto initLanguageButton = [this](const QString& _name, const QLocale& _locale, int _percent) {
         PercentRadioButton* languageButton = new PercentRadioButton(languagePage, _percent);
         languageButton->setText(_name);
-        languageButton->setChecked(QLocale().system().language() == _language);
+        languageButton->setChecked(LanguageHelper::applicationLocale(QLocale::system()) == _locale);
         QObject::connect(
             languageButton, &PercentRadioButton::checkedChanged, q,
-            [this, _language, languageButton](bool _checked) {
+            [this, _locale, languageButton](bool _checked) {
                 if (_checked) {
-                    emit q->languageChanged(_language);
+                    emit q->languageChanged(_locale);
                     languageTranslationProgressLink->setVisible(languageButton->percents < 100);
                     languageTranslationProgressLink->setText(
                         tr("Translation is ready for %1%. Know how you can improve it.")
@@ -103,37 +103,38 @@ void OnboardingView::Implementation::initLanguagePage()
     auto azerbaijaniLanguage = initLanguageButton("Azərbaycan", QLocale::Azerbaijani, 77);
     auto belarusianLanguage = initLanguageButton("Беларуский", QLocale::Belarusian, 43);
     auto catalanLanguage = initLanguageButton("Català", QLocale::Catalan, 68);
-    auto chineseLanguage = initLanguageButton("汉语", QLocale::Chinese, 84);
+    auto chineseLanguage = initLanguageButton("简体中文", QLocale::Chinese, 100);
     auto croatianLanguage = initLanguageButton("Hrvatski", QLocale::Croatian, 45);
     auto danishLanguage = initLanguageButton("Dansk", QLocale::Danish, 74);
-    auto dutchLanguage = initLanguageButton("Nederlands", QLocale::Dutch, 93);
+    auto dutchLanguage = initLanguageButton("Nederlands", QLocale::Dutch, 100);
     auto englishLanguage = initLanguageButton("English", QLocale::English, 100);
     auto esperantoLanguage = initLanguageButton("Esperanto", QLocale::Esperanto, 7);
-    auto frenchLanguage = initLanguageButton("Français", QLocale::French, 72);
+    auto frenchLanguage = initLanguageButton("Français", QLocale::French, 100);
     auto galicianLanguage = initLanguageButton("Galego", QLocale::Galician, 50);
-    auto germanLanguage = initLanguageButton("Deutsch", QLocale::German, 94);
+    auto germanLanguage = initLanguageButton("Deutsch", QLocale::German, 100);
     auto hebrewLanguage = initLanguageButton("עִבְרִית", QLocale::Hebrew, 75);
     auto hindiLanguage = initLanguageButton("हिन्दी", QLocale::Hindi, 26);
     auto hungarianLanguage = initLanguageButton("Magyar", QLocale::Hungarian, 28);
     auto indonesianLanguage = initLanguageButton("Indonesian", QLocale::Indonesian, 99);
-    auto italianLanguage = initLanguageButton("Italiano", QLocale::Italian, 42);
+    auto italianLanguage = initLanguageButton("Italiano", QLocale::Italian, 100);
     auto koreanLanguage = initLanguageButton("한국어", QLocale::Korean, 50);
     auto persianLanguage = initLanguageButton("فارسی", QLocale::Persian, 52);
-    auto polishLanguage = initLanguageButton("Polski", QLocale::Polish, 97);
-    auto portugueseLanguage = initLanguageButton(
-        "Português", static_cast<QLocale::Language>(QLocale::LastLanguage + 1), 9);
-    auto portugueseBrazilLanguage
-        = initLanguageButton("Português Brasileiro", QLocale::Portuguese, 100);
+    auto polishLanguage = initLanguageButton("Polski", QLocale::Polish, 100);
+    auto portuguesePortugalLanguage
+        = initLanguageButton("Português", QLocale(QLocale::Portuguese, QLocale::Portugal), 100);
+    auto portugueseBrasilianLanguage = initLanguageButton(
+        "Português Brasileiro", QLocale(QLocale::Portuguese, QLocale::Brazil), 100);
     auto romanianLanguage = initLanguageButton("Română", QLocale::Romanian, 42);
     auto russianLanguage = initLanguageButton("Русский", QLocale::Russian, 100);
     auto slovenianLanguage = initLanguageButton("Slovenski", QLocale::Slovenian, 100);
-    auto spanishLanguage = initLanguageButton("Español", QLocale::Spanish, 95);
+    auto spanishLanguage = initLanguageButton("Español", QLocale::Spanish, 100);
     auto swedishLanguage = initLanguageButton("Svenska", QLocale::Spanish, 31);
     auto tagalogLanguage = initLanguageButton("Tagalog", QLocale::Filipino, 13);
     auto tamilLanguage = initLanguageButton("தமிழ்", QLocale::Tamil, 33);
     auto teluguLanguage = initLanguageButton("తెలుగు", QLocale::Telugu, 99);
-    auto turkishLanguage = initLanguageButton("Türkçe", QLocale::Turkish, 88);
+    auto turkishLanguage = initLanguageButton("Türkçe", QLocale::Turkish, 100);
     auto ukrainianLanguage = initLanguageButton("Українська", QLocale::Ukrainian, 96);
+    auto vietnameseLanguage = initLanguageButton("Tiếng Việt", QLocale::Vietnamese, 100);
     //
     // Если мы умеем в язык системы, то оставляем выбранным его
     //
@@ -187,12 +188,13 @@ void OnboardingView::Implementation::initLanguagePage()
         hungarianLanguage,
         dutchLanguage,
         polishLanguage,
-        portugueseLanguage,
-        portugueseBrazilLanguage,
+        portuguesePortugalLanguage,
+        portugueseBrasilianLanguage,
         romanianLanguage,
         russianLanguage,
         slovenianLanguage,
         tagalogLanguage,
+        vietnameseLanguage,
         turkishLanguage,
         ukrainianLanguage,
         arabicLanguage,
@@ -246,12 +248,13 @@ void OnboardingView::Implementation::initLanguagePage()
     languagePageLayout->addWidget(dutchLanguage, rowForSecondColumn++, 1);
     languagePageLayout->addWidget(polishLanguage, rowForSecondColumn++, 1);
     int rowForThirdColumn = 1;
-    languagePageLayout->addWidget(portugueseLanguage, rowForThirdColumn++, 2);
-    languagePageLayout->addWidget(portugueseBrazilLanguage, rowForThirdColumn++, 2);
+    languagePageLayout->addWidget(portuguesePortugalLanguage, rowForThirdColumn++, 2);
+    languagePageLayout->addWidget(portugueseBrasilianLanguage, rowForThirdColumn++, 2);
     languagePageLayout->addWidget(romanianLanguage, rowForThirdColumn++, 2);
     languagePageLayout->addWidget(russianLanguage, rowForThirdColumn++, 2);
     languagePageLayout->addWidget(slovenianLanguage, rowForThirdColumn++, 2);
     languagePageLayout->addWidget(tagalogLanguage, rowForThirdColumn++, 2);
+    languagePageLayout->addWidget(vietnameseLanguage, rowForThirdColumn++, 2);
     languagePageLayout->addWidget(turkishLanguage, rowForThirdColumn++, 2);
     languagePageLayout->addWidget(ukrainianLanguage, rowForThirdColumn++, 2);
     int rowForFifthColumn = 1;

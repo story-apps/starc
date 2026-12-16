@@ -9,6 +9,7 @@ class QChar;
 class QFont;
 class QFontMetricsF;
 class QRectF;
+class QRegularExpression;
 class QString;
 class QTextBlock;
 class QTextCharFormat;
@@ -119,6 +120,9 @@ public:
      */
     static QString smartToLower(const QString& _text);
     static QChar smartToLower(const QChar& _char);
+
+    static bool contains(const QString& _text, const QString& _query, bool _caseSensitive);
+    static QRegularExpression caseInsensitivePattern(const QString& _text, bool _wholeWord);
 
     /**
      * @brief Очистить текст от управляющих символов

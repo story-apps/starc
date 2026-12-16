@@ -17,6 +17,7 @@
 
 #include <QBoxLayout>
 #include <QDesktopServices>
+#include <QLocale>
 #include <QStringListModel>
 #include <QTimer>
 
@@ -576,8 +577,26 @@ bool LoglineGeneratorDialog::Implementation::checkCurrentPage()
 
 QString LoglineGeneratorDialog::Implementation::buildLogline() const
 {
-    auto text = [](TextField* _textField) {
+    const auto language = QLocale().language();
+    const bool startsWithSetting = language == QLocale::Italian || language == QLocale::Vietnamese
+        || QLocale().name() == "pt_PT";
+    auto text = [language, startsWithSetting](TextField* _textField) {
         auto text = _textField->text().trimmed();
+        if (language == QLocale::Chinese) {
+            if (text.endsWith('.') || text.endsWith(',') || text.endsWith(QStringLiteral("。"))
+                || text.endsWith(QStringLiteral("，"))) {
+                text.chop(1);
+            }
+            return text;
+        }
+        if (startsWithSetting || language == QLocale::Dutch || language == QLocale::German
+            || language == QLocale::Turkish || language == QLocale::Polish) {
+            // Сохраняем регистр имён и точки внутри сокращений.
+            if (text.endsWith('.')) {
+                text.chop(1);
+            }
+            return text;
+        }
         if (text.startsWith("to ", Qt::CaseInsensitive)) {
             text = text.mid(3);
         }
@@ -592,12 +611,139 @@ QString LoglineGeneratorDialog::Implementation::buildLogline() const
         ? tr("he")
         : (characterGender->currentIndex().row() == 1 ? tr("she") : tr("they"));
 
+    if (language == QLocale::Chinese) {
+        // Время ставится перед действием, а части фразы соединяются без пробелов.
+        const auto event = text(majorEvent);
+        if (worldHasSpecialRules->isChecked()) {
+            logline += tr("in") + text(worldSpecialRules) + QStringLiteral("，");
+        }
+        if (!event.isEmpty()) {
+            logline += event + tr("When") + QStringLiteral("，");
+        }
+        logline += !event.isEmpty() && majorEventIncludesMainChanager->isChecked()
+            ? characterPronoun
+            : text(characterInfo);
+        logline += tr("must");
+        if (includeMpr->isChecked()) {
+            logline += text(storyGoal) + QStringLiteral("，") + tr("but") + text(mprEvent)
+                + tr("when") + QStringLiteral("，") + characterPronoun + tr("must");
+        }
+        if (includeStakes->isChecked()) {
+            logline += tr("in") + text(stakes) + tr("before");
+        }
+        if (includeTheme->isChecked()) {
+            logline += text(theme) + QStringLiteral("，") + tr("in order to");
+        }
+        return logline + text(includeMpr->isChecked() ? afterMprEvent : storyGoal)
+            + QStringLiteral("。");
+    }
+
+    if (language == QLocale::Polish) {
+        // Место вводится вместе с предлогом (w, we, na). Если герой уже
+        // назван в событии, по-польски можно опустить местоимение.
+        QStringList parts;
+        const auto event = text(majorEvent);
+        if (worldHasSpecialRules->isChecked()) {
+            parts << text(worldSpecialRules) + (event.isEmpty() ? "" : ",");
+        }
+        if (!event.isEmpty()) {
+            parts << (parts.isEmpty() ? tr("When") : tr("when")) << event + ",";
+        }
+        if (event.isEmpty() || !majorEventIncludesMainChanager->isChecked()) {
+            parts << text(characterInfo);
+        }
+        parts << tr("must");
+        if (includeMpr->isChecked()) {
+            parts << text(storyGoal) + "," << tr("but") << tr("when") << text(mprEvent) + ","
+                  << tr("must");
+        }
+        if (includeTheme->isChecked()) {
+            parts << text(theme) + "," << tr("in order to");
+        }
+        parts << text(includeMpr->isChecked() ? afterMprEvent : storyGoal);
+        logline = parts.join(" ").simplified();
+        if (includeStakes->isChecked()) {
+            logline += QString(", %1 %2").arg(tr("before"), text(stakes));
+        }
+        logline[0] = TextHelper::smartToUpper(logline.at(0));
+        return logline + ".";
+    }
+
+    if (language == QLocale::Turkish) {
+        // Место и событие вводятся целиком. Послелоги следуют за оборотами,
+        // а сказуемое завершает каждую часть логлайна.
+        QStringList parts;
+        if (worldHasSpecialRules->isChecked()) {
+            parts << text(worldSpecialRules);
+        }
+        if (!majorEvent->text().isEmpty()) {
+            parts << text(majorEvent) + ",";
+        }
+        if (majorEvent->text().isEmpty() || !majorEventIncludesMainChanager->isChecked()) {
+            parts << text(characterInfo);
+        }
+        if (includeMpr->isChecked()) {
+            parts << text(storyGoal) << tr("must") + "," << tr("but") << text(mprEvent) + ",";
+        }
+        if (includeStakes->isChecked()) {
+            parts << text(stakes) << tr("before");
+        }
+        parts << text(includeMpr->isChecked() ? afterMprEvent : storyGoal);
+        if (includeTheme->isChecked()) {
+            parts << tr("in order to") << text(theme);
+        }
+        parts << tr("must");
+        logline = parts.join(" ").simplified();
+        logline[0] = TextHelper::smartToUpper(logline.at(0));
+        return logline + ".";
+    }
+
+    if (language == QLocale::Dutch || language == QLocale::German) {
+        const auto event = text(majorEvent);
+        const auto subject = !event.isEmpty() && majorEventIncludesMainChanager->isChecked()
+            ? characterPronoun
+            : text(characterInfo);
+        // После придаточного предложения сказуемое предшествует подлежащему.
+        logline = event.isEmpty()
+            ? QString("%1 %2").arg(subject, tr("must"))
+            : QString("%1 %2, %3 %4").arg(tr("When"), event, tr("must"), subject);
+        if (worldHasSpecialRules->isChecked()) {
+            logline += " " + text(worldSpecialRules);
+        }
+        if (includeMpr->isChecked()) {
+            logline += QString(" %1, %2 %3 %4, %5 %6")
+                           .arg(text(storyGoal), tr("but"), tr("when"), text(mprEvent),
+                                tr("must"), characterPronoun);
+        }
+        if (includeTheme->isChecked()) {
+            logline += QString(" %1 %2").arg(text(theme), tr("in order to"));
+        }
+        logline += " " + text(includeMpr->isChecked() ? afterMprEvent : storyGoal);
+        if (includeStakes->isChecked()) {
+            logline += QString(", %1 %2").arg(tr("before"), text(stakes));
+        }
+        logline = logline.simplified();
+        // В начале нидерландского предложения обе буквы в IJ заглавные.
+        if (language == QLocale::Dutch && logline.startsWith("ij", Qt::CaseInsensitive)) {
+            logline.replace(0, 2, "IJ");
+        } else if (!logline.isEmpty()) {
+            logline[0] = TextHelper::smartToUpper(logline.at(0));
+        }
+        return logline + ".";
+    }
+
+    // В начале фразы место вводится вместе с предлогом, как в подсказке
+    // (a Roma, ở Hà Nội, em Lisboa, num mundo…).
+    if (startsWithSetting && worldHasSpecialRules->isChecked()) {
+        logline += QString("%1, ").arg(text(worldSpecialRules));
+    }
     // Q1
     if (!majorEvent->text().isEmpty()) {
-        logline += QString("%1 %2, ").arg(tr("When"), text(majorEvent));
+        logline += QString("%1 %2, ").arg(logline.isEmpty() ? tr("When") : tr("when"),
+                                         text(majorEvent));
     }
     // Q8
-    if (worldHasSpecialRules->isChecked()) {
+    if (!startsWithSetting && worldHasSpecialRules->isChecked()) {
         auto worldText = text(worldSpecialRules);
         if (!worldText.contains(" world where", Qt::CaseInsensitive)) {
             logline = logline.remove("it is", Qt::CaseInsensitive);
@@ -658,7 +804,10 @@ QString LoglineGeneratorDialog::Implementation::buildLogline() const
     //
     // Наводим красоту
     //
-    logline = logline.remove(".").simplified().trimmed() + ".";
+    if (!startsWithSetting) {
+        logline.remove(".");
+    }
+    logline = logline.simplified() + ".";
     if (logline.length() > 0 && logline.at(0).toUpper() != logline.at(0)) {
         logline[0] = TextHelper::smartToUpper(logline.at(0));
     }

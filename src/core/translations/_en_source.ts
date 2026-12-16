@@ -7895,8 +7895,14 @@ This action can&apos;t be canceled.</source>
         <source>Active until %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../ui/account/account_navigator.cpp" line="422"/>
+        <source>%1 credits available</source>
+        <extracomment>Remaining balance with a fractional number of credits.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
     <message numerus="yes">
-        <location filename="../ui/account/account_navigator.cpp" line="410"/>
+        <location filename="../ui/account/account_navigator.cpp" line="425"/>
         <source>%n credits available</source>
         <translation type="unfinished">
             <numerusform></numerusform>

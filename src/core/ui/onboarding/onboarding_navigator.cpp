@@ -15,6 +15,7 @@
 #include <ui/widgets/toggle/toggle.h>
 #include <utils/helpers/color_helper.h>
 #include <utils/helpers/image_helper.h>
+#include <utils/helpers/language_helper.h>
 #include <utils/helpers/ui_helper.h>
 #include <utils/tools/debouncer.h>
 #include <utils/validators/email_validator.h>
@@ -331,21 +332,21 @@ void OnboardingNavigator::Implementation::initUiPage()
     uiSubtitle->setAlignment(Qt::AlignCenter);
     QStandardItem* defaultLanguage = nullptr;
     auto addLanguage
-        = [this, &defaultLanguage](const QString& _languageName, QLocale::Language _language,
+        = [this, &defaultLanguage](const QString& _languageName, const QLocale& _locale,
                                    qreal _trnaslated) -> QStandardItem* {
         if (_trnaslated <= 20) {
             return nullptr;
         }
 
         auto languageItem = new QStandardItem(_languageName);
-        languageItem->setData(_language, LanguageRole);
+        languageItem->setData(_locale, LanguageRole);
         languageItem->setData(_trnaslated, LanguageTranslatedRole);
         uiLanguageModel->appendRow(languageItem);
 
         //
         // Если умеем в системный язык, запомним его
         //
-        if (QLocale().system().language() == _language) {
+        if (LanguageHelper::applicationLocale(QLocale::system()) == _locale) {
             defaultLanguage = languageItem;
         }
 
@@ -355,25 +356,26 @@ void OnboardingNavigator::Implementation::initUiPage()
     addLanguage("Беларуский", QLocale::Belarusian, 39);
     addLanguage("Català", QLocale::Catalan, 64);
     addLanguage("Dansk", QLocale::Danish, 71);
-    addLanguage("Deutsch", QLocale::German, 88);
+    addLanguage("Deutsch", QLocale::German, 100);
     auto englishItem = addLanguage("English", QLocale::English, 100);
-    addLanguage("Español", QLocale::Spanish, 91);
+    addLanguage("Español", QLocale::Spanish, 100);
     addLanguage("ελληνικά", QLocale::Greek, 99);
-    addLanguage("Français", QLocale::French, 99);
+    addLanguage("Français", QLocale::French, 100);
     addLanguage("Galego", QLocale::Galician, 44);
     addLanguage("Hrvatski", QLocale::Croatian, 42);
     addLanguage("Indonesian", QLocale::Indonesian, 100);
-    addLanguage("Italiano", QLocale::Italian, 51);
+    addLanguage("Italiano", QLocale::Italian, 100);
     addLanguage("Magyar", QLocale::Hungarian, 27);
-    addLanguage("Nederlands", QLocale::Dutch, 92);
-    addLanguage("Polski", QLocale::Polish, 91);
-    addLanguage("Português", static_cast<QLocale::Language>(QLocale::LastLanguage + 1), 16);
-    addLanguage("Português Brasileiro", QLocale::Portuguese, 99);
+    addLanguage("Nederlands", QLocale::Dutch, 100);
+    addLanguage("Polski", QLocale::Polish, 100);
+    addLanguage("Português", QLocale(QLocale::Portuguese, QLocale::Portugal), 100);
+    addLanguage("Português Brasileiro", QLocale(QLocale::Portuguese, QLocale::Brazil), 100);
     addLanguage("Română", QLocale::Romanian, 38);
     addLanguage("Русский", QLocale::Russian, 100);
     addLanguage("Slovenski", QLocale::Slovenian, 100);
     addLanguage("Svenska", QLocale::Swedish, 32);
-    addLanguage("Türkçe", QLocale::Turkish, 85);
+    addLanguage("Tiếng Việt", QLocale::Vietnamese, 100);
+    addLanguage("Türkçe", QLocale::Turkish, 100);
     addLanguage("Українська", QLocale::Ukrainian, 92);
     addLanguage("اَلْعَرَبِيَّةُ", QLocale::Arabic, 74);
     addLanguage("فارسی", QLocale::Persian, 50);
@@ -381,7 +383,7 @@ void OnboardingNavigator::Implementation::initUiPage()
     addLanguage("हिन्दी", QLocale::Hindi, 24);
     addLanguage("தமிழ்", QLocale::Tamil, 30);
     addLanguage("తెలుగు", QLocale::Telugu, 93);
-    addLanguage("汉语", QLocale::Chinese, 80);
+    addLanguage("简体中文", QLocale::Chinese, 100);
     addLanguage("한국어", QLocale::Korean, 46);
     uiLanguage->setModel(uiLanguageModel);
     //
@@ -657,7 +659,7 @@ OnboardingNavigator::OnboardingNavigator(QWidget* _parent)
             d->uiLanguage->setHelper({});
         }
 
-        emit languageChanged(static_cast<QLocale::Language>(_index.data(LanguageRole).toInt()));
+        emit languageChanged(_index.data(LanguageRole).toLocale());
     });
     for (auto themePreview : {
              d->uiLightTheme,

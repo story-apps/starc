@@ -10,6 +10,7 @@
 #include <QDebug>
 #include <QElapsedTimer>
 #include <QFontMetricsF>
+#include <QLocale>
 #include <QRegularExpression>
 #include <QScreen>
 #include <QTextBlock>
@@ -408,6 +409,10 @@ QChar TextHelper::smartToUpper(const QChar& _char)
         return QString("ẞ")[0];
     }
 
+    if (_char == QLatin1Char('i') && QLocale().language() == QLocale::Turkish) {
+        return QChar(0x0130); // İ
+    }
+
     return _char.toUpper();
 }
 
@@ -423,6 +428,13 @@ QChar TextHelper::smartToLower(const QChar& _char)
 {
     if (_char == QString("ẞ")[0]) {
         return QString("ß")[0];
+    }
+
+    if (_char == QLatin1Char('I') && QLocale().language() == QLocale::Turkish) {
+        return QChar(0x0131); // ı
+    }
+    if (_char == QChar(0x0130) && QLocale().language() == QLocale::Turkish) {
+        return QLatin1Char('i');
     }
 
     return _char.toLower();

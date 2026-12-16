@@ -1,6 +1,7 @@
 #include "image_helper.h"
 
 #include "color_helper.h"
+#include "text_helper.h"
 
 #include <QBuffer>
 #include <QByteArray>
@@ -188,7 +189,7 @@ QPixmap ImageHelper::makeAvatar(const QString& _text, const QFont& _font, const 
     //
     // Сформируем текст для отображения
     //
-    QString textToDraw = _text.simplified().toUpper();
+    QString textToDraw = TextHelper::smartToUpper(_text.simplified());
     static QRegularExpression wordsDivider("( |[.]|[-])");
     if (textToDraw.count(wordsDivider) > 0) {
         const QStringList words = textToDraw.split(wordsDivider, Qt::SkipEmptyParts);

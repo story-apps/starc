@@ -413,7 +413,7 @@ QModelIndex StructureModel::addDocument(Domain::DocumentObjectType _type, const 
     case DocumentObjectType::Character: {
         parentItem = itemForType(Domain::DocumentObjectType::Characters);
         Q_ASSERT(parentItem);
-        appendItem(createItem(_type, _name.toUpper()), parentItem, _content);
+        appendItem(createItem(_type, TextHelper::smartToUpper(_name)), parentItem, _content);
 
         //
         // Обновляем родителя, т.к. у него видмость зависит от наличия детей
@@ -430,7 +430,7 @@ QModelIndex StructureModel::addDocument(Domain::DocumentObjectType _type, const 
     case DocumentObjectType::Location: {
         parentItem = itemForType(Domain::DocumentObjectType::Locations);
         Q_ASSERT(parentItem);
-        appendItem(createItem(_type, _name.toUpper()), parentItem, _content);
+        appendItem(createItem(_type, TextHelper::smartToUpper(_name)), parentItem, _content);
 
         //
         // Обновляем родителя, т.к. у него видмость зависит от наличия детей
@@ -447,7 +447,7 @@ QModelIndex StructureModel::addDocument(Domain::DocumentObjectType _type, const 
     case DocumentObjectType::World: {
         parentItem = itemForType(Domain::DocumentObjectType::Worlds);
         Q_ASSERT(parentItem);
-        appendItem(createItem(_type, _name.toUpper()), parentItem, _content);
+        appendItem(createItem(_type, TextHelper::smartToUpper(_name)), parentItem, _content);
 
         //
         // Обновляем родителя, т.к. у него видмость зависит от наличия детей
