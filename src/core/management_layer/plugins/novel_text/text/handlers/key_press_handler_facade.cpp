@@ -63,16 +63,6 @@ KeyPressHandlerFacade::Implementation::Implementation(Ui::NovelTextEdit* _editor
 // ****
 
 
-KeyPressHandlerFacade* KeyPressHandlerFacade::instance(NovelTextEdit* _editor)
-{
-    static QHash<NovelTextEdit*, KeyPressHandlerFacade*> instances;
-    if (!instances.contains(_editor)) {
-        instances.insert(_editor, new KeyPressHandlerFacade(_editor));
-    }
-
-    return instances.value(_editor);
-}
-
 KeyPressHandlerFacade::~KeyPressHandlerFacade() = default;
 
 void KeyPressHandlerFacade::prepare(QKeyEvent* _event)

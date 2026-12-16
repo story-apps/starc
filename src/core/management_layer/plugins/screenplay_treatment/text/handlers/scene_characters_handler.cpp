@@ -10,6 +10,7 @@
 
 #include <QKeyEvent>
 #include <QRegularExpression>
+#include <QSet>
 #include <QStringListModel>
 #include <QTextBlock>
 #include <QTimer>
@@ -195,10 +196,7 @@ void SceneCharactersHandler::complete(const QString& _currentBlockText,
         return;
     }
 
-    QString cursorBackwardTextToComma = _cursorBackwardText;
-    if (!cursorBackwardTextToComma.split(", ").isEmpty()) {
-        cursorBackwardTextToComma = cursorBackwardTextToComma.split(", ").last();
-    }
+    auto cursorBackwardTextToComma = _cursorBackwardText.section(", ", -1);
     // ... уберём префикс
     const auto& style
         = editor()->screenplayTemplate().paragraphStyle(TextParagraphType::SceneCharacters);
@@ -211,7 +209,10 @@ void SceneCharactersHandler::complete(const QString& _currentBlockText,
     //
     // Получим модель подсказок для текущей секции и выведем пользователю
     //
-    QAbstractItemModel* characterModel = editor()->characters();
+    const auto characterModel = editor()->characters();
+    if (!characterModel) {
+        return;
+    }
 
     //
     // Убрать из модели уже использованные элементы
@@ -219,7 +220,8 @@ void SceneCharactersHandler::complete(const QString& _currentBlockText,
     // ... сформируем список уже введённых персонажей
     //
     QStringList enteredCharacters = TextHelper::smartToUpper(_currentBlockText).split(", ");
-    enteredCharacters.removeOne(cursorBackwardTextToComma);
+    enteredCharacters.removeOne(TextHelper::smartToUpper(cursorBackwardTextToComma));
+    const QSet<QString> entered(enteredCharacters.cbegin(), enteredCharacters.cend());
     //
     // ... скорректируем модель
     //
@@ -227,11 +229,13 @@ void SceneCharactersHandler::complete(const QString& _currentBlockText,
     for (int row = 0; row < characterModel->rowCount(); ++row) {
         const QString characterName = TextHelper::smartToUpper(
             characterModel->data(characterModel->index(row, 0)).toString());
-        if (!enteredCharacters.contains(characterName)) {
+        if (!entered.contains(characterName)) {
             filteredCharacters.append(characterName);
         }
     }
-    m_filteredCharactersModel->setStringList(filteredCharacters);
+    if (m_filteredCharactersModel->stringList() != filteredCharacters) {
+        m_filteredCharactersModel->setStringList(filteredCharacters);
+    }
 
     //
     // Дополним текст

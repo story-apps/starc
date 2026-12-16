@@ -24,10 +24,7 @@ class AbstractKeyHandler;
 class KeyPressHandlerFacade final
 {
 public:
-    /**
-     * @brief Реализуем использование класса посредством синглтона
-     */
-    static KeyPressHandlerFacade* instance(Ui::SimpleTextEdit* _editor);
+    explicit KeyPressHandlerFacade(Ui::SimpleTextEdit* _editor);
     ~KeyPressHandlerFacade();
 
     /**
@@ -66,8 +63,6 @@ public:
     bool needPrehandle() const;
 
 private:
-    explicit KeyPressHandlerFacade(Ui::SimpleTextEdit* _editor);
-
     /**
      * @brief Получить обработчик для заданного типа
      */

@@ -81,6 +81,11 @@ public:
     QVector<QColor> itemColors(const QTextBlock& _forBlock) const;
 
     /**
+     * @brief Цвета разделов до сцены включительно, без цвета вложенного бита
+     */
+    QVector<QColor> sectionColors(const QTextBlock& _forBlock) const;
+
+    /**
      * @brief Получить заголовк сцены для заданного блока
      */
     QString groupTitle(const QTextBlock& _forBlock) const;
