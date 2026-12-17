@@ -38,6 +38,60 @@
 
 namespace BusinessLayer {
 
+namespace {
+
+//
+// В старых проектах после удаления нескольких блоков мог пропасть разделитель
+// между таблицами. При повторном открытии Qt вкладывал оставшиеся таблицы
+// друг в друга, а их конечные разделители оказывались в конце документа.
+//
+void repairSplitParagraphs(TextModelItem* _parent)
+{
+    for (int row = 0; row < _parent->childCount();) {
+        const auto item = _parent->childAt(row);
+        if (item->type() == TextModelItemType::Text) {
+            // Абзацы за пределами таблицы могли унаследовать её правую колонку.
+            static_cast<TextModelTextItem*>(item)->setInFirstColumn({});
+            ++row;
+            continue;
+        }
+        if (item->type() != TextModelItemType::Splitter) {
+            repairSplitParagraphs(item);
+            ++row;
+            continue;
+        }
+
+        const auto splitter = static_cast<TextModelSplitterItem*>(item);
+        if (splitter->splitterType() != TextModelSplitterItemType::Start
+            || row + 1 == _parent->childCount()
+            || _parent->childAt(row + 1)->type() != TextModelItemType::Text) {
+            // Лишний конец таблицы или начало без единого абзаца.
+            _parent->removeItems(row, row);
+            continue;
+        }
+
+        // Пропускаем все абзацы обеих колонок. Следующая таблица или группа
+        // должна начинаться уже за пределами текущей таблицы.
+        do {
+            ++row;
+        } while (row < _parent->childCount()
+                 && _parent->childAt(row)->type() == TextModelItemType::Text);
+
+        const auto next = _parent->childAt(row);
+        if (next == nullptr || next->type() != TextModelItemType::Splitter
+            || static_cast<TextModelSplitterItem*>(next)->splitterType()
+                != TextModelSplitterItemType::End) {
+            auto end = _parent->model()->createSplitterItem();
+            end->setSplitterType(TextModelSplitterItemType::End);
+            _parent->insertItem(row, end);
+        }
+        ++row;
+    }
+}
+
+} // namespace
+
+
 class TextModel::Implementation
 {
 public:
@@ -126,6 +180,8 @@ void TextModel::Implementation::buildModel(Domain::DocumentObject* _document)
             rootItem->appendItem(q->createTextItem(contentReader));
         }
     }
+
+    repairSplitParagraphs(rootItem);
 }
 
 QByteArray TextModel::Implementation::toXml(Domain::DocumentObject* _document) const
@@ -2249,28 +2305,31 @@ ChangeCursor TextModel::applyPatch(const QByteArray& _patch)
     auto oldItemsPlain = makeItemsPlain(oldItems);
     auto newItemsPlain = makeItemsPlain(newItems);
 
-    //
-    // Если элеметов очень много, то обсчитывать все изменения будет очень дорого,
-    // поэтому применяем грубую силу - просто накатываем патч и обновляем модель целиком
-    //
+    // При совпадающих именах персонажей патч может начинаться внутри одной
+    // таблицы и заканчиваться внутри другой. Поэлементная вставка в QTextTable
+    // тогда не восстанавливает границы ячеек. Применяем такие изменения целиком,
+    // как и большие патчи. Для правок текста сохраняем пошаговое обновление.
+    const auto splitters = [](const QVector<TextModelItem*>& _items) {
+        QVector<QPair<int, TextModelSplitterItemType>> result;
+        for (int i = 0; i < _items.size(); ++i) {
+            if (_items[i]->type() == TextModelItemType::Splitter) {
+                result.append({ i, static_cast<TextModelSplitterItem*>(_items[i])->splitterType() });
+            }
+        }
+        return result;
+    };
     const auto operationsLimit = 300;
-    if (oldItemsPlain.size() * newItemsPlain.size() / 2 > operationsLimit) {
-        Log::trace("Apply patch operations to much, avoid step by step procesing.");
+    if (oldItemsPlain.size() * newItemsPlain.size() / 2 > operationsLimit
+        || splitters(oldItemsPlain) != splitters(newItemsPlain)) {
+        qDeleteAll(oldItems);
+        qDeleteAll(newItems);
 
-        //
-        // Сперва загружаем содержимое из нового XML в модель через документ
-        //
         const auto oldContent = document()->content();
-        qDebug(oldContent);
-        const auto newContent = dmpController().applyPatch(toXml(), _patch);
-        qDebug(newContent);
-        clearDocument();
-        document()->setContent(newContent);
-        initDocument();
-        //
-        // ... но затем возвращаем предыдущее состояние в документ, чтобы модель могла сформировать
-        //     патч осуществлённого измененеия сравним собственное состояние с состоянием документа
-        //
+        const auto patchedContent = dmpController().applyPatch(toXml(), _patch);
+        beginResetModelTransaction();
+        setDocumentContent(patchedContent);
+        endResetModelTransaction();
+        // Для сохранения патча сравниваем обновлённую модель с исходным документом.
         document()->setContent(oldContent);
         return {};
     }

@@ -257,8 +257,17 @@ void AbstractModel::undoChange(const QByteArray& _undo, const QByteArray& _redo)
 {
     QScopedValueRollback isUndoInProgressRollback(d->isUndoInProgress, true);
 
+    const auto previousContent = document()->content();
     d->undoRedoPosition = applyPatch(_undo);
     saveChanges();
+
+    // Например, при загрузке модель могла снова исправить повреждённую разметку.
+    // Если запись об отмене не появилась, пропускаем только исходное изменение.
+    // Повтор уже применённого патча может повредить соседние фрагменты.
+    if (document()->content() == previousContent) {
+        ++d->undoStep;
+        return;
+    }
 
     d->undoedChanges.append({ _undo, _redo });
     d->undoStep += 2;

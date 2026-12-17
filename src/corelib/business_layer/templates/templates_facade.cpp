@@ -30,6 +30,7 @@
 
 #include <QApplication>
 #include <QDir>
+#include <QSaveFile>
 #include <QStandardItemModel>
 #include <QStandardPaths>
 #include <QString>
@@ -213,19 +214,25 @@ void TemplatesFacade::Implementation::loadTemplates(const QString& _templatesDir
         = [_templatesDir, templatesFolderPath](const QString& _templateName) -> QString {
         const QString defaultTemplatePath
             = QString("%1/%2").arg(templatesFolderPath, _templateName);
-        QFile defaultTemplateFile(defaultTemplatePath);
-        if (!defaultTemplateFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-            return {};
-        }
-
         QFile defaultTemplateRcFile(QString(":/%1/%2").arg(_templatesDir, _templateName));
         if (!defaultTemplateRcFile.open(QIODevice::ReadOnly)) {
             return {};
         }
+        const auto content = defaultTemplateRcFile.readAll();
+        QFile currentTemplate(defaultTemplatePath);
+        if (currentTemplate.open(QIODevice::ReadOnly) && currentTemplate.readAll() == content) {
+            return defaultTemplatePath;
+        }
+        currentTemplate.close();
 
-        defaultTemplateFile.write(defaultTemplateRcFile.readAll());
-        defaultTemplateRcFile.close();
-        defaultTemplateFile.close();
+        // Другой экземпляр редактора может в этот момент читать стили абзацев.
+        // Заменяем файл только после полной записи шаблона.
+        QSaveFile defaultTemplateFile(defaultTemplatePath);
+        if (!defaultTemplateFile.open(QIODevice::WriteOnly)
+            || defaultTemplateFile.write(content) != content.size()
+            || !defaultTemplateFile.commit()) {
+            return defaultTemplateRcFile.fileName();
+        }
         return defaultTemplatePath;
     };
 

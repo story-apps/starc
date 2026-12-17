@@ -61,13 +61,7 @@ protected:
      *       ScalableWrapper и координаты мыши могут несколько искажаться
      */
     void mouseMoveEvent(QMouseEvent* _event) override;
-
-    /**
-     * @brief Дополнительная функция для обработки нажатий самим редактором
-     * @return Обработано ли событие
-     * @note В наследниках необходимо вызывать вручную при необходимости
-     */
-    bool keyPressEventReimpl(QKeyEvent* _event) override;
+    void removeSelection(bool _cut) override;
 
     /**
      * @brief Обрабатываем специфичные ситуации для редактора сценария

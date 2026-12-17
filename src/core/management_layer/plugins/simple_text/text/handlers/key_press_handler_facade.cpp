@@ -121,6 +121,7 @@ AbstractKeyHandler* KeyPressHandlerFacade::handlerFor(TextParagraphType _type)
         return d->headingHandler.data();
     }
 
+    case TextParagraphType::PageSplitter:
     case TextParagraphType::Text: {
         return d->textHandler.data();
     }

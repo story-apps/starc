@@ -286,7 +286,13 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
             auto insertPageSplitter = [&_cursor, this] {
                 const auto& style
                     = documentTemplate().paragraphStyle(TextParagraphType::PageSplitter);
-                _cursor.setBlockFormat(style.blockFormat());
+                // В шаблоне без собственных колонок разделитель всё равно
+                // должен распознаваться при редактировании загруженной таблицы.
+                auto format = style.blockFormat();
+                format.setProperty(TextBlockStyle::PropertyType,
+                                   static_cast<int>(TextParagraphType::PageSplitter));
+                format.setProperty(PageTextEdit::PropertyDontShowCursor, true);
+                _cursor.setBlockFormat(format);
                 _cursor.setBlockCharFormat(style.charFormat());
                 _cursor.setCharFormat(style.charFormat());
             };

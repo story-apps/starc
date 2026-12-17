@@ -278,33 +278,29 @@ void ScriptTextEdit::mouseMoveEvent(QMouseEvent* _event)
     BaseTextEdit::mouseMoveEvent(_event);
 }
 
-bool ScriptTextEdit::keyPressEventReimpl(QKeyEvent* _event)
+void ScriptTextEdit::removeSelection(bool _cut)
 {
-    //
-    // Стандартно обрабатываем в базовом классе
-    //
-    const bool isEventHandled = BaseTextEdit::keyPressEventReimpl(_event);
-    //
-    // ... если это было вырезание и курсор остался в пустом контейнере таблицы, то нужно его
-    //     удалить, чтобы он не оставлял за собой артефакта в виде открывающего/закрывающего блока
-    //
-    if (_event == QKeySequence::Cut) {
-        auto cursor = textCursor();
-        if (cursor.block().text().isEmpty()
-            && BusinessLayer::TextBlockStyle::forCursor(cursor)
-                == BusinessLayer::TextParagraphType::PageSplitter) {
-            if (!cursor.atStart()) {
-                cursor.deletePreviousChar();
-                cursor.movePosition(QTextCursor::PreviousCharacter);
-            } else {
-                cursor.deleteChar();
-                cursor.movePosition(QTextCursor::NextCharacter);
-            }
-            setTextCursor(cursor);
-        }
+    BusinessLayer::TextCursor cursor = textCursor();
+    if (isReadOnly() || !cursor.hasSelection()) {
+        return;
     }
 
-    return isEventHandled;
+    // Вырезание и удаление через меню должны сохранять границы таблиц
+    // так же, как Delete и Backspace.
+    const auto isSplitter = [this](int _position) {
+        return TextBlockStyle::forBlock(document()->findBlock(_position))
+            == BusinessLayer::TextParagraphType::PageSplitter;
+    };
+    if (!cursor.hasComplexSelection() && !isSplitter(cursor.selectionStart())
+        && !isSplitter(cursor.selectionEnd())) {
+        BaseTextEdit::removeSelection(_cut);
+        return;
+    }
+
+    if (_cut) {
+        copy();
+    }
+    cursor.removeCharacters(this);
 }
 
 bool ScriptTextEdit::updateEnteredText(const QKeyEvent* _event)
