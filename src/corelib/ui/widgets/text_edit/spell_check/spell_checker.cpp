@@ -16,6 +16,24 @@ namespace {
  * @brief Тип словаря
  */
 enum class SpellCheckerFileType { Affinity, Indexes, Dictionary };
+
+QByteArray hunspellPath(const QFileInfo& _file)
+{
+#if defined(Q_OS_WIN) && defined(_MSC_VER)
+    // В сборке MSVC Hunspell открывает пути в UTF-8 через WinAPI только с префиксом \\?\.
+    auto path = QDir::toNativeSeparators(_file.absoluteFilePath());
+    if (!path.startsWith("\\\\?\\")) {
+        if (path.startsWith("\\\\")) {
+            path = "\\\\?\\UNC\\" + path.mid(2);
+        } else {
+            path.prepend("\\\\?\\");
+        }
+    }
+    return path.toUtf8();
+#else
+    return QFile::encodeName(_file.absoluteFilePath());
+#endif
+}
 } // namespace
 
 
@@ -110,8 +128,7 @@ void SpellChecker::Implementation::addWordToChecker(const QString& _word) const
     //
     // Преобразуем слово в кодировку словаря и добавляем его в словарный запас
     //
-    const auto encodedWord = checkerTextCodec->fromUnicode(_word);
-    checker->add(encodedWord.constData());
+    checker->add(checkerTextCodec->fromUnicode(_word).toStdString());
 }
 
 
@@ -172,14 +189,12 @@ bool SpellChecker::setSpellingLanguage(const QString& _languageCode)
     //
     // Создаём нового проверяющего
     //
-    d->checker.reset(new Hunspell(affFileInfo.absoluteFilePath().toLocal8Bit().constData(),
-                                  dicFileInfo.absoluteFilePath().toLocal8Bit().constData()));
-    if (d->checker.isNull()) {
-        return false;
-    }
-    //
-    d->checkerTextCodec = QTextCodec::codecForName(d->checker->get_dic_encoding());
+    const auto affPath = hunspellPath(affFileInfo);
+    const auto dicPath = hunspellPath(dicFileInfo);
+    d->checker.reset(new Hunspell(affPath.constData(), dicPath.constData()));
+    d->checkerTextCodec = QTextCodec::codecForName(d->checker->get_dict_encoding().c_str());
     if (d->checkerTextCodec == nullptr) {
+        d->checker.reset();
         return false;
     }
 
@@ -239,9 +254,7 @@ bool SpellChecker::spellCheckWord(const QString& _word) const
     //
     // Преобразуем слово в кодировку словаря и осуществим проверку
     //
-    const auto encodedWordData = d->checkerTextCodec->fromUnicode(correctedWord);
-    const auto encodedWord = encodedWordData.constData();
-    return d->checker->spell(encodedWord);
+    return d->checker->spell(d->checkerTextCodec->fromUnicode(correctedWord).toStdString());
 }
 
 QStringList SpellChecker::suggestionsForWord(const QString& _word) const
@@ -258,27 +271,13 @@ QStringList SpellChecker::suggestionsForWord(const QString& _word) const
     }
 
     //
-    // Получим массив вариантов
+    // Преобразуем варианты исправления из кодировки словаря
     //
-    char** suggestionsArray;
-    const auto encodedWordData = d->checkerTextCodec->fromUnicode(_word);
-    const auto encodedWord = encodedWordData.constData();
-    int suggestionsCount = d->checker->suggest(&suggestionsArray, encodedWord);
-    if (suggestionsCount == 0) {
-        return {};
-    }
-
-    //
-    // Преобразуем массив вариантов в список строк
-    //
+    const auto encodedWord = d->checkerTextCodec->fromUnicode(_word).toStdString();
     QStringList suggestions;
-    for (int suggestionIndex = 0; suggestionIndex < suggestionsCount; suggestionIndex++) {
-        suggestions.append(d->checkerTextCodec->toUnicode(suggestionsArray[suggestionIndex]));
+    for (const auto& suggestion : d->checker->suggest(encodedWord)) {
+        suggestions.append(d->checkerTextCodec->toUnicode(suggestion.c_str()));
     }
-    //
-    // Освобождаем память
-    //
-    d->checker->free_list(&suggestionsArray, suggestionsCount);
     return suggestions;
 }
 

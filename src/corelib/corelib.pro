@@ -82,12 +82,16 @@ mac:LIBS += -lz
 #
 # Подключаем библиотеку HUNSPELL
 #
+DEFINES += HUNSPELL_STATIC
 LIBS += -L$$LIBSDIR/ -lhunspell
-win32-msvc*:QMAKE_LFLAGS += /WHOLEARCHIVE:$$LIBSDIR/hunspell.lib
+win32-msvc* {
+    PRE_TARGETDEPS += $$LIBSDIR/hunspell.lib
+} else {
+    PRE_TARGETDEPS += $$LIBSDIR/libhunspell.a
+}
 
 INCLUDEPATH += $$PWD/../3rd_party/hunspell/src
 DEPENDPATH += $$PWD/../3rd_party/hunspell
-PRE_TARGETDEPS += $$PWD/../3rd_party/hunspell
 #
 
 #
