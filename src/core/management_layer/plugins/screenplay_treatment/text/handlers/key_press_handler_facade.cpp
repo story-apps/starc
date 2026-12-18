@@ -62,6 +62,8 @@ KeyPressHandlerFacade* KeyPressHandlerFacade::instance(ScreenplayTreatmentEdit* 
     static QHash<ScreenplayTreatmentEdit*, KeyPressHandlerFacade*> instances;
     if (!instances.contains(_editor)) {
         instances.insert(_editor, new KeyPressHandlerFacade(_editor));
+        QObject::connect(_editor, &QObject::destroyed,
+                         [_editor] { delete instances.take(_editor); });
     }
 
     return instances.value(_editor);
