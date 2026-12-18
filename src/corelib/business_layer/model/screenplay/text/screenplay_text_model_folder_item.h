@@ -50,6 +50,14 @@ public:
     qreal eighths() const;
 
     /**
+     * @brief Отложить пересчёт итогов до завершения внешнего пакета
+     */
+    /** @{ */
+    void beginTotalsBatch();
+    void endTotalsBatch();
+    /** @} */
+
+    /**
      * @brief Определяем интерфейс получения данных папки
      */
     QVariant data(int _role) const override;

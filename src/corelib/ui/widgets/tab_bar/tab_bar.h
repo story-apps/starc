@@ -20,6 +20,11 @@ public:
     void setFixed(bool fixed);
 
     /**
+     *  @brief Разрешить перенос вкладок после удержания левой кнопки мыши
+     */
+    void setMovable(bool _movable);
+
+    /**
      * @brief Количество вкладок
      */
     int count() const;
@@ -82,6 +87,11 @@ signals:
      * @brief Изменилась текущая вкладка
      */
     void currentIndexChanged(int _currentIndex, int _previousIndex);
+
+    /**
+     *  @brief Вкладка перемещена; индексы включают скрытые вкладки
+     */
+    void tabMoved(int _from, int _to);
 
     /**
      * @brief Нажата кнопка активной вкладки

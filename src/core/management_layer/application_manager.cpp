@@ -33,6 +33,7 @@
 #include <data_layer/storage/document_image_storage.h>
 #endif
 
+#include <business_layer/export/export_options.h>
 #include <business_layer/model/abstract_model.h>
 #include <client/crash_report_database.h>
 #include <client/crashpad_client.h>
@@ -208,6 +209,11 @@ public:
      * @brief Настроить параметры автосохранения
      */
     void configureAutoSave();
+
+    /**
+     * @brief Проверить доступ к папке с бекапами
+     */
+    void checkBackupsFolderAccess();
 
     /**
      * @brief Показать контент приложения
@@ -1211,6 +1217,50 @@ void ApplicationManager::Implementation::configureAutoSave()
     }
 }
 
+void ApplicationManager::Implementation::checkBackupsFolderAccess()
+{
+#ifdef Q_OS_MACOS
+    if (!settingsValue(DataStorageLayer::kApplicationSaveBackupsKey).toBool()) {
+        return;
+    }
+
+    const auto folder = settingsValue(DataStorageLayer::kApplicationBackupsFolderKey).toString();
+    QString folderAccessError;
+    const auto hasAccess = PlatformHelper::isFolderAccessible(folder, &folderAccessError);
+    if (hasAccess) {
+        return;
+    }
+
+    Log::warning(QStringLiteral("[ApplicationManager] Backups folder access check failed: %1")
+                     .arg(folderAccessError));
+    auto dialog = new Dialog(applicationView);
+    dialog->setContentMaximumWidth(Ui::DesignSystem::dialog().normalWidth());
+    dialog->showDialog(
+        tr("Can't access the backups folder"),
+        tr("Backups folder: %1\n"
+           "System error: %2\n\n"
+           "To properly save backups Story Architect should have access to the backups folder. In "
+           "macOS System Settings, go to Privacy & Security → Files and Folders and check Story "
+           "Architect's access. You can also choose another folder in Story Architect's "
+           "backup settings.")
+            .arg(QDir::toNativeSeparators(folder), folderAccessError),
+        { { 0, tr("Close"), Dialog::RejectButton },
+          { 1, tr("Open System Settings"), Dialog::AcceptButton } });
+    connect(dialog, &Dialog::finished, dialog, [dialog](const Dialog::ButtonInfo& _button) {
+        if (_button.type == Dialog::AcceptButton) {
+            const QUrl filesAndFolders(
+                QStringLiteral("x-apple.systempreferences:com.apple.preference.security?"
+                               "Privacy_FilesAndFolders"));
+            if (!QDesktopServices::openUrl(filesAndFolders)) {
+                QDesktopServices::openUrl(QUrl(QStringLiteral("x-apple.systempreferences:")));
+            }
+        }
+        dialog->hideDialog();
+    });
+    connect(dialog, &Dialog::disappeared, dialog, &Dialog::deleteLater);
+#endif
+}
+
 void ApplicationManager::Implementation::showContent()
 {
     //
@@ -1771,7 +1821,8 @@ void ApplicationManager::Implementation::saveChanges()
     if (projectsManager->currentProject()->projectType()
         == BusinessLayer::ProjectType::LocalShadow) {
         exportManager->exportDocument(projectManager->firstScriptModel(),
-                                      projectsManager->currentProject()->path());
+                                      projectsManager->currentProject()->path(),
+                                      BusinessLayer::ExportFileFormat::Fountain);
     }
 
     //
@@ -1804,16 +1855,9 @@ void ApplicationManager::Implementation::saveChanges()
         auto backupWatcher = new QFutureWatcher<BackupBuilder::BackupResult>(q);
         QObject::connect(
             backupWatcher, &QFutureWatcher<BackupBuilder::BackupResult>::finished, q,
-            [this, backupWatcher] {
+            [backupWatcher] {
                 const auto result = backupWatcher->result();
                 backupWatcher->deleteLater();
-                for (const auto& diagnostic : result.diagnostics) {
-                    if (result.success) {
-                        Log::info(diagnostic);
-                    } else {
-                        Log::warning(diagnostic);
-                    }
-                }
                 if (result.success) {
                     Log::info(QStringLiteral("[ApplicationManager] Backup creation succeded: %1")
                                   .arg(result.status));
@@ -1822,11 +1866,6 @@ void ApplicationManager::Implementation::saveChanges()
 
                 Log::warning(QStringLiteral("[ApplicationManager] Backup creation failed: %1")
                                  .arg(result.status));
-                const auto taskId = QUuid::createUuid().toString();
-                TaskBar::addTask(taskId);
-                TaskBar::setTaskTitle(taskId, result.status);
-                TaskBar::setTaskHasProgress(taskId, false);
-                QTimer::singleShot(15000, q, [taskId] { TaskBar::finishTask(taskId); });
             });
         backupWatcher->setFuture(QtConcurrent::run(
             BackupBuilder::save, projectsManager->currentProject()->path(),
@@ -2467,6 +2506,13 @@ void ApplicationManager::Implementation::goToEditCurrentProject(bool _afterProje
     //
     writingSessionManager->startSession(currentProject->uuid(), currentProject->name());
 
+    //
+    // Перенастраиваем конфиги плагинов, чтобы подгрузить настройки актуальные для сессии
+    //
+    if (const auto sessionKeys = settingsSessionKeys(); !sessionKeys.isEmpty()) {
+        pluginsBuilder.reconfigureAll(sessionKeys);
+    }
+
 #ifdef PRINT_DOCUMENT_HISTORY
     const QUuid uuid("{951996cf-1432-4254-a675-5c7f7f28b771}");
     //
@@ -2552,7 +2598,15 @@ void ApplicationManager::Implementation::closeCurrentProject()
 
     writingSessionManager->finishSession();
 
-    DataStorageLayer::StorageFacade::settingsStorage()->resetSession();
+    //
+    // Сбрасываем параметры сессии и перенастраиваем плагины, чтобы они не тянули старые настройки
+    // для новых сессий работы с проектами
+    //
+    const auto lastSessionKeys = settingsSessionKeys();
+    resetSettingsSession();
+    if (!lastSessionKeys.isEmpty()) {
+        pluginsBuilder.reconfigureAll(lastSessionKeys);
+    }
 
     markChangesSaved(true);
     updateWindowTitle();
@@ -3003,6 +3057,11 @@ void ApplicationManager::exec(const QString& _fileToOpenPath)
             // Настройка
             //
             d->configureAutoSave();
+
+            //
+            // Проверяем доступ к папке бекапов
+            //
+            d->checkBackupsFolderAccess();
 
             //
             // Отображение
@@ -3614,7 +3673,10 @@ void ApplicationManager::initConnections()
                 d->menuView->setHasUnreadNotifications(_hasUnreadNotifications);
             });
     connect(d->menuView, &Ui::MenuView::showDevVersionsChanged, d->notificationsManager.data(),
-            &NotificationsManager::setShowDevVersions);
+            [this](bool _show) {
+                d->accountManager->setShowDevUpdates(_show);
+                d->notificationsManager->setShowDevVersions(_show);
+            });
     connect(d->menuView, &Ui::MenuView::notificationsPressed, d->notificationsManager.data(),
             &NotificationsManager::markAllRead);
     //
@@ -3694,6 +3756,8 @@ void ApplicationManager::initConnections()
                 d->menuView->setAvatar(ImageHelper::imageFromBytes(_accountInfo.avatar));
                 d->menuView->setAccountName(_accountInfo.name);
                 d->menuView->setAccountEmail(_accountInfo.email);
+                d->menuView->setShowDevVersions(_accountInfo.showDevUpdates);
+                d->notificationsManager->setShowDevVersions(_accountInfo.showDevUpdates);
                 d->projectsManager->setProjectsInCloudCanBeCreated(
                     true,
                     (_accountInfo.subscriptions.isEmpty()
@@ -4182,15 +4246,38 @@ void ApplicationManager::initConnections()
     //
     connect(d->projectManager.data(), &ProjectManager::sendDocumentToReviewRequested,
             d->cloudServiceManager.data(),
-            [this](const QUuid& _documentUuid, const QString& _draftName, const QString& _comment) {
+            [this](const QUuid& _documentUuid, const QString& _draftName, const QUuid& _draftUuid,
+                   const QString& _comment) {
                 const auto currentProject = d->projectsManager->currentProject();
                 if (currentProject == nullptr || currentProject->isLocal()) {
                     return;
                 }
 
-                d->cloudServiceManager->sendDocumentToReview(currentProject->id(), _documentUuid,
-                                                             _draftName, _comment);
+                //
+                // Экспортируем сценарий, чтобы отправить его вместе с уведомлением
+                //
+                QByteArray documentData;
+                QTemporaryFile document;
+                if (!document.open()) {
+                    Log::warning("Can't create temporary file for script exporting");
+                } else {
+                    const auto includeTitlePage = false;
+                    d->exportManager->exportDocument(
+                        d->projectManager->documentModel(_draftUuid), document.fileName(),
+                        BusinessLayer::ExportFileFormat::Docx, includeTitlePage);
+                    documentData = document.readAll();
+                    document.remove();
+                }
 
+                //
+                // Собственно отправляем уведомление в сервис
+                //
+                d->cloudServiceManager->sendDocumentToReview(currentProject->id(), _documentUuid,
+                                                             _draftName, _comment, documentData);
+
+                //
+                // Сигнализируем пользователю о том, что документ отправлен на проверку
+                //
                 const auto taskId = "project-sent-for-review";
                 TaskBar::addTask(taskId);
                 TaskBar::setTaskTitle(taskId, tr("Screenplay sent for reveiw"));

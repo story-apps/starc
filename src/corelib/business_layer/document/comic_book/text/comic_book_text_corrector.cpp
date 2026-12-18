@@ -369,13 +369,6 @@ void ComicBookTextCorrector::Implementation::updateBlocksVisibility(int _from, i
                 isFirstBlockAfterInvisible = false;
             }
             //
-            // ... если блоку нужно настроить видимость, запустим операцию изменения
-            //
-            if (isTextChanged == false) {
-                isTextChanged = true;
-                cursor.beginEditBlock();
-            }
-            //
             // ... уберём отступы у скрытых блоков, чтобы они не ломали компоновку документа
             //
             if (!isBlockShouldBeVisible) {
@@ -398,13 +391,23 @@ void ComicBookTextCorrector::Implementation::updateBlocksVisibility(int _from, i
                                                    : paragraphStyleBlockFormat.pageBreakPolicy());
             }
             //
-            // ... применим настроенный стиль блока
+            // ... если блоку нужно настроить видимость, запустим операцию изменения
             //
-            cursor.setBlockFormat(blockFormat);
-            //
-            // ... собственно настраиваем видимость
-            //
-            block.setVisible(isBlockShouldBeVisible);
+            if (block.isVisible() != isBlockShouldBeVisible
+                || cursor.blockFormat() != blockFormat) {
+                if (!isTextChanged) {
+                    cursor.beginEditBlock();
+                    isTextChanged = true;
+                }
+                //
+                // ... применим настроенный стиль блока
+                //
+                cursor.setBlockFormat(blockFormat);
+                //
+                // ... собственно настраиваем видимость
+                //
+                block.setVisible(isBlockShouldBeVisible);
+            }
         }
 
         if (isFirstVisibleBlock && isBlockShouldBeVisible) {

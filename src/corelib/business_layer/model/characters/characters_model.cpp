@@ -215,10 +215,11 @@ QVector<CharacterModel*> CharactersModel::characters(const QString& _name) const
     return characters;
 }
 
-void CharactersModel::createCharactersGroup(const QUuid& _groupId)
+void CharactersModel::createCharactersGroup(const QUuid& _groupId, const QRectF& _rect)
 {
     CharactersGroup group{ _groupId };
     group.name = tr("New group");
+    group.rect = _rect;
     d->charactersGroups.append(group);
     emit charactersGroupAdded(group);
 }

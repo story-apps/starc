@@ -4,7 +4,8 @@
 
 namespace BusinessLayer {
 class AbstractModel;
-}
+enum class ExportFileFormat;
+} // namespace BusinessLayer
 
 namespace ManagementLayer {
 
@@ -32,7 +33,8 @@ public:
     /**
      * @brief Экспортировать заданный документ в заданный файл
      */
-    void exportDocument(BusinessLayer::AbstractModel* _model, const QString& _filePath);
+    void exportDocument(BusinessLayer::AbstractModel* _model, const QString& _filePath,
+                        BusinessLayer::ExportFileFormat _format, bool _includeTitlePage = true);
 
 private:
     class Implementation;

@@ -31,6 +31,11 @@ public:
     int resetModelTransationsCounter = 0;
 
     /**
+     * @brief Счётчик транзакций операции изменение строк
+     */
+    int changeRowsTransactionCounter = 0;
+
+    /**
      * @brief Загрузчик фотографий
      */
     AbstractImageWrapper* imageWrapper = nullptr;
@@ -213,13 +218,9 @@ void AbstractModel::saveChanges()
     const auto documentContent = d->document->content();
     const auto content = toXml();
     //
-    const QByteArray undoPatch = d->dmpController.makePatch(content, documentContent);
-    if (undoPatch.isEmpty()) {
-        return;
-    }
-    //
-    const QByteArray redoPatch = d->dmpController.makePatch(documentContent, content);
-    if (redoPatch.isEmpty()) {
+    const auto [undoPatch, redoPatch]
+        = d->dmpController.makeUndoRedoPatches(documentContent, content);
+    if (undoPatch.isEmpty() || redoPatch.isEmpty()) {
         return;
     }
 
@@ -257,17 +258,8 @@ void AbstractModel::undoChange(const QByteArray& _undo, const QByteArray& _redo)
 {
     QScopedValueRollback isUndoInProgressRollback(d->isUndoInProgress, true);
 
-    const auto previousContent = document()->content();
     d->undoRedoPosition = applyPatch(_undo);
     saveChanges();
-
-    // Например, при загрузке модель могла снова исправить повреждённую разметку.
-    // Если запись об отмене не появилась, пропускаем только исходное изменение.
-    // Повтор уже применённого патча может повредить соседние фрагменты.
-    if (document()->content() == previousContent) {
-        ++d->undoStep;
-        return;
-    }
 
     d->undoedChanges.append({ _undo, _redo });
     d->undoStep += 2;
@@ -315,6 +307,7 @@ bool AbstractModel::mergeDocumentChanges(const QByteArray _content,
     }
 
     auto newContent = _content.isEmpty() ? toXml() : _content;
+    int failedPatchesAmount = 0;
     for (const auto& patch : _patches) {
         auto patchedContent = d->dmpController.applyPatch(newContent, patch);
 
@@ -327,6 +320,14 @@ bool AbstractModel::mergeDocumentChanges(const QByteArray _content,
             //
             Log::warning("[AbstractModel] Can't apply patch for document: Patch is\n\n%1\n",
                          qUtf8Printable(QByteArray::fromPercentEncoding(patch)));
+            //
+            // ... если не удалось применить более одного патча - такой результат нас не устраивает
+            //
+            ++failedPatchesAmount;
+            if (failedPatchesAmount > 1) {
+                return false;
+            }
+
             continue;
         }
 
@@ -402,10 +403,7 @@ void AbstractModel::applyDocumentChanges(const QVector<QByteArray>& _patches)
 
 QPair<QByteArray, QByteArray> AbstractModel::adoptDocumentChanges(const QByteArray& _content)
 {
-    const auto content = toXml();
-    const auto undoPatch = d->dmpController.makePatch(content, _content);
-    const auto redoPatch = d->dmpController.makePatch(_content, content);
-    return { undoPatch, redoPatch };
+    return d->dmpController.makeUndoRedoPatches(_content, toXml());
 }
 
 bool AbstractModel::isChangesApplyingInProcess() const
@@ -453,25 +451,37 @@ QVariant AbstractModel::data(const QModelIndex& _index, int _role) const
 
 void AbstractModel::beginChangeRows()
 {
-    emit rowsAboutToBeChanged();
+    const auto needStartChangeRowsTransaction = d->changeRowsTransactionCounter == 0;
+    ++d->changeRowsTransactionCounter;
+
+    if (needStartChangeRowsTransaction) {
+        emit rowsAboutToBeChanged();
+    }
 }
 
 void AbstractModel::endChangeRows()
 {
-    emit rowsChanged();
+    Q_ASSERT(d->changeRowsTransactionCounter > 0);
+    --d->changeRowsTransactionCounter;
+
+    if (d->changeRowsTransactionCounter == 0) {
+        emit rowsChanged();
+    }
 }
 
 void AbstractModel::beginResetModelTransaction()
 {
-    if (d->resetModelTransationsCounter == 0) {
+    const auto needStartResetModelTransaction = d->resetModelTransationsCounter == 0;
+    ++d->resetModelTransationsCounter;
+
+    if (needStartResetModelTransaction) {
         beginResetModel();
     }
-
-    ++d->resetModelTransationsCounter;
 }
 
 void AbstractModel::endResetModelTransaction()
 {
+    Q_ASSERT(d->resetModelTransationsCounter > 0);
     --d->resetModelTransationsCounter;
 
     if (d->resetModelTransationsCounter == 0) {

@@ -109,14 +109,14 @@ class Obstacle
 
         // Defined in visibility.cpp:
         void computeVisibilityNaive(void);
-        void computeVisibilitySweep(void);
+        void computeVisibilitySweep(bool translating);
        
         virtual void outputCode(FILE *fp) const = 0;
         void makeActive(void);
         void makeInactive(void);
         bool isActive(void) const;
         void updatePinPolyLineVisibility(void);
-        void removeFromGraph(void);
+        void removeFromGraph(bool translating = false);
         Point shapeCentre(void);
 
         VertInf *getPointVertex(const Point& point);

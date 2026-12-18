@@ -163,24 +163,7 @@ void TextModelGroupItem::resetNumber()
 
 bool TextModelGroupItem::setNumber(int _number, const QString& _followNumber)
 {
-    if (childCount() == 0) {
-        return false;
-    }
-
-    bool hasContent = false;
-    for (int childIndex = 0; childIndex < childCount(); ++childIndex) {
-        const auto child = childAt(childIndex);
-        if (child->type() != TextModelItemType::Text) {
-            continue;
-        }
-
-        const auto textItemChild = static_cast<const TextModelTextItem*>(child);
-        if (!textItemChild->isCorrection()) {
-            hasContent = true;
-            break;
-        }
-    }
-    if (!hasContent) {
+    if (!hasNumberableContent()) {
         return false;
     }
 
@@ -217,24 +200,7 @@ bool TextModelGroupItem::setNumber(int _number, const QString& _followNumber)
 
 void TextModelGroupItem::setCustomNumber(const QString& _customNumber, bool _isEatNumber)
 {
-    if (childCount() == 0) {
-        return;
-    }
-
-    bool hasContent = false;
-    for (int childIndex = 0; childIndex < childCount(); ++childIndex) {
-        const auto child = childAt(childIndex);
-        if (child->type() != TextModelItemType::Text) {
-            continue;
-        }
-
-        const auto textItemChild = static_cast<const TextModelTextItem*>(child);
-        if (!textItemChild->isCorrection()) {
-            hasContent = true;
-            break;
-        }
-    }
-    if (!hasContent) {
+    if (!hasNumberableContent()) {
         return;
     }
 
@@ -522,8 +488,17 @@ void TextModelGroupItem::readContent(QXmlStreamReader& _contentReader)
 
     currentTag = readCustomContent(_contentReader);
 
+    //
+    // Пропускаем всё, пока не дойдём до контента
+    //
+    while (currentTag != xml::kContentTag && !_contentReader.atEnd()) {
+        currentTag = xml::readNextElement(_contentReader);
+    }
+
+    bool isChangesHandled = false;
     if (currentTag == xml::kContentTag) {
         xml::readNextElement(_contentReader); // next item
+        QVector<AbstractModelItem*> children;
         do {
             currentTag = _contentReader.name();
 
@@ -547,21 +522,32 @@ void TextModelGroupItem::readContent(QXmlStreamReader& _contentReader)
             //
             else if (textGroupTypeFromString(currentTag.toString()) != TextGroupType::Undefined) {
                 auto item = model()->createGroupItem(_contentReader);
-                appendItem(item);
+                children.append(item);
             } else if (currentTag == xml::kSplitterTag) {
                 auto item = model()->createSplitterItem(_contentReader);
-                appendItem(item);
+                children.append(item);
             } else {
                 auto item = model()->createTextItem(_contentReader);
-                appendItem(item);
+                children.append(item);
             }
         } while (!_contentReader.atEnd());
+
+        //
+        // Добавляем детей сразу пачкой, чтобы все внутренние вычисления инициируемые данным
+        // событием выполнялись пакетно
+        //
+        if (!children.isEmpty()) {
+            appendItems(children);
+            isChangesHandled = true; // appendItems уже вызвал handleChange()
+        }
     }
 
     //
     // Соберём заголовок, текст группы и прочие параметры
     //
-    handleChange();
+    if (!isChangesHandled) {
+        handleChange();
+    }
 }
 
 QByteArray TextModelGroupItem::toXml() const
@@ -745,6 +731,18 @@ void TextModelGroupItem::setInlineNotesSize(int _size)
 void TextModelGroupItem::setReviewMarksSize(int _size)
 {
     d->reviewMarksSize = _size;
+}
+
+bool TextModelGroupItem::hasNumberableContent() const
+{
+    for (int row = 0; row < childCount(); ++row) {
+        const auto child = childAt(row);
+        if (child->type() == TextModelItemType::Text
+            && !static_cast<const TextModelTextItem*>(child)->isCorrection()) {
+            return true;
+        }
+    }
+    return false;
 }
 
 } // namespace BusinessLayer

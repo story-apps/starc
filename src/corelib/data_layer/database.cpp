@@ -132,6 +132,13 @@ void Database::setCurrentFile(const QString& _databaseFileName)
 
 void Database::closeCurrentFile()
 {
+    //
+    // Перед закрытием файла откатываем изменения, которые в нём были запущены
+    //
+    while (s_openedTransactions > 0) {
+        rollback();
+    }
+
     if (QSqlDatabase::contains(s_connectionName)) {
         QSqlDatabase::removeDatabase(s_connectionName);
     }
@@ -222,8 +229,9 @@ void Database::open(QSqlDatabase& _database, const QString& _connectionName,
     _database.setDatabaseName(_databaseName);
     _database.open();
 
-    Database::States states = checkState(_database);
+    configurePragmas(_database);
 
+    Database::States states = checkState(_database);
     if (!states.testFlag(SchemeFlag))
         createTables(_database);
     if (!states.testFlag(IndexesFlag))
@@ -234,6 +242,26 @@ void Database::open(QSqlDatabase& _database, const QString& _connectionName,
         updateDatabase(_database);
 
     validateDatabase(_database);
+}
+
+void Database::configurePragmas(QSqlDatabase& _database)
+{
+    QSqlQuery query(_database);
+
+    //
+    // WAL выносит изменения в отдельный лог, благодаря чему чтения не блокируются записью так
+    // агрессивно, как в rollback journal
+    //
+    query.exec("PRAGMA journal_mode=WAL;");
+    //
+    // MEMORY запретит создание временных файлов на диске
+    //
+    query.exec("PRAGMA temp_store = MEMORY;");
+    //
+    // busy_timeout заставляет SQLite подождать освобождения блокировки, вместо мгновенной ошибки
+    // "database is locked" при конкурирующих операциях
+    //
+    query.exec(QString("PRAGMA busy_timeout=%1;").arg(5000));
 }
 
 // Проверка состояния базы данных

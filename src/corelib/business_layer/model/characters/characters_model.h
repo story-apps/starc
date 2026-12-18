@@ -89,7 +89,7 @@ public:
     /**
      * @brief Группы персонажей
      */
-    void createCharactersGroup(const QUuid& _groupId);
+    void createCharactersGroup(const QUuid& _groupId, const QRectF& _rect = {});
     void updateCharactersGroup(const CharactersGroup& _group);
     void removeCharactersGroup(const QUuid& _groupId);
     QVector<CharactersGroup> charactersGroups() const;

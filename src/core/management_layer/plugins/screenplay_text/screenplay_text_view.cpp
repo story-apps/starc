@@ -678,7 +678,7 @@ void ScreenplayTextView::Implementation::showParametersFor(BusinessLayer::TextMo
         itemParametersView->setColor(sceneItem->color());
         itemParametersView->setTitle(sceneItem->title());
         itemParametersView->setHeading(sceneItem->heading());
-        itemParametersView->setAdditionalCharacters(sceneItem->additionalCharacters());
+        itemParametersView->setCustomCharacters(sceneItem->customCharacters());
         itemParametersView->setBeats(sceneItem->beats());
         itemParametersView->setStoryDay(sceneItem->storyDay(),
                                         model->dictionariesModel()->storyDays());
@@ -1134,7 +1134,7 @@ ScreenplayTextView::ScreenplayTextView(QWidget* _parent)
                 textItem->setText(_heading);
                 d->model->updateItem(textItem);
             });
-    connect(d->itemParametersView, &CardItemParametersView::additionalCharactersChanged, this,
+    connect(d->itemParametersView, &CardItemParametersView::customCharactersChanged, this,
             [this, findCurrentModelItem](const QString& _characters) {
                 auto item = findCurrentModelItem();
                 if (item == nullptr || item->type() != BusinessLayer::TextModelItemType::Group) {
@@ -1148,8 +1148,25 @@ ScreenplayTextView::ScreenplayTextView(QWidget* _parent)
 
                 auto sceneItem = static_cast<BusinessLayer::ScreenplayTextModelSceneItem*>(item);
 
-                sceneItem->setAdditionalCharacters(_characters);
+                sceneItem->setCustomCharacters(_characters);
                 d->model->updateItem(sceneItem);
+            });
+    connect(d->itemParametersView, &CardItemParametersView::requestDefaultSceneCharacters, this,
+            [this, findCurrentModelItem] {
+                auto item = findCurrentModelItem();
+                if (item == nullptr || item->type() != BusinessLayer::TextModelItemType::Group) {
+                    return;
+                }
+
+                for (auto index = 0; index < item->childCount(); ++index) {
+                    auto textItem
+                        = static_cast<BusinessLayer::TextModelTextItem*>(item->childAt(index));
+                    if (textItem->paragraphType()
+                        == BusinessLayer::TextParagraphType::SceneCharacters) {
+                        d->itemParametersView->setCustomCharacters(textItem->text());
+                        break;
+                    }
+                }
             });
     connect(d->itemParametersView, &CardItemParametersView::descriptionChanged, this,
             [this, findCurrentModelItem](const QString& _description) {
@@ -1823,6 +1840,8 @@ void ScreenplayTextView::reconfigure(const QStringList& _changedSettingsKeys)
             toBool(kComponentsScreenplayEditorCorrectSceneCharactersKey),
             toBool(kComponentsScreenplayEditorContinueDialogueKey),
             toBool(kComponentsScreenplayEditorCorrectTextOnPageBreaksKey));
+        d->itemParametersView->setCustomCharactersVisible(
+            toBool(kComponentsScreenplayEditorCorrectSceneCharactersKey));
     }
     if (_changedSettingsKeys.isEmpty()
         || contains(kComponentsScreenplayEditorShowCharacterSuggestionsInEmptyBlockKey)) {

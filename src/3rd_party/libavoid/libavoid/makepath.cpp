@@ -116,6 +116,11 @@ class AStarPathPrivate
             ANode *nodes = m_available_nodes[m_available_array_index];
             ANode *newNode = &(nodes[m_available_node_index++]);
             *newNode = node;
+            // The first node for this vertex enters either Pending or Done.
+            if (node.inf->aStarPendingNodes.empty() && node.inf->aStarDoneNodes.empty())
+            {
+                m_touched_vertices.push_back(node.inf);
+            }
             if (addToPending)
             {
                 node.inf->aStarPendingNodes.push_back(newNode);
@@ -131,6 +136,7 @@ class AStarPathPrivate
         double estimatedCost(ConnRef *lineRef, const Point *last,
                 const Point& curr) const;
 
+        std::vector<VertInf *> m_touched_vertices;
         std::vector<ANode *> m_available_nodes;
         size_t m_available_array_size;
         size_t m_available_array_index;
@@ -1310,8 +1316,8 @@ void AStarPathPrivate::search(ConnRef *lineRef, VertInf *src, VertInf *tar, Vert
                 if ( !( (bestNodeInf == lineRef->src()) &&
                         lineRef->src()->id.isDummyPinHelper()
                       ) &&
-                     !( node.inf->hasNeighbour(lineRef->dst(), isOrthogonal) &&
-                        lineRef->dst()->id.isDummyPinHelper())
+                     !( lineRef->dst()->id.isDummyPinHelper() &&
+                        lineRef->dst()->hasNeighbour(node.inf, isOrthogonal))
                       )
                 {
                     // Don't check connection pins if they don't have the 
@@ -1540,14 +1546,13 @@ void AStarPathPrivate::search(ConnRef *lineRef, VertInf *src, VertInf *tar, Vert
         }
     }
 
-    // Cleanup lists used to store Done and Pending sets for each vertex.
-    VertInf *endVert = router->vertices.end();
-    for (VertInf *k = router->vertices.connsBegin(); k != endVert;
-            k = k->lstNext)
+    // Most searches visit only a fraction of the visibility graph.
+    for (VertInf *vertex : m_touched_vertices)
     {
-        k->aStarDoneNodes.clear();
-        k->aStarPendingNodes.clear();
+        vertex->aStarDoneNodes.clear();
+        vertex->aStarPendingNodes.clear();
     }
+    m_touched_vertices.clear();
 }
 
 

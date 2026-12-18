@@ -5,9 +5,7 @@
 #include <business_layer/chronometry/chronometer.h>
 #include <business_layer/model/screenplay/screenplay_information_model.h>
 #include <business_layer/templates/screenplay_template.h>
-#include <business_layer/templates/templates_facade.h>
 #include <domain/document_object.h>
-#include <utils/helpers/text_helper.h>
 #include <utils/tools/run_once.h>
 
 
@@ -51,6 +49,10 @@ qreal ScreenplayTextModelTextItem::eighths() const
 
 void ScreenplayTextModelTextItem::updateCounters(bool _force)
 {
+    if (!_force && !isCountersDirty()) {
+        return;
+    }
+
     auto canRun = RunOnce::tryRun(Q_FUNC_INFO);
     if (!canRun) {
         return;
@@ -64,47 +66,27 @@ void ScreenplayTextModelTextItem::updateCounters(bool _force)
     }
 
     //
-    // Если это не принудительное оновление счётчиков и элемент не менялся после последнего подсчёта
-    // счётчиков, не делаем лишнюю работу
-    //
-    if (!_force
-        && (wordsCount() != 0 || charactersCount() != QPair<int, int>()
-            || d->duration != std::chrono::milliseconds{ 0 })
-        && !isChanged()) {
-        return;
-    }
-
-    //
     // Считаем
     //
-    const auto currentWordsCount = TextHelper::wordsCount(text());
-    //
-    const auto charactersCountFirst = text().length() - text().count(' ');
-    const auto charactersCountSecond
-        = text().length() + 1; // всегда добавляем единичку за перенос строки
+    const bool isCountsChanged = updateTextCounts(_force);
     //
     const auto screenplayModel = qobject_cast<const ScreenplayTextModel*>(model());
     Q_ASSERT(screenplayModel);
-    const auto duration = ScreenplayChronometer::duration(
-        paragraphType(), text(), screenplayModel->informationModel()->templateId(),
-        screenplayModel->informationModel()->chronometerOptions());
-    const auto eighths = ScreenplayChronometer::eighths(
-        paragraphType(), text(), screenplayModel->informationModel()->templateId(),
-        screenplayModel->informationModel()->chronometerOptions());
+    const auto information = screenplayModel->informationModel();
+    const auto counters = ScreenplayChronometer::counters(
+        paragraphType(), text(), information->templateId(), information->chronometerOptions());
+    const auto duration = counters.duration;
+    const auto eighths = counters.eighths;
 
     //
     // Если не было изменений, то и ладно, выходим тогда
     //
-    if (wordsCount() == currentWordsCount
-        && charactersCount() == QPair<int, int>(charactersCountFirst, charactersCountSecond)
-        && d->duration == duration && qFuzzyCompare(d->eighths, eighths)) {
+    if (!isCountsChanged && d->duration == duration && qFuzzyCompare(d->eighths, eighths)) {
         return;
     }
 
     d->duration = duration;
     d->eighths = eighths;
-    setWordsCount(currentWordsCount);
-    setCharactersCount(QPair<int, int>(charactersCountFirst, charactersCountSecond));
 
     //
     // Помечаем изменённым для пересчёта счетчиков в родительском элементе

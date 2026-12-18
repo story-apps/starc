@@ -33,6 +33,7 @@
 #include <list>
 #include <utility>
 #include <string>
+#include <vector>
 
 #include "libavoid/dllexport.h"
 #include "libavoid/connector.h"
@@ -767,7 +768,7 @@ class AVOID_EXPORT Router {
 
         // Processes the actions list for the transaction.  You shouldn't
         // need to cal this.  Instead use processTransaction().
-        void processActions(void);
+        void processActions(bool translating);
         
         void deleteCluster(ClusterRef *cluster);
         void attachedShapes(IntList &shapes, const unsigned int shapeId,
@@ -847,7 +848,8 @@ class AVOID_EXPORT Router {
         void adjustClustersWithAdd(const PolygonInterface& poly, 
                 const int p_cluster);
         void adjustClustersWithDel(const int p_cluster);
-        void rerouteAndCallbackConnectors(void);
+        void rerouteAndCallbackConnectors(const std::vector<Box>& changedAreas);
+        bool canReusePinRoute(const ConnRef *conn, const std::vector<Box>& changedAreas) const;
         void improveCrossings(void);
 
         ActionInfoList actionList;

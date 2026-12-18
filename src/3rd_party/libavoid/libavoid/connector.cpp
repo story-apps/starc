@@ -987,7 +987,15 @@ bool ConnRef::generatePath(void)
     {
         if (m_router->InvisibilityGrph && (m_type == ConnType_PolyLine))
         {
-            // TODO: Again, we could know this edge without searching.
+            // Pin helper edges are destroyed at the end of this search.
+            // Subscribing to them would invalidate every pin-to-pin route
+            // immediately. The router checks these endpoints at transaction
+            // time, while real visibility edges still notify us as usual.
+            if (isDummyAtEnd.first && isDummyAtEnd.second &&
+                    (i == 1 || i + 1 == vertices.size()))
+            {
+                continue;
+            }
             EdgeInf *edge = EdgeInf::existingEdge(vertices[i - 1], vertices[i]);
             if (edge) {
                 edge->addConn(m_reroute_flag_ptr);

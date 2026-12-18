@@ -183,10 +183,11 @@ QVector<WorldModel*> WorldsModel::worlds(const QString& _name) const
     return worlds;
 }
 
-void WorldsModel::createWorldsGroup(const QUuid& _groupId)
+void WorldsModel::createWorldsGroup(const QUuid& _groupId, const QRectF& _rect)
 {
     WorldsGroup group{ _groupId };
     group.name = tr("New group");
+    group.rect = _rect;
     d->worldsGroups.append(group);
     emit worldsGroupAdded(group);
 }

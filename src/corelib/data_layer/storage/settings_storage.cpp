@@ -540,6 +540,7 @@ SettingsStorage::Implementation::Implementation()
         defaultSettings.insert(kComponentsScreenplayEditorShowSceneNumbersKey, false);
         defaultSettings.insert(kComponentsScreenplayEditorShowSceneNumbersOnLeftKey, true);
         defaultSettings.insert(kComponentsScreenplayEditorShowSceneNumbersOnRightKey, true);
+        defaultSettings.insert(kComponentsScreenplayEditorCorrectSceneCharactersKey, false);
         defaultSettings.insert(kComponentsScreenplayEditorContinueDialogueKey, false);
         defaultSettings.insert(kComponentsScreenplayEditorCorrectTextOnPageBreaksKey, true);
         defaultSettings.insert(kComponentsScreenplayEditorSaveItemsFromTextKey, true);
@@ -1484,6 +1485,15 @@ void SettingsStorage::sync()
     // Пишем в файл
     //
     d->appSettings.sync();
+}
+
+QStringList SettingsStorage::sessionKeys() const
+{
+    QStringList settingsKeys;
+    for (auto iter = d->sessionSettings.begin(); iter != d->sessionSettings.end(); ++iter) {
+        settingsKeys.append(iter.key());
+    }
+    return settingsKeys;
 }
 
 void SettingsStorage::resetSession()

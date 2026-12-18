@@ -104,8 +104,7 @@ void NovelTextDocument::setBeatsVisible(bool _visible)
 
     d->isBeatsVisible = _visible;
 
-    emit contentsChange(0, 0, 0);
-    emit contentsChanged();
+    correctEntireDocument();
 }
 
 QSet<TextParagraphType> NovelTextDocument::visibleBlocksTypes() const

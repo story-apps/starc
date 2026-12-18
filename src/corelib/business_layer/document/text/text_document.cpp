@@ -37,6 +37,31 @@ namespace BusinessLayer {
 namespace {
 
 /**
+ * @brief Применить форматы текстового элемента к параграфу
+ * @note Диапазоны модели используют смещения QString, измеряемые в кодовых единицах UTF-16
+ */
+void applyInlineFormats(TextCursor _cursor, const TextModelTextItem* _item)
+{
+    const auto block = _cursor.block();
+    const int blockLength = block.length() - 1;
+    auto apply = [&](const auto& ranges) {
+        for (const auto& range : ranges) {
+            if (range.from < 0 || range.from >= blockLength || range.length <= 0) {
+                continue;
+            }
+            const int start = block.position() + range.from;
+            const int length = std::min(range.length, blockLength - range.from);
+            _cursor.setPosition(start);
+            _cursor.setPosition(start + length, QTextCursor::KeepAnchor);
+            _cursor.mergeCharFormat(range.charFormat());
+        }
+    };
+    apply(_item->formats());
+    apply(_item->reviewMarks());
+    apply(_item->resourceMarks());
+}
+
+/**
  * @brief Направление удаления блока
  */
 enum class BlockDeleteDirection { Forward, Backward };
@@ -398,21 +423,47 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
         }
 
         //
-        // При корректировке положений блоков нужно учитывать перенос строки
+        // Формируем стиль блока
         //
-        int additionalDistance = 1;
+        const auto& style = documentTemplate().paragraphStyle(textItem->paragraphType());
+        auto blockFormat = style.blockFormat(_cursor.inTable());
         //
-        // Если это не первый абзац, вставим блок для него
+        // ... для докараций, добавим дополнительные флаги
         //
-        if (!_isFirstParagraph) {
-            _cursor.insertBlock();
+        if (textItem->isCorrection()) {
+            blockFormat.setProperty(TextBlockStyle::PropertyIsCorrection, true);
+            blockFormat.setProperty(PageTextEdit::PropertyDontShowCursor, true);
+        }
+        if (textItem->isCorrectionContinued()) {
+            blockFormat.setProperty(TextBlockStyle::PropertyIsCorrectionContinued, true);
+            blockFormat.setTopMargin(0);
+        }
+        if (textItem->isBreakCorrectionStart()) {
+            blockFormat.setProperty(TextBlockStyle::PropertyIsBreakCorrectionStart, true);
+        }
+        if (textItem->isBreakCorrectionEnd()) {
+            blockFormat.setProperty(TextBlockStyle::PropertyIsBreakCorrectionEnd, true);
         }
         //
-        // ... в противном же случае, новый блок нет необходимости вставлять
+        // ... выравнивание
         //
-        else {
+        if (textItem->alignment().has_value()) {
+            blockFormat.setAlignment(textItem->alignment().value());
+        }
+
+        //
+        // При корректировке положений блоков нужно учитывать перенос строки:
+        // - если это не первый абзац, вставим блок для него
+        // - в противном же случае, новый блок нет необходимости вставлять
+        //
+        const int additionalDistance = _isFirstParagraph ? 0 : 1;
+        if (_isFirstParagraph) {
             _isFirstParagraph = false;
-            additionalDistance = 0;
+            _cursor.setBlockFormat(blockFormat);
+            _cursor.setBlockCharFormat(style.charFormat());
+            _cursor.setCharFormat(style.charFormat());
+        } else {
+            _cursor.insertBlock(blockFormat, style.charFormat());
         }
 
         //
@@ -420,43 +471,6 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
         //
         correctPositionsToItems(_cursor.position(), textItem->text().length() + additionalDistance);
         positionsToItems.emplace(_cursor.position(), textItem);
-
-        //
-        // Установим стиль блока
-        //
-        const auto& currentStyle = documentTemplate().paragraphStyle(textItem->paragraphType());
-        _cursor.setBlockFormat(currentStyle.blockFormat(_cursor.inTable()));
-        _cursor.setBlockCharFormat(currentStyle.charFormat());
-        _cursor.setCharFormat(currentStyle.charFormat());
-
-        //
-        // Для докараций, добавим дополнительные флаги
-        //
-        auto decorationFormat = _cursor.block().blockFormat();
-        if (textItem->isCorrection()) {
-            decorationFormat.setProperty(TextBlockStyle::PropertyIsCorrection, true);
-            decorationFormat.setProperty(PageTextEdit::PropertyDontShowCursor, true);
-        }
-        if (textItem->isCorrectionContinued()) {
-            decorationFormat.setProperty(TextBlockStyle::PropertyIsCorrectionContinued, true);
-            decorationFormat.setTopMargin(0);
-        }
-        if (textItem->isBreakCorrectionStart()) {
-            decorationFormat.setProperty(TextBlockStyle::PropertyIsBreakCorrectionStart, true);
-        }
-        if (textItem->isBreakCorrectionEnd()) {
-            decorationFormat.setProperty(TextBlockStyle::PropertyIsBreakCorrectionEnd, true);
-        }
-        _cursor.setBlockFormat(decorationFormat);
-
-        //
-        // ... выравнивание
-        //
-        if (textItem->alignment().has_value()) {
-            auto blockFormat = _cursor.blockFormat();
-            blockFormat.setAlignment(textItem->alignment().value());
-            _cursor.setBlockFormat(blockFormat);
-        }
 
         //
         // Вставим текст абзаца
@@ -473,35 +487,7 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
         //
         // Вставим форматирование
         //
-        auto formatCursor = _cursor;
-        for (const auto& format : textItem->formats()) {
-            formatCursor.setPosition(formatCursor.block().position() + format.from);
-            formatCursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                      format.length);
-            formatCursor.mergeCharFormat(format.charFormat());
-        }
-
-        //
-        // Вставим редакторские заметки
-        //
-        auto reviewCursor = _cursor;
-        for (const auto& reviewMark : textItem->reviewMarks()) {
-            reviewCursor.setPosition(reviewCursor.block().position() + reviewMark.from);
-            reviewCursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                      reviewMark.length);
-            reviewCursor.mergeCharFormat(reviewMark.charFormat());
-        }
-
-        //
-        // Вставим ресурсные заметки
-        //
-        auto resourceCursor = _cursor;
-        for (const auto& resourceMark : textItem->resourceMarks()) {
-            resourceCursor.setPosition(reviewCursor.block().position() + resourceMark.from);
-            resourceCursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                        resourceMark.length);
-            resourceCursor.mergeCharFormat(resourceMark.charFormat());
-        }
+        applyInlineFormats(_cursor, textItem);
 
         //
         // Настроим видимость блока
@@ -542,7 +528,7 @@ void TextDocument::Implementation::tryToCorrectDocument()
     }
 
     QScopedValueRollback temporatryState(state, DocumentState::Correcting);
-    corrector->makePlannedCorrection(model->contentHash());
+    corrector->makePlannedCorrection(model->contentRevision());
 }
 
 
@@ -787,30 +773,7 @@ void TextDocument::setModel(BusinessLayer::TextModel* _model, bool _canChangeMod
                     //
                     // Применяем форматирование из форматов и редакторских заметок элемента
                     //
-                    for (const auto& format : textItem->formats()) {
-                        cursor.movePosition(QTextCursor::StartOfBlock);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::MoveAnchor,
-                                            format.from);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                            format.length);
-                        cursor.mergeCharFormat(format.charFormat());
-                    }
-                    for (const auto& reviewMark : textItem->reviewMarks()) {
-                        cursor.movePosition(QTextCursor::StartOfBlock);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::MoveAnchor,
-                                            reviewMark.from);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                            reviewMark.length);
-                        cursor.mergeCharFormat(reviewMark.charFormat());
-                    }
-                    for (const auto& resourceMark : textItem->resourceMarks()) {
-                        cursor.movePosition(QTextCursor::StartOfBlock);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::MoveAnchor,
-                                            resourceMark.from);
-                        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor,
-                                            resourceMark.length);
-                        cursor.mergeCharFormat(resourceMark.charFormat());
-                    }
+                    applyInlineFormats(cursor, textItem);
                 }
                 //
                 // ... разрыв
@@ -1291,10 +1254,7 @@ void TextDocument::setModel(BusinessLayer::TextModel* _model, bool _canChangeMod
     //
     // Корректируем документ после загрузки
     //
-    if (d->corrector != nullptr) {
-        d->corrector->planCorrection(0, 0, characterCount());
-        d->tryToCorrectDocument();
-    }
+    correctEntireDocument();
 }
 
 TextModel* TextDocument::model() const
@@ -2087,9 +2047,19 @@ void TextDocument::addReviewMark(const QColor& _textColor, const QColor& _backgr
             }
 
             //
-            // Сохраняем все записи каждого фрагмента, включая одинаковые комментарии.
+            // Сохраняем все записи каждого фрагмента, исключая одинаковые комментарии
             //
-            newReviewMark.comments.append(mark.comments);
+            for (const auto& comment : mark.comments) {
+                //
+                // ... тут кейс, когда коммент относится к нескольким блокам текста, он хранится в
+                //     каждом блоке текста, поэтому если мы будем сохранять всё подряд в итоге
+                //     количество дубликатов будет увеличиваться с геометрической прогрессией в
+                //     каждом последующем выделении
+                //
+                if (!newReviewMark.comments.contains(comment)) {
+                    newReviewMark.comments.append(comment);
+                }
+            }
         }
     }
     std::stable_sort(newReviewMark.comments.begin(), newReviewMark.comments.end(),
@@ -2218,9 +2188,43 @@ void TextDocument::setCorrector(AbstractTextCorrector* _corrector)
             &AbstractTextCorrector::planCorrection);
 }
 
+void TextDocument::correctEntireDocument()
+{
+    if (d->corrector != nullptr) {
+        d->corrector->planFullCorrection();
+        d->tryToCorrectDocument();
+    }
+}
+
 void TextDocument::processModelReset()
 {
 }
+
+namespace {
+/**
+ * @brief Вспомогательный гард для обновления нумерации в модели после её полного построения
+ */
+class NumberingBatch
+{
+public:
+    explicit NumberingBatch(TextModel* _model)
+        : m_model(_model)
+    {
+        m_model->beginNumberingBatch();
+    }
+
+    ~NumberingBatch()
+    {
+        if (m_model) {
+            m_model->endNumberingBatch();
+        }
+    }
+
+private:
+    Q_DISABLE_COPY(NumberingBatch)
+    QPointer<TextModel> m_model;
+};
+} // namespace
 
 void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, int _charsAdded)
 {
@@ -2232,7 +2236,8 @@ void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, 
         return;
     }
 
-    QScopedValueRollback temporatryState(d->state, DocumentState::Changing);
+    QScopedValueRollback temporaryState(d->state, DocumentState::Changing);
+    const NumberingBatch numberingBatch(d->model);
 
     using namespace BusinessLayer;
 
@@ -2269,28 +2274,7 @@ void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, 
             //
             // Корректируем позиции элементов идущих за изменёнными блоками
             //
-
-            auto itemToUpdateIter = itemsToDeleteIter;
-
-            //
-            // Формируем мапу элементов со скорректированными позициями
-            //
-            std::map<int, TextModelItem*> correctedItems;
-            for (auto itemIter = itemToUpdateIter; itemIter != d->positionsToItems.end();
-                 ++itemIter) {
-                correctedItems.emplace(itemIter->first - _charsRemoved + _charsAdded,
-                                       itemIter->second);
-            }
-
-            //
-            // Удаляем элементы со старыми позициями
-            //
-            d->positionsToItems.erase(itemToUpdateIter, d->positionsToItems.end());
-
-            //
-            // И записываем на их место новые элементы
-            //
-            d->positionsToItems.merge(correctedItems);
+            d->correctPositionsToItems(itemsToDeleteIter, _charsAdded - _charsRemoved);
         }
 
         //
@@ -2859,9 +2843,10 @@ void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, 
                 textItem->clearAlignment();
             }
             textItem->setText(block.text());
-            textItem->setFormats(block.textFormats());
-            textItem->setReviewMarks(block.textFormats());
-            textItem->setResourceMarks(block.textFormats());
+            const auto formats = block.textFormats();
+            textItem->setFormats(formats);
+            textItem->setReviewMarks(formats);
+            textItem->setResourceMarks(formats);
             textItem->finishChangeTransaction();
 
             //
@@ -3196,9 +3181,10 @@ void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, 
                 textItem->setText(block.charFormat().fontCapitalization() == QFont::AllUppercase
                                       ? TextHelper::smartToUpper(block.text())
                                       : block.text());
-                textItem->setFormats(block.textFormats());
-                textItem->setReviewMarks(block.textFormats());
-                textItem->setResourceMarks(block.textFormats());
+                const auto formats = block.textFormats();
+                textItem->setFormats(formats);
+                textItem->setReviewMarks(formats);
+                textItem->setResourceMarks(formats);
             }
 
             d->model->updateItem(item);

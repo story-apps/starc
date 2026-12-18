@@ -29,6 +29,8 @@
 
 #include <cassert>
 #include <list>
+#include <unordered_map>
+#include <vector>
 #include <utility>
 #include "libavoid/vertices.h"
 
@@ -37,6 +39,7 @@ namespace Avoid {
 
 class ConnRef;
 class Router;
+struct VisibilityObstacle;
 
 
 typedef std::list<int> ShapeList;
@@ -81,12 +84,14 @@ class EdgeInf
         EdgeInf *lstPrev;
         EdgeInf *lstNext;
     private:
+        friend class EdgeList;
         friend class MinimumTerminalSpanningTree;
         friend class VertInf;
 
         void makeActive(void);
         void makeInactive(void);
-        int firstBlocker(void);
+        void checkVis(const std::vector<VisibilityObstacle> *obstacles);
+        int firstBlocker(const std::vector<VisibilityObstacle> *obstacles);
         bool isBetween(VertInf *i, VertInf *j);
 
         Router *m_router;
@@ -96,6 +101,7 @@ class EdgeInf
         bool m_orthogonal;
         bool m_isHyperedgeSegment;
         bool m_disabled;
+        unsigned int m_blockerSlot;
         VertInf *m_vert1;
         VertInf *m_vert2;
         EdgeInfList::iterator m_pos1;
@@ -116,9 +122,19 @@ class EdgeList
         EdgeInf *begin(void);
         EdgeInf *end(void);
         int size(void) const;
+        void recheckBlocked(int blocker);
     private:
         void addEdge(EdgeInf *edge);
         void removeEdge(EdgeInf *edge);
+
+        // Only the invisibility graph uses this index. The insertion order
+        // controls tie breaking when edges become visible again.
+        typedef std::pair<size_t, EdgeInf *> BlockedEdge;
+        typedef std::vector<BlockedEdge> BlockedEdges;
+        std::unordered_map<int, BlockedEdges> m_blocked;
+        size_t m_nextOrder = 0;
+        void indexEdge(EdgeInf *edge, size_t order);
+        size_t unindexEdge(EdgeInf *edge);
 
         bool m_orthogonal;
         EdgeInf *m_first_edge;

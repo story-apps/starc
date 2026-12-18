@@ -23,6 +23,8 @@
 */
 
 
+#include <algorithm>
+
 #include "libavoid/obstacle.h"
 #include "libavoid/router.h"
 #include "libavoid/connectionpin.h"
@@ -109,7 +111,8 @@ void Obstacle::setNewPoly(const Polygon& poly)
     for (size_t pt_i = 0; pt_i < routingPoly.size(); ++pt_i)
     {
         COLA_ASSERT(curr->visListSize == 0);
-        COLA_ASSERT(curr->invisListSize == 0);
+        COLA_ASSERT(std::all_of(curr->invisList.begin(), curr->invisList.end(),
+                [](EdgeInf *edge) { return edge->blocker() == 0; }));
 
         // Reset with the new polygon point.
         curr->Reset(routingPoly.ps[pt_i]);
@@ -295,15 +298,14 @@ Point Obstacle::shapeCentre(void)
 }
 
 
-void Obstacle::removeFromGraph(void)
+void Obstacle::removeFromGraph(bool translating)
 {
-    bool isConnPt = false;
     for (VertInf *iter = firstVert(); iter != lastVert()->lstNext; )
     {
         VertInf *tmp = iter;
         iter = iter->lstNext;
  
-        tmp->removeFromGraph(isConnPt);
+        tmp->removeEdges(translating);
     }
 }
 

@@ -122,6 +122,11 @@ protected:
     void finalizeInitialization() override;
 
     /**
+     * @brief Обновить номера сцен и реплик
+     */
+    void recalculateNumbering() override;
+
+    /**
      * @brief Восстановить xml после сравнения документов
      */
     QByteArray restoreAfterComparison(const QByteArray& _xml) const override;

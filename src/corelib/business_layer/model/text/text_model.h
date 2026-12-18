@@ -147,9 +147,22 @@ public:
     SimpleTextModel* synopsisModel() const;
 
     /**
-     * @brief MD5-хеш текущего состояния документа
+     * @brief Версия содержимого модели для проверки изменений без сериализации
      */
-    QByteArray contentHash() const;
+    quint64 contentRevision() const;
+
+    /**
+     * @brief Объединить запросы нумерации до конца внешней операции
+     * @note beginNumberingBatch только запускает скоуп, внутри которого могут, но не обязаны
+     *       изменяться номера элементов модели, конкретную необходимость в перенумерации реализует
+     *       именно метод updateNumbering, а endNumberingBatch соответственно закрывае скоуп, и если
+     *       перенумерация была затребована, выполняет её
+     */
+    /** @{ */
+    void beginNumberingBatch();
+    void endNumberingBatch();
+    void updateNumbering();
+    /** @} */
 
     /**
      * @brief Сравнить модель с заданной и отобразить все изменения
@@ -177,6 +190,11 @@ protected:
      * @brief Финализировать инициилизацию
      */
     virtual void finalizeInitialization() = 0;
+
+    /**
+     * @brief Перенумеровать элементы модели
+     */
+    virtual void recalculateNumbering() = 0;
 
     /**
      * @brief Подготовить xml документа к сравнению

@@ -138,6 +138,11 @@ public:
     BusinessLayer::AbstractModel* firstScriptModel() const;
 
     /**
+     * @brief Получить модель документа по его юиду
+     */
+    BusinessLayer::AbstractModel* documentModel(const QUuid& _uuid) const;
+
+    /**
      * @brief Текущий открытый документ
      */
     Domain::DocumentObject* currentDocument() const;
@@ -365,7 +370,7 @@ signals:
      * @brief Запрос отправки документа на проверку
      */
     void sendDocumentToReviewRequested(const QUuid& _documentUuid, const QString& _draftName,
-                                       const QString& _comment);
+                                       const QUuid& _draftUuid, const QString& _comment);
 
 protected:
     /**

@@ -215,10 +215,11 @@ QVector<LocationModel*> LocationsModel::locations(const QString& _name) const
     return locations;
 }
 
-void LocationsModel::createLocationsGroup(const QUuid& _groupId)
+void LocationsModel::createLocationsGroup(const QUuid& _groupId, const QRectF& _rect)
 {
     LocationsGroup group{ _groupId };
     group.name = tr("New group");
+    group.rect = _rect;
     d->locationsGroups.append(group);
     emit locationsGroupAdded(group);
 }

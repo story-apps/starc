@@ -596,11 +596,6 @@ void ProjectManager::Implementation::updateOptionsText()
 void ProjectManager::Implementation::switchViews(bool _withActivation)
 {
     std::swap(view.active, view.inactive);
-    if (_withActivation) {
-        view.active->setActive(true);
-        view.inactive->setActive(false);
-    }
-
     std::swap(view.activeIndex, view.inactiveIndex);
     std::swap(view.activeModel, view.inactiveModel);
     std::swap(view.activeViewMimeType, view.inactiveViewMimeType);
@@ -1216,7 +1211,14 @@ BusinessLayer::StructureModelItem* ProjectManager::Implementation::aliasedItemFo
 
 void ProjectManager::Implementation::createNewDraft(const QModelIndex& _itemIndex)
 {
+    if (!_itemIndex.isValid()) {
+        return;
+    }
+
     const auto item = aliasedItemForIndex(_itemIndex);
+    if (item == nullptr) {
+        return;
+    }
 
     auto dialog = new Ui::CreateDraftDialog(topLevelWidget);
     dialog->setDrafts(
@@ -3569,6 +3571,14 @@ void ProjectManager::reconfigureSimpleTextNavigator()
 
 void ProjectManager::reconfigureScreenplayEditor(const QStringList& _changedSettingsKeys)
 {
+    //
+    // Если меняется шаблон, то нужно также обновить вычисление хронометража
+    //
+    if (_changedSettingsKeys.contains(
+            DataStorageLayer::kComponentsScreenplayEditorDefaultTemplateKey)) {
+        reconfigureScreenplayDuration();
+    }
+
     d->pluginsBuilder.reconfigureScreenplayEditor(_changedSettingsKeys);
 }
 
@@ -3579,7 +3589,8 @@ void ProjectManager::reconfigureScreenplayNavigator()
 
 void ProjectManager::reconfigureScreenplayDuration()
 {
-    for (auto model : d->modelsFacade.loadedModels()) {
+    const auto models = d->modelsFacade.loadedModelsFor(Domain::DocumentObjectType::ScreenplayText);
+    for (auto model : models) {
         auto screenplayModel = qobject_cast<BusinessLayer::ScreenplayTextModel*>(model);
         if (screenplayModel == nullptr) {
             continue;
@@ -3601,6 +3612,14 @@ void ProjectManager::reconfigureComicBookNavigator()
 
 void ProjectManager::reconfigureAudioplayEditor(const QStringList& _changedSettingsKeys)
 {
+    //
+    // Если меняется шаблон, то нужно также обновить вычисление хронометража
+    //
+    if (_changedSettingsKeys.contains(
+            DataStorageLayer::kComponentsAudioplayEditorDefaultTemplateKey)) {
+        reconfigureAudioplayDuration();
+    }
+
     d->pluginsBuilder.reconfigureAudioplayEditor(_changedSettingsKeys);
 }
 
@@ -3611,7 +3630,8 @@ void ProjectManager::reconfigureAudioplayNavigator()
 
 void ProjectManager::reconfigureAudioplayDuration()
 {
-    for (auto model : d->modelsFacade.loadedModels()) {
+    const auto models = d->modelsFacade.loadedModelsFor(Domain::DocumentObjectType::AudioplayText);
+    for (auto model : models) {
         auto audioplayModel = qobject_cast<BusinessLayer::AudioplayTextModel*>(model);
         if (audioplayModel == nullptr) {
             continue;
@@ -4415,6 +4435,11 @@ BusinessLayer::AbstractModel* ProjectManager::firstScriptModel() const
     return nullptr;
 }
 
+BusinessLayer::AbstractModel* ProjectManager::documentModel(const QUuid& _uuid) const
+{
+    return d->modelsFacade.modelFor(_uuid);
+}
+
 Domain::DocumentObject* ProjectManager::currentDocument() const
 {
     if (d->view.activeModel == nullptr) {
@@ -4663,15 +4688,26 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
                 d->projectStructureModel->addItemDraft(item, versionName, color, readOnly,
                                                        lastDocumentVersion, comparison);
                 d->view.active->setDocumentDrafts(item);
+
+                //
+                // Покажем пользователю информацию о произошедшем, чтобы он был в курсе
+                //
+                StandardDialog::information(
+                    d->view.active->topLevelWidget(),
+                    tr("Conflict occurred between the local and cloud versions"),
+                    tr("When reconnecting to the cloud service and downloading the latest version, "
+                       "the system was unable to automatically merge your offline changes with the "
+                       "cloud version.\n\n"
+                       "Your local changes have been saved as a separate draft titled \"%1\".\n\n"
+                       "You can compare the drafts and merge them manually.")
+                        .arg(versionName));
             }
 
             //
             // Удаляем локальные изменения, которые привели к конфликту
             //
-            for (auto change : unsyncedChanges) {
-                DataStorageLayer::StorageFacade::documentChangeStorage()->removeDocumentChange(
-                    change);
-            }
+            DataStorageLayer::StorageFacade::documentChangeStorage()->removeDocumentChanges(
+                unsyncedChanges);
         }
     }
 
@@ -6112,6 +6148,7 @@ void ProjectManager::notifySendDocumentToReviewRequested(const QUuid& _documentU
                                                          const QString& _comment)
 {
     QString draftName;
+    QUuid draftUuid;
     const auto documentItem = d->projectStructureModel->itemForUuid(_documentUuid);
     switch (documentItem->type()) {
     case Domain::DocumentObjectType::Screenplay: {
@@ -6119,6 +6156,7 @@ void ProjectManager::notifySendDocumentToReviewRequested(const QUuid& _documentU
             const auto childItem = documentItem->childAt(childIndex);
             if (childItem->type() == Domain::DocumentObjectType::ScreenplayText) {
                 draftName = childItem->draftName();
+                draftUuid = childItem->uuid();
                 break;
             }
         }
@@ -6130,7 +6168,7 @@ void ProjectManager::notifySendDocumentToReviewRequested(const QUuid& _documentU
     }
     }
 
-    emit sendDocumentToReviewRequested(_documentUuid, draftName, _comment);
+    emit sendDocumentToReviewRequested(_documentUuid, draftName, draftUuid, _comment);
 }
 
 } // namespace ManagementLayer

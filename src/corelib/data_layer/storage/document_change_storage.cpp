@@ -60,6 +60,16 @@ void DocumentChangeStorage::removeDocumentChange(Domain::DocumentChangeObject* _
     }
 }
 
+void DocumentChangeStorage::removeDocumentChanges(
+    const QVector<Domain::DocumentChangeObject*>& _changes)
+{
+    DatabaseLayer::Database::transaction();
+    for (auto change : _changes) {
+        removeDocumentChange(change);
+    }
+    DatabaseLayer::Database::commit();
+}
+
 Domain::DocumentChangeObject* DocumentChangeStorage::documentChangeAt(const QUuid& _documentUuid,
                                                                       int _changeIndex)
 {

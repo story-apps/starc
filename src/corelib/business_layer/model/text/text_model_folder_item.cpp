@@ -199,8 +199,10 @@ void TextModelFolderItem::readContent(QXmlStreamReader& _contentReader)
         currentTag = xml::readNextElement(_contentReader); // next
     }
 
+    bool isChangesHandled = false;
     if (currentTag == xml::kContentTag) {
         xml::readNextElement(_contentReader); // next item
+        QVector<AbstractModelItem*> children;
         do {
             currentTag = _contentReader.name();
 
@@ -223,21 +225,32 @@ void TextModelFolderItem::readContent(QXmlStreamReader& _contentReader)
             // Считываем вложенный контент
             //
             else if (textFolderTypeFromString(currentTag.toString()) != TextFolderType::Undefined) {
-                appendItem(model()->createFolderItem(_contentReader));
+                children.append(model()->createFolderItem(_contentReader));
             } else if (textGroupTypeFromString(currentTag.toString()) != TextGroupType::Undefined) {
-                appendItem(model()->createGroupItem(_contentReader));
+                children.append(model()->createGroupItem(_contentReader));
             } else if (currentTag == xml::kSplitterTag) {
-                appendItem(model()->createSplitterItem(_contentReader));
+                children.append(model()->createSplitterItem(_contentReader));
             } else {
-                appendItem(model()->createTextItem(_contentReader));
+                children.append(model()->createTextItem(_contentReader));
             }
         } while (!_contentReader.atEnd());
+
+        //
+        // Добавляем детей сразу пачкой, чтобы все внутренние вычисления инициируемые данным
+        // событием выполнялись пакетно
+        //
+        if (!children.isEmpty()) {
+            appendItems(children);
+            isChangesHandled = true; // appendItems уже вызвал handleChange()
+        }
     }
 
     //
-    // Определим название
+    // Соберём заголовок, текст группы и прочие параметры
     //
-    handleChange();
+    if (!isChangesHandled) {
+        handleChange();
+    }
 }
 
 QByteArray TextModelFolderItem::toXml() const

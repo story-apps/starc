@@ -32,6 +32,16 @@ public:
      * @brief Сколько восьмушек занимает папка
      */
     qreal eighths = 0.0;
+
+    /**
+     * @brief Глубина очереди для пересчёта истогов
+     */
+    int totalsBatchDepth = 0;
+
+    /**
+     * @brief Нужно ли пересчитывать итоги по завершению очереди пересчёта
+     */
+    bool totalsPending = false;
 };
 
 
@@ -70,6 +80,21 @@ std::chrono::milliseconds ScreenplayTextModelFolderItem::duration() const
 qreal ScreenplayTextModelFolderItem::eighths() const
 {
     return d->eighths;
+}
+
+void ScreenplayTextModelFolderItem::beginTotalsBatch()
+{
+    ++d->totalsBatchDepth;
+}
+
+void ScreenplayTextModelFolderItem::endTotalsBatch()
+{
+    Q_ASSERT(d->totalsBatchDepth > 0);
+
+    if (--d->totalsBatchDepth == 0 && d->totalsPending) {
+        d->totalsPending = false;
+        handleChange();
+    }
 }
 
 QVariant ScreenplayTextModelFolderItem::data(int _role) const
@@ -114,6 +139,15 @@ bool ScreenplayTextModelFolderItem::isFilterAccepted(const QString& _text, bool 
 
 void ScreenplayTextModelFolderItem::handleChange()
 {
+    //
+    // Если мы в процессе сложного перестроения модели, то не выполняем обработку до завершения
+    // прохода всех вложенных в папку элементов
+    //
+    if (d->totalsBatchDepth > 0) {
+        d->totalsPending = true;
+        return;
+    }
+
     setHeading({});
     setWordsCount(0);
     setCharactersCount({});

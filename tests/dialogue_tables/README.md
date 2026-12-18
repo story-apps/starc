@@ -8,9 +8,9 @@ For editors without a split command, the fixture loads existing columns from XML
 The tests run two undo/redo cycles after forward and reverse deletion, cutting
 and menu deletion. They capture the model’s actual history patches and compare
 the saved XML, paragraph styles, text and table columns at every step and after
-reloading. Cases include repeated speakers, document boundaries, plain paragraphs
-and undoing an automatic repair of misplaced table boundaries. The repair case
-also checks that the preceding edit remains accessible.
+reloading. Cases include repeated speakers, document boundaries
+and plain paragraphs. A separate model test checks that loading existing
+splitters preserves their stored order and adds no history entry.
 
 Build corelib and the text plugins listed in `dialogue_tables.pro` first. On Linux,
 run from the repository root with the project's Qt environment active.

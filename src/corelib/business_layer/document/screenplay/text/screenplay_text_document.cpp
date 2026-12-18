@@ -104,8 +104,7 @@ void ScreenplayTextDocument::setBeatsVisible(bool _visible)
 
     d->isBeatsVisible = _visible;
 
-    emit contentsChange(0, -1, -1);
-    emit contentsChanged();
+    correctEntireDocument();
 }
 
 QSet<TextParagraphType> ScreenplayTextDocument::visibleBlocksTypes() const

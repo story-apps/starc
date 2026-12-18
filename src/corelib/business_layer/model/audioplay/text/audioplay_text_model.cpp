@@ -36,11 +36,6 @@ public:
     TextModelItem* rootItem() const;
 
     /**
-     * @brief Обновить номера сцен и реплик
-     */
-    void updateNumbering();
-
-    /**
      * @brief Пересчитать счетчики элемента и всех детей
      */
     void updateChildrenCounters(const TextModelItem* _item, bool _force = false);
@@ -65,16 +60,6 @@ public:
      * @brief Количество страниц
      */
     int textPageCount = 0;
-
-    /**
-     * @brief Последний сохранённый хэш документа
-     */
-    QByteArray lastContentHash;
-
-    /**
-     * @brief Запланировано ли обновление нумерации
-     */
-    bool isUpdateNumberingPlanned = false;
 };
 
 AudioplayTextModel::Implementation::Implementation(AudioplayTextModel* _q)
@@ -85,74 +70,6 @@ AudioplayTextModel::Implementation::Implementation(AudioplayTextModel* _q)
 TextModelItem* AudioplayTextModel::Implementation::rootItem() const
 {
     return q->itemForIndex({});
-}
-
-void AudioplayTextModel::Implementation::updateNumbering()
-{
-    if (isUpdateNumberingPlanned) {
-        return;
-    }
-
-    scenesCount = 0;
-    int sceneNumber = 1;
-    int dialogueNumber = 0;
-    std::function<void(const TextModelItem*)> updateChildNumbering;
-    updateChildNumbering = [this, &sceneNumber, &dialogueNumber,
-                            &updateChildNumbering](const TextModelItem* _item) {
-        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
-            auto childItem = _item->childAt(childIndex);
-            switch (childItem->type()) {
-            case TextModelItemType::Folder: {
-                updateChildNumbering(childItem);
-                break;
-            }
-
-            case TextModelItemType::Group: {
-                ++scenesCount;
-                updateChildNumbering(childItem);
-                auto groupItem = static_cast<TextModelGroupItem*>(childItem);
-                if (groupItem->setNumber(sceneNumber, {})) {
-                    q->updateItemForRoles(groupItem, { TextModelGroupItem::GroupNumberRole });
-                }
-                ++sceneNumber;
-                groupItem->prepareNumberText("#");
-                break;
-            }
-
-            case TextModelItemType::Text: {
-                auto textItem = static_cast<AudioplayTextModelTextItem*>(childItem);
-                if (!textItem->isCorrection()) {
-                    switch (textItem->paragraphType()) {
-                    case TextParagraphType::Character:
-                    case TextParagraphType::Sound:
-                    case TextParagraphType::Music:
-                    case TextParagraphType::Cue: {
-                        ++dialogueNumber;
-                        Q_FALLTHROUGH();
-                    }
-
-                    case TextParagraphType::Dialogue:
-                    case TextParagraphType::Lyrics: {
-                        if (textItem->setNumber(dialogueNumber)) {
-                            q->updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
-                        }
-                        break;
-                    }
-
-                    default: {
-                        break;
-                    }
-                    }
-                }
-                break;
-            }
-
-            default:
-                break;
-            }
-        }
-    };
-    updateChildNumbering(rootItem());
 }
 
 void AudioplayTextModel::Implementation::updateChildrenCounters(const TextModelItem* _item,
@@ -188,11 +105,7 @@ AudioplayTextModel::AudioplayTextModel(QObject* _parent)
     , d(new Implementation(this))
 {
     auto updateCounters = [this](const QModelIndex& _index = {}) {
-        if (const auto hash = contentHash(); d->lastContentHash != hash) {
-            d->updateNumbering();
-            d->lastContentHash = hash;
-        }
-
+        updateNumbering();
         d->updateChildrenCounters(itemForIndex(_index));
     };
     //
@@ -203,17 +116,6 @@ AudioplayTextModel::AudioplayTextModel(QObject* _parent)
     connect(this, &AudioplayTextModel::afterRowsInserted, this, updateCounters);
     connect(this, &AudioplayTextModel::afterRowsRemoved, this, updateCounters);
     connect(this, &AudioplayTextModel::modelReset, this, updateCounters);
-    //
-    // Если модель планируем большое изменение, то планируем отложенное обновление нумерации
-    //
-    connect(this, &AudioplayTextModel::rowsAboutToBeChanged, this,
-            [this] { d->isUpdateNumberingPlanned = true; });
-    connect(this, &AudioplayTextModel::rowsChanged, this, [this] {
-        if (d->isUpdateNumberingPlanned) {
-            d->isUpdateNumberingPlanned = false;
-            d->updateNumbering();
-        }
-    });
 
     connect(this, &AudioplayTextModel::contentsChanged, this,
             &AudioplayTextModel::markNeedUpdateRuntimeDictionaries);
@@ -660,7 +562,7 @@ void AudioplayTextModel::initEmptyDocument()
 void AudioplayTextModel::finalizeInitialization()
 {
     beginChangeRows();
-    d->updateNumbering();
+    updateNumbering();
     endChangeRows();
 }
 
@@ -668,9 +570,73 @@ ChangeCursor AudioplayTextModel::applyPatch(const QByteArray& _patch)
 {
     const auto changeCursor = TextModel::applyPatch(_patch);
 
-    d->updateNumbering();
+    updateNumbering();
 
     return changeCursor;
+}
+
+void AudioplayTextModel::recalculateNumbering()
+{
+    d->scenesCount = 0;
+    int sceneNumber = 1;
+    int dialogueNumber = 0;
+    std::function<void(const TextModelItem*)> updateChildNumbering;
+    updateChildNumbering = [this, &sceneNumber, &dialogueNumber,
+                            &updateChildNumbering](const TextModelItem* _item) {
+        for (int childIndex = 0; childIndex < _item->childCount(); ++childIndex) {
+            auto childItem = _item->childAt(childIndex);
+            switch (childItem->type()) {
+            case TextModelItemType::Folder: {
+                updateChildNumbering(childItem);
+                break;
+            }
+
+            case TextModelItemType::Group: {
+                ++d->scenesCount;
+                updateChildNumbering(childItem);
+                auto groupItem = static_cast<TextModelGroupItem*>(childItem);
+                if (groupItem->setNumber(sceneNumber, {})) {
+                    updateItemForRoles(groupItem, { TextModelGroupItem::GroupNumberRole });
+                }
+                ++sceneNumber;
+                groupItem->prepareNumberText("#");
+                break;
+            }
+
+            case TextModelItemType::Text: {
+                auto textItem = static_cast<AudioplayTextModelTextItem*>(childItem);
+                if (!textItem->isCorrection()) {
+                    switch (textItem->paragraphType()) {
+                    case TextParagraphType::Character:
+                    case TextParagraphType::Sound:
+                    case TextParagraphType::Music:
+                    case TextParagraphType::Cue: {
+                        ++dialogueNumber;
+                        Q_FALLTHROUGH();
+                    }
+
+                    case TextParagraphType::Dialogue:
+                    case TextParagraphType::Lyrics: {
+                        if (textItem->setNumber(dialogueNumber)) {
+                            updateItemForRoles(textItem, { TextModelTextItem::TextNumberRole });
+                        }
+                        break;
+                    }
+
+                    default: {
+                        break;
+                    }
+                    }
+                }
+                break;
+            }
+
+            default:
+                break;
+            }
+        }
+    };
+    updateChildNumbering(d->rootItem());
 }
 
 QByteArray AudioplayTextModel::restoreAfterComparison(const QByteArray& _xml) const

@@ -20,9 +20,7 @@
 #include <utils/shugar.h>
 #include <utils/tools/edit_distance.h>
 #include <utils/tools/model_index_path.h>
-#include <utils/tools/run_once.h>
 
-#include <QCryptographicHash>
 #include <QDateTime>
 #include <QDomDocument>
 #include <QMimeData>
@@ -37,60 +35,6 @@
 
 
 namespace BusinessLayer {
-
-namespace {
-
-//
-// В старых проектах после удаления нескольких блоков мог пропасть разделитель
-// между таблицами. При повторном открытии Qt вкладывал оставшиеся таблицы
-// друг в друга, а их конечные разделители оказывались в конце документа.
-//
-void repairSplitParagraphs(TextModelItem* _parent)
-{
-    for (int row = 0; row < _parent->childCount();) {
-        const auto item = _parent->childAt(row);
-        if (item->type() == TextModelItemType::Text) {
-            // Абзацы за пределами таблицы могли унаследовать её правую колонку.
-            static_cast<TextModelTextItem*>(item)->setInFirstColumn({});
-            ++row;
-            continue;
-        }
-        if (item->type() != TextModelItemType::Splitter) {
-            repairSplitParagraphs(item);
-            ++row;
-            continue;
-        }
-
-        const auto splitter = static_cast<TextModelSplitterItem*>(item);
-        if (splitter->splitterType() != TextModelSplitterItemType::Start
-            || row + 1 == _parent->childCount()
-            || _parent->childAt(row + 1)->type() != TextModelItemType::Text) {
-            // Лишний конец таблицы или начало без единого абзаца.
-            _parent->removeItems(row, row);
-            continue;
-        }
-
-        // Пропускаем все абзацы обеих колонок. Следующая таблица или группа
-        // должна начинаться уже за пределами текущей таблицы.
-        do {
-            ++row;
-        } while (row < _parent->childCount()
-                 && _parent->childAt(row)->type() == TextModelItemType::Text);
-
-        const auto next = _parent->childAt(row);
-        if (next == nullptr || next->type() != TextModelItemType::Splitter
-            || static_cast<TextModelSplitterItem*>(next)->splitterType()
-                != TextModelSplitterItemType::End) {
-            auto end = _parent->model()->createSplitterItem();
-            end->setSplitterType(TextModelSplitterItemType::End);
-            _parent->insertItem(row, end);
-        }
-        ++row;
-    }
-}
-
-} // namespace
-
 
 class TextModel::Implementation
 {
@@ -108,9 +52,9 @@ public:
     QByteArray toXml(Domain::DocumentObject* _document) const;
 
     /**
-     * @brief Обновить значение хеша документа, если оно не задано
+     * @brief Сбросить хэш и сдвинуть ревизию контента
      */
-    void updateContentHash(const QByteArray& _xml = {}) const;
+    void invalidateContent();
 
 
     /**
@@ -143,9 +87,19 @@ public:
     } lastMime;
 
     /**
-     * @brief MD5-хэш текущего состояния контента
+     * @brief Ревизияконтента
      */
-    mutable QByteArray contentHash;
+    quint64 contentRevision = 0;
+
+    /**
+     * @brief Глубина текущего скоупа транзакции перенумерации элементов модели
+     */
+    int numberingUpdateBatchDepth = 0;
+
+    /**
+     * @brief Активен ли запрос на перенумерацию элементов рамках актуального скоупа
+     */
+    bool isNumberingUpdatePending = false;
 };
 
 TextModel::Implementation::Implementation(TextModel* _q, TextModelFolderItem* _rootItem)
@@ -164,6 +118,7 @@ void TextModel::Implementation::buildModel(Domain::DocumentObject* _document)
     QXmlStreamReader contentReader(_document->content());
     contentReader.readNextStartElement(); // document
     contentReader.readNextStartElement();
+    QVector<AbstractModelItem*> children;
     while (!contentReader.atEnd()) {
         const auto currentTag = contentReader.name().toString();
         if (currentTag == xml::kDocumentTag) {
@@ -171,17 +126,23 @@ void TextModel::Implementation::buildModel(Domain::DocumentObject* _document)
         }
 
         if (textFolderTypeFromString(currentTag) != TextFolderType::Undefined) {
-            rootItem->appendItem(q->createFolderItem(contentReader));
+            children.append(q->createFolderItem(contentReader));
         } else if (textGroupTypeFromString(currentTag) != TextGroupType::Undefined) {
-            rootItem->appendItem(q->createGroupItem(contentReader));
+            children.append(q->createGroupItem(contentReader));
         } else if (currentTag == xml::kSplitterTag) {
-            rootItem->appendItem(q->createSplitterItem(contentReader));
+            children.append(q->createSplitterItem(contentReader));
         } else {
-            rootItem->appendItem(q->createTextItem(contentReader));
+            children.append(q->createTextItem(contentReader));
         }
     }
 
-    repairSplitParagraphs(rootItem);
+    //
+    // Добавляем детей сразу пачкой, чтобы все внутренние вычисления инициируемые данным
+    // событием выполнялись пакетно
+    //
+    if (!children.isEmpty()) {
+        rootItem->appendItems(children);
+    }
 }
 
 QByteArray TextModel::Implementation::toXml(Domain::DocumentObject* _document) const
@@ -207,30 +168,12 @@ QByteArray TextModel::Implementation::toXml(Domain::DocumentObject* _document) c
     }
     xml += "</document>";
 
-    //
-    // Обновляем хэш, если он был сброшен
-    //
-    const auto xmlData = xml.data();
-    updateContentHash(xmlData);
-
-    return xmlData;
+    return xml.data();
 }
 
-void TextModel::Implementation::updateContentHash(const QByteArray& _xml) const
+void TextModel::Implementation::invalidateContent()
 {
-    if (!contentHash.isEmpty()) {
-        return;
-    }
-
-    const auto canRun = RunOnce::tryRun(Q_FUNC_INFO);
-    if (!canRun) {
-        return;
-    }
-
-    const auto content = !_xml.isEmpty() ? _xml : toXml(q->document());
-    QCryptographicHash hash(QCryptographicHash::Md5);
-    hash.addData(content);
-    contentHash = hash.result();
+    ++contentRevision;
 }
 
 
@@ -291,6 +234,12 @@ TextModel::TextModel(QObject* _parent, TextModelFolderItem* _rootItem)
           _parent)
     , d(new Implementation(this, _rootItem))
 {
+    connect(this, &TextModel::rowsAboutToBeChanged, this, [this] {
+        beginNumberingBatch();
+        updateNumbering();
+    });
+    connect(this, &TextModel::rowsChanged, this, &TextModel::endNumberingBatch);
+    connect(this, &TextModel::modelReset, this, [this] { d->invalidateContent(); });
 }
 
 TextModel::~TextModel() = default;
@@ -339,7 +288,7 @@ void TextModel::appendItems(const QVector<TextModelItem*>& _items, TextModelItem
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     if (_parentItem == nullptr) {
         _parentItem = d->rootItem;
@@ -371,7 +320,7 @@ void TextModel::prependItems(const QVector<TextModelItem*>& _items, TextModelIte
         _parentItem = d->rootItem;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     const QModelIndex parentIndex = indexForItem(_parentItem);
     beginInsertRows(parentIndex, 0, _items.size() - 1);
@@ -397,7 +346,7 @@ void TextModel::insertItems(const QVector<TextModelItem*>& _items, TextModelItem
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     auto parentItem = _afterSiblingItem->parent();
     const QModelIndex parentIndex = indexForItem(parentItem);
@@ -431,7 +380,7 @@ void TextModel::takeItems(TextModelItem* _fromItem, TextModelItem* _toItem,
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     const QModelIndex parentIndex = indexForItem(_fromItem).parent();
     const int fromItemRow = _parentItem->rowOfChild(_fromItem);
@@ -457,7 +406,7 @@ void TextModel::removeItems(TextModelItem* _fromItem, TextModelItem* _toItem)
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     auto parentItem = _fromItem->parent();
     const QModelIndex parentIndex = indexForItem(_fromItem).parent();
@@ -549,7 +498,7 @@ void TextModel::updateItemForRoles(TextModelItem* _item, const QVector<int>& _ro
         return;
     }
 
-    d->contentHash.clear();
+    d->invalidateContent();
 
     const QModelIndex indexForUpdate = indexForItem(_item);
     emit dataChanged(indexForUpdate, indexForUpdate, _roles);
@@ -1162,11 +1111,6 @@ int TextModel::insertFromMime(const QModelIndex& _index, int _positionInBlock,
     }
 
     //
-    // Начинаем операцию изменения модели
-    //
-    beginChangeRows();
-
-    //
     // Определим элемент, внутрь, или после которого будем вставлять данные
     //
     auto item = itemForIndex(_index);
@@ -1175,6 +1119,11 @@ int TextModel::insertFromMime(const QModelIndex& _index, int _positionInBlock,
             "Trying to insert from mime to position with no text item. Aborting insertion.");
         return invalidLength;
     }
+
+    //
+    // Начинаем операцию изменения модели
+    //
+    beginChangeRows();
 
     //
     // Посмотрим на содержимое майм данных и проверим сколько там текстовых блоков
@@ -1886,10 +1835,35 @@ SimpleTextModel* TextModel::synopsisModel() const
     return d->synopsisModel;
 }
 
-QByteArray TextModel::contentHash() const
+quint64 TextModel::contentRevision() const
 {
-    d->updateContentHash();
-    return d->contentHash;
+    return d->contentRevision;
+}
+
+void TextModel::beginNumberingBatch()
+{
+    ++d->numberingUpdateBatchDepth;
+}
+
+void TextModel::endNumberingBatch()
+{
+    Q_ASSERT(d->numberingUpdateBatchDepth > 0);
+
+    --d->numberingUpdateBatchDepth;
+    if (d->numberingUpdateBatchDepth == 0 && d->isNumberingUpdatePending) {
+        d->isNumberingUpdatePending = false;
+        recalculateNumbering();
+    }
+}
+
+void TextModel::updateNumbering()
+{
+    if (d->numberingUpdateBatchDepth > 0) {
+        d->isNumberingUpdatePending = true;
+        return;
+    }
+
+    recalculateNumbering();
 }
 
 void TextModel::compareWith(const QByteArray& _modelContent, const QString& _rhsName,
@@ -2157,13 +2131,19 @@ void TextModel::compareWith(const QByteArray& _modelContent, const QString& _rhs
     //
     // Устанавливаем дифф в качестве контента модели и перечитываем его
     //
-    clearDocument();
     document()->setContent(resultScript.toUtf8());
     initDocument();
 }
 
 void TextModel::initDocument()
 {
+    //
+    // Редактор должен увидеть только готовую структуру: при сбросе на пустой
+    // модели он может добавить в неё абзац из своего QTextDocument, избегаем этого
+    //
+    beginResetModelTransaction();
+    clearDocument();
+
     //
     // Если документ пустой, создаём первоначальную структуру
     //
@@ -2174,10 +2154,11 @@ void TextModel::initDocument()
     // А если данные есть, то загрузим их из документа
     //
     else {
-        beginResetModelTransaction();
         d->buildModel(document());
-        endResetModelTransaction();
     }
+
+    d->invalidateContent();
+    endResetModelTransaction();
 
     //
     // Исполним всё, что необходимо после инициализации
@@ -2192,19 +2173,11 @@ void TextModel::clearDocument()
     }
 
     beginResetModelTransaction();
-    while (d->rootItem->hasChildren()) {
-        d->rootItem->removeItem(d->rootItem->childAt(0));
+    if (d->rootItem->hasChildren()) {
+        d->rootItem->removeItems(0, d->rootItem->childCount() - 1);
+        d->contentRevision = 0;
     }
     endResetModelTransaction();
-
-    //
-    // После того, как транзакция сброса модели завершена, будет создан один элемент внутри
-    // документа, т.к. в текстовом документе всегда имеется один абзац, поэтому тут повторно удаляем
-    // всех детей, чтобы при последующей инициилизации у нас в модели не торчали лишние данные
-    //
-    while (d->rootItem->hasChildren()) {
-        d->rootItem->removeItem(d->rootItem->childAt(0));
-    }
 }
 
 QByteArray TextModel::toXml() const
@@ -2325,10 +2298,8 @@ ChangeCursor TextModel::applyPatch(const QByteArray& _patch)
         qDeleteAll(newItems);
 
         const auto oldContent = document()->content();
-        const auto patchedContent = dmpController().applyPatch(toXml(), _patch);
-        beginResetModelTransaction();
-        setDocumentContent(patchedContent);
-        endResetModelTransaction();
+        document()->setContent(dmpController().applyPatch(toXml(), _patch));
+        initDocument();
         // Для сохранения патча сравниваем обновлённую модель с исходным документом.
         document()->setContent(oldContent);
         return {};

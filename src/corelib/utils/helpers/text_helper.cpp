@@ -6,6 +6,7 @@
 #include <utils/diff_match_patch/diff_match_patch.h>
 
 #include <QApplication>
+#include <QCache>
 #include <QDebug>
 #include <QElapsedTimer>
 #include <QFontMetricsF>
@@ -14,6 +15,7 @@
 #include <QTextBlock>
 #include <QTextDocument>
 #include <QTextLayout>
+#include <QThread>
 #include <QtMath>
 
 
@@ -250,7 +252,8 @@ QString TextHelper::lastLineText(const QString& _text, const QFont& _font, qreal
     return lastLineText;
 }
 
-QString TextHelper::elidedText(const QString& _text, const QFont& _font, const QRectF& _rect)
+namespace {
+QString elidedTextUncached(const QString& _text, const QFont& _font, const QRectF& _rect)
 {
     QFontMetricsF metrics(_font);
 
@@ -289,7 +292,8 @@ QString TextHelper::elidedText(const QString& _text, const QFont& _font, const Q
             //
             elidedText.chop(lastLine.length());
             lastLine += nextLine + "…";
-            while (lastLine.length() > 1 && fineTextWidthF(lastLine, _font) > _rect.width()) {
+            while (lastLine.length() > 1
+                   && TextHelper::fineTextWidthF(lastLine, _font) > _rect.width()) {
                 lastLine.remove(lastLine.length() - 2, 1);
             }
             if (lastLine.endsWith(" …")) {
@@ -309,6 +313,35 @@ QString TextHelper::elidedText(const QString& _text, const QFont& _font, const Q
 
     return elidedText.trimmed();
 }
+} // namespace
+
+QString TextHelper::elidedText(const QString& _text, const QFont& _font, const QRectF& _rect)
+{
+    //
+    // Delegates repeatedly elide the same previews during hover, scrolling and click animations.
+    // Keep the existing layout algorithm, and bound retained keys and results to 1 MiB.
+    // Background callers use the uncached path so the GUI cache needs no synchronization.
+    //
+
+    if (QApplication::instance() == nullptr
+        || QThread::currentThread() != QApplication::instance()->thread() || _text.size() > 16384) {
+        return elidedTextUncached(_text, _font, _rect);
+    }
+
+    static QCache<QByteArray, QString> cache(1024 * 1024);
+
+    QByteArray key;
+    QDataStream stream(&key, QIODevice::WriteOnly);
+    stream << _text << _font << _rect.size() << QFontMetricsF(_font).fontDpi();
+    if (const auto result = cache.object(key)) {
+        return *result;
+    }
+
+    const auto result = elidedTextUncached(_text, _font, _rect);
+    const auto cost = key.size() + result.size() * int(sizeof(QChar)) + 256;
+    cache.insert(key, new QString(result), cost);
+    return result;
+}
 
 QString TextHelper::elidedText(const QString& _text, const QFont& _font, qreal _width)
 {
@@ -317,21 +350,8 @@ QString TextHelper::elidedText(const QString& _text, const QFont& _font, qreal _
 
 QString TextHelper::toHtmlEscaped(const QString& _text)
 {
-    const QHash<QChar, QString> map = { { QLatin1Char('<'), QLatin1String("&lt;") },
-                                        { QLatin1Char('>'), QLatin1String("&gt;") },
-                                        { QLatin1Char('&'), QLatin1String("&amp;") },
-                                        { QLatin1Char('"'), QLatin1String("&quot;") },
-                                        { QLatin1Char('\n'), QLatin1String("&#10;") } };
-
-    QString escaped;
-    const int textLength = _text.length();
-    escaped.reserve(static_cast<int>(textLength * 1.1));
-    for (int i = 0; i < textLength; ++i) {
-        const auto character = _text.at(i);
-        escaped += map.value(character, character);
-    }
-    escaped.squeeze();
-    return escaped;
+    auto escaped = _text.toHtmlEscaped();
+    return escaped.replace(QLatin1Char('\n'), QLatin1String("&#10;"));
 }
 
 QString TextHelper::toRxEscaped(const QString& _text)
@@ -341,11 +361,16 @@ QString TextHelper::toRxEscaped(const QString& _text)
 
 QString TextHelper::fromHtmlEscaped(const QString& _escaped)
 {
-    const QHash<QString, QString> map = { { QLatin1String("&lt;"), QLatin1String("<") },
-                                          { QLatin1String("&gt;"), QLatin1String(">") },
-                                          { QLatin1String("&amp;"), QLatin1String("&") },
-                                          { QLatin1String("&quot;"), QLatin1String("\"") },
-                                          { QLatin1String("&#10;"), QLatin1String("\n") } };
+    if (!_escaped.contains(QLatin1Char('&'))) {
+        return _escaped;
+    }
+    static const QHash<QString, QString> map = {
+        { QLatin1String("&lt;"), QLatin1String("<") },
+        { QLatin1String("&gt;"), QLatin1String(">") },
+        { QLatin1String("&amp;"), QLatin1String("&") },
+        { QLatin1String("&quot;"), QLatin1String("\"") },
+        { QLatin1String("&#10;"), QLatin1String("\n") },
+    };
 
     QString text;
     const int textLength = _escaped.length();
@@ -509,8 +534,35 @@ int TextHelper::wordsCount(const QString& _text)
     //        - слова разделённые знаками препинания без пробелов
     //        - не учитывать знаки препинания окружённые пробелами, типа " - "
     //
-    static QRegularExpression wordCountExpression("[\\s.,!():;]+");
-    return _text.split(wordCountExpression, Qt::SkipEmptyParts).count();
+
+    int count = 0;
+    bool inWord = false;
+    for (const auto character : _text) {
+        const auto value = character.unicode();
+        if (QChar::isSurrogate(value)) {
+            //
+            // Сохраняем особенности обработки регулярным выражением суррогатных элементов
+            // и некорректно сформированных последовательностей UTF-16 (которые могут возникать в
+            // процессе редактирования)
+            //
+            static const QRegularExpression wordCountExpression("[\\s.,!():;]+");
+            return _text.split(wordCountExpression, Qt::SkipEmptyParts).count();
+        }
+
+        //
+        // Сопоставление [\s.,!():;]+ без использования опции UseUnicodePropertiesOption: пробельные
+        // символы Unicode, находящиеся за пределами диапазона ASCII, должны сохранять прежнюю
+        // семантику
+        //
+        const bool separator = (value >= '\t' && value <= '\r') || value == ' ' || value == '.'
+            || value == ',' || value == '!' || value == '(' || value == ')' || value == ':'
+            || value == ';';
+        if (!separator && !inWord) {
+            ++count;
+        }
+        inWord = !separator;
+    }
+    return count;
 }
 
 void TextHelper::clearSelectionFormatting(QTextCursor& _cursor)

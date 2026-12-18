@@ -35,6 +35,7 @@ public:
     CheckBox* allowGrantAccessToProjects = nullptr;
     CaptionLabel* notificationsTitle = nullptr;
     CheckBox* needSendReviewNotifications = nullptr;
+    CheckBox* needAttachScriptToNotifications = nullptr;
 
     Debouncer changeDebouncer;
 };
@@ -52,6 +53,7 @@ AccountViewTeamsSidebar::Implementation::Implementation(QWidget* _parent)
     , allowGrantAccessToProjects(new CheckBox(_parent))
     , notificationsTitle(new CaptionLabel(_parent))
     , needSendReviewNotifications(new CheckBox(_parent))
+    , needAttachScriptToNotifications(new CheckBox(_parent))
     , changeDebouncer(500)
 {
     email->setEnabled(false);
@@ -61,6 +63,7 @@ AccountViewTeamsSidebar::Implementation::Implementation(QWidget* _parent)
     auto accessGroup = new RadioButtonGroup(_parent);
     accessGroup->add(accessToAllProjects);
     accessGroup->add(accessToSharedProjects);
+    needAttachScriptToNotifications->setEnabled(false);
 
     auto layout = new QVBoxLayout;
     layout->addWidget(memberTitle);
@@ -73,6 +76,7 @@ AccountViewTeamsSidebar::Implementation::Implementation(QWidget* _parent)
     layout->addWidget(allowGrantAccessToProjects);
     layout->addWidget(notificationsTitle);
     layout->addWidget(needSendReviewNotifications);
+    layout->addWidget(needAttachScriptToNotifications);
     layout->addStretch();
     memberPage->setLayout(layout);
 }
@@ -91,11 +95,15 @@ AccountViewTeamsSidebar::AccountViewTeamsSidebar(QWidget* _parent)
     addWidget(d->memberPage);
 
 
+    connect(d->needSendReviewNotifications, &CheckBox::checkedChanged,
+            d->needAttachScriptToNotifications, &CheckBox::setEnabled);
+
     connect(&d->changeDebouncer, &Debouncer::gotWork, this, [this] {
         emit teamMemberChanged(d->email->text(), d->nameForTeam->text(), d->currentMemberRole,
                                d->accessToAllProjects->isChecked(),
                                d->allowGrantAccessToProjects->isChecked(),
-                               d->needSendReviewNotifications->isChecked());
+                               d->needSendReviewNotifications->isChecked(),
+                               d->needAttachScriptToNotifications->isChecked());
     });
     connect(d->nameForTeam, &TextField::textChanged, &d->changeDebouncer, &Debouncer::orderWork);
     connect(d->accessToAllProjects, &RadioButton::checkedChanged, &d->changeDebouncer,
@@ -103,6 +111,8 @@ AccountViewTeamsSidebar::AccountViewTeamsSidebar(QWidget* _parent)
     connect(d->allowGrantAccessToProjects, &CheckBox::checkedChanged, &d->changeDebouncer,
             &Debouncer::orderWork);
     connect(d->needSendReviewNotifications, &CheckBox::checkedChanged, &d->changeDebouncer,
+            &Debouncer::orderWork);
+    connect(d->needAttachScriptToNotifications, &CheckBox::checkedChanged, &d->changeDebouncer,
             &Debouncer::orderWork);
 }
 
@@ -112,6 +122,7 @@ void AccountViewTeamsSidebar::setOptions(bool _isReviewEnabled)
 {
     d->notificationsTitle->setVisible(_isReviewEnabled);
     d->needSendReviewNotifications->setVisible(_isReviewEnabled);
+    d->needAttachScriptToNotifications->setVisible(_isReviewEnabled);
 }
 
 void AccountViewTeamsSidebar::showEmptyPage()
@@ -153,6 +164,7 @@ void AccountViewTeamsSidebar::setTeamMember(const Domain::TeamMemberInfo& _membe
     }
     d->allowGrantAccessToProjects->setChecked(_member.allowGrantAccessToProjects);
     d->needSendReviewNotifications->setChecked(_member.needSendReviewNotifications);
+    d->needAttachScriptToNotifications->setChecked(_member.needAttachScriptToNotifications);
     //
     d->changeDebouncer.setAcceptWorkOrders(true);
 
@@ -171,6 +183,7 @@ void AccountViewTeamsSidebar::updateTranslations()
     d->allowGrantAccessToProjects->setText(tr("Allow grant access to projects"));
     d->notificationsTitle->setText(tr("Account notifications"));
     d->needSendReviewNotifications->setText(tr("Notify when project sent to review"));
+    d->needAttachScriptToNotifications->setText(tr("Attach script to the review notification"));
 }
 
 void AccountViewTeamsSidebar::designSystemChangeEvent(DesignSystemChangeEvent* _event)
@@ -190,6 +203,7 @@ void AccountViewTeamsSidebar::designSystemChangeEvent(DesignSystemChangeEvent* _
              d->allowGrantAccessToProjects,
              d->notificationsTitle,
              d->needSendReviewNotifications,
+             d->needAttachScriptToNotifications,
          }) {
         widget->setBackgroundColor(DesignSystem::color().primary());
         widget->setTextColor(DesignSystem::color().onPrimary());

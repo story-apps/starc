@@ -49,7 +49,7 @@ QByteArray paragraph(const QByteArray& tag, const QByteArray& value, const QByte
     return "<" + tag + ">" + params + "<v><![CDATA[" + value + "]]></v></" + tag + ">\n";
 }
 
-enum class Operation { Delete, Backspace, Cut, MenuDelete, RepeatedSpeaker, Repair, Plain };
+enum class Operation { Delete, Backspace, Cut, MenuDelete, RepeatedSpeaker, Plain };
 
 // Храним те же пары патчей, что и ProjectManager, включая записи об отмене.
 class History : public QObject
@@ -149,101 +149,59 @@ void checkEditor(DocumentObjectType type, const QByteArray& tag = {})
     }
     xml.insert(position, content);
 
-    if (operation == Operation::Repair) {
-        // Закрывающие разделители сместились в конец документа, а следующий
-        // обычный абзац оказался размечен как часть правой колонки.
-        const QByteArray trailingTag = tag.isEmpty() ? "inline_note" : tag;
-        const auto trailing = paragraph(trailingTag, "After");
-        xml.insert(position + content.size(), trailing);
-        auto damaged = xml;
-        damaged.replace(end + start, start);
-        damaged.replace(trailing, paragraph(trailingTag, "After", "false") + end.repeated(3)
-                            + start + end);
-        model.setDocumentContent(damaged);
-    } else {
-        model.setDocumentContent(xml);
-    }
+    model.setDocumentContent(xml);
     TestEditor<Editor> editor;
     editor.initWithModel(&model);
     QCOMPARE(model.toXml(), xml);
     auto doc = editor.document();
-    if (operation == Operation::Repair) {
-        const auto after = doc->find("After");
-        QVERIFY(!after.isNull() && !after.currentTable());
-        const auto repaired = layout(doc);
-        model.saveChanges();
-        QCOMPARE(history.changes.size(), 1);
-        editor.undo();
-        QCOMPARE(model.toXml(), xml);
-        QCOMPARE(layout(doc), repaired);
-        editor.redo();
-        QCOMPARE(data->content(), xml);
-        QCOMPARE(model.toXml(), xml);
-        QCOMPARE(layout(doc), repaired);
-        QCOMPARE(history.changes.size(), 1);
-
-        // Пропуск неизменившейся разметки не должен пропустить правку перед ней.
-        auto previousXml = xml;
-        previousXml.replace("Line from ALPHA", "Earlier line");
-        history.changes.append(model.adoptDocumentChanges(previousXml));
-        editor.undo();
-        QCOMPARE(data->content(), previousXml);
-        QVERIFY(!doc->find("Earlier line").isNull());
-        editor.redo();
-        QCOMPARE(data->content(), xml);
-        QCOMPARE(layout(doc), repaired);
-        model.setDocumentContent(data->content());
-        QCOMPARE(layout(doc), repaired);
+    const auto before = layout(doc);
+    const auto originalXml = xml;
+    const auto from = doc->find(QString::fromLatin1(names[first]));
+    const auto to = plain || outline
+        ? doc->find(QString::fromLatin1(names[last + 1]))
+        : doc->find("Line from " + QString::fromLatin1(names[last]));
+    QVERIFY(!from.isNull() && !to.isNull());
+    QVERIFY(from.block().isVisible() && to.block().isVisible());
+    const int left = from.selectionStart();
+    const int right = plain || outline ? to.selectionStart() : to.selectionEnd();
+    const bool reverse = operation == Operation::Backspace;
+    TextCursor cursor(doc);
+    cursor.setPosition(reverse ? right : left);
+    cursor.setPosition(reverse ? left : right, QTextCursor::KeepAnchor);
+    editor.setTextCursor(cursor);
+    if (operation == Operation::Cut) {
+        editor.cut();
+        const auto copied = QApplication::clipboard()->text();
+        QVERIFY(copied.contains("BRAVO") && copied.contains("CHARLIE"));
+    } else if (operation == Operation::MenuDelete) {
+        editor.removeSelection(false);
     } else {
-        const auto before = layout(doc);
-        const auto originalXml = xml;
-        const auto from = doc->find(QString::fromLatin1(names[first]));
-        const auto to = plain || outline
-            ? doc->find(QString::fromLatin1(names[last + 1]))
-            : doc->find("Line from " + QString::fromLatin1(names[last]));
-        QVERIFY(!from.isNull() && !to.isNull());
-        QVERIFY(from.block().isVisible() && to.block().isVisible());
-        const int left = from.selectionStart();
-        const int right = plain || outline ? to.selectionStart() : to.selectionEnd();
-        const bool reverse = operation == Operation::Backspace;
-        TextCursor cursor(doc);
-        cursor.setPosition(reverse ? right : left);
-        cursor.setPosition(reverse ? left : right, QTextCursor::KeepAnchor);
-        editor.setTextCursor(cursor);
-        if (operation == Operation::Cut) {
-            editor.cut();
-            const auto copied = QApplication::clipboard()->text();
-            QVERIFY(copied.contains("BRAVO") && copied.contains("CHARLIE"));
-        } else if (operation == Operation::MenuDelete) {
-            editor.removeSelection(false);
-        } else {
-            cursor.removeCharacters(reverse, &editor);
-        }
-        xml.replace(removed, "");
-        QCOMPARE(model.toXml(), xml);
-        QVERIFY(!editor.textCursor().hasSelection());
-        model.saveChanges();
-        const auto after = layout(doc);
+        cursor.removeCharacters(reverse, &editor);
+    }
+    xml.replace(removed, "");
+    QCOMPARE(model.toXml(), xml);
+    QVERIFY(!editor.textCursor().hasSelection());
+    model.saveChanges();
+    const auto after = layout(doc);
+    QCOMPARE(data->content(), xml);
+    QCOMPARE(history.changes.size(), 1);
+    for (int i = 0; i < 2; ++i) {
+        editor.undo();
+        QCoreApplication::processEvents();
+        QCOMPARE(data->content(), originalXml);
+        QCOMPARE(model.toXml(), originalXml);
+        QCOMPARE(layout(doc), before);
+        QCOMPARE(doc->rootFrame()->childFrames().size(), originalXml.count(start));
+        editor.redo();
+        QCoreApplication::processEvents();
         QCOMPARE(data->content(), xml);
-        QCOMPARE(history.changes.size(), 1);
-        for (int i = 0; i < 2; ++i) {
-            editor.undo();
-            QCoreApplication::processEvents();
-            QCOMPARE(data->content(), originalXml);
-            QCOMPARE(model.toXml(), originalXml);
-            QCOMPARE(layout(doc), before);
-            QCOMPARE(doc->rootFrame()->childFrames().size(), originalXml.count(start));
-            editor.redo();
-            QCoreApplication::processEvents();
-            QCOMPARE(data->content(), xml);
-            QCOMPARE(model.toXml(), xml);
-            QCOMPARE(layout(doc), after);
-            QCOMPARE(doc->rootFrame()->childFrames().size(), xml.count(start));
-        }
-        model.setDocumentContent(data->content());
         QCOMPARE(model.toXml(), xml);
         QCOMPARE(layout(doc), after);
+        QCOMPARE(doc->rootFrame()->childFrames().size(), xml.count(start));
     }
+    model.setDocumentContent(data->content());
+    QCOMPARE(model.toXml(), xml);
+    QCOMPARE(layout(doc), after);
     QCOMPARE(doc->rootFrame()->childFrames().size(), xml.count(start));
     for (auto frame : doc->rootFrame()->childFrames()) {
         auto table = qobject_cast<QTextTable*>(frame);
@@ -262,6 +220,26 @@ class DialogueTablesTest : public QObject
     Q_OBJECT
 
 private slots:
+    void preserveStoredSplittersOnLoad()
+    {
+        std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), DocumentObjectType::SimpleText, {}, {}));
+        TestModel<SimpleTextModel> model;
+        model.setDocument(data.get());
+        History history(model);
+
+        // Загрузка не должна переставлять сохранённые разделители или создавать правку.
+        auto xml = model.toXml();
+        xml.insert(xml.indexOf("</document>"),
+                   start + paragraph("text", "ALPHA", "true") + start
+                       + paragraph("text", "BRAVO", "false") + end + end);
+        model.setDocumentContent(xml);
+        QCOMPARE(model.toXml(), xml);
+        model.saveChanges();
+        QCOMPARE(data->content(), xml);
+        QVERIFY(history.changes.isEmpty());
+    }
+
     void edits_data()
     {
         QTest::addColumn<Operation>("operation");
@@ -277,7 +255,6 @@ private slots:
         QTest::newRow("last") << Operation::Backspace << 2 << 3;
         QTest::newRow("single") << Operation::Backspace << 1 << 1;
         QTest::newRow("all-after-heading") << Operation::Delete << 0 << 3;
-        QTest::newRow("repair") << Operation::Repair << 1 << 2;
     }
 
     void edits()
@@ -300,8 +277,7 @@ private slots:
 
         QFETCH(int, first);
         QFETCH(int, last);
-        QFETCH(Operation, operation);
-        if (first == 1 && last == 2 && operation != Operation::Repair) {
+        if (first == 1 && last == 2) {
             checkEditor<Ui::ScreenplayTreatmentEdit, ScreenplayTextModel, ScreenplayInformationModel,
                         ScreenplayDictionariesModel>(DocumentObjectType::ScreenplayText, "action");
             checkEditor<Ui::NovelOutlineEdit, NovelTextModel, NovelInformationModel,

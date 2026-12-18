@@ -263,10 +263,11 @@ AccountViewTeams::AccountViewTeams(QWidget* _parent)
     connect(d->sidebar, &AccountViewTeamsSidebar::teamMemberChanged, this,
             [this](const QString& _email, const QString& _nameForTeam, int _role,
                    bool _hasAccessToAllProjects, bool _allowGrantAccessToProjects,
-                   bool _needSendReviewNotifications) {
+                   bool _needSendReviewNotifications, bool _needAttachScriptToNotifications) {
                 emit changeMemberRequested(d->currentTeamId, _email, _nameForTeam, _role,
                                            _hasAccessToAllProjects, _allowGrantAccessToProjects,
-                                           _needSendReviewNotifications);
+                                           _needSendReviewNotifications,
+                                           _needAttachScriptToNotifications);
             });
 }
 

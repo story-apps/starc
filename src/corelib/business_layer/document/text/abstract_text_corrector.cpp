@@ -37,20 +37,17 @@ public:
     struct {
         bool isValid = false;
         int position = 0;
-        int lenght = 0;
+        int length = 0;
         int end() const
         {
-            return position + lenght;
+            return position + length;
         }
     } plannedCorrection;
 
     /**
-     * @brief Информация о последнем скорректированном документе
+     * @brief Ревизия последнего скорректированного документа
      */
-    struct {
-        QByteArray hash = {};
-        int characterCount = 0;
-    } lastContent;
+    quint64 lastContentRevision = 0;
 };
 
 AbstractTextCorrector::Implementation::Implementation(QTextDocument* _document)
@@ -93,7 +90,7 @@ QString AbstractTextCorrector::templateId() const
 
 void AbstractTextCorrector::setCorrectionOptions(const QStringList& _options)
 {
-    d->lastContent = {};
+    d->lastContentRevision = 0;
 
     setCorrectionOptionsImpl(_options);
 }
@@ -145,38 +142,39 @@ void AbstractTextCorrector::clear()
     }
 
     d->plannedCorrection = {};
-    d->lastContent = {};
+    d->lastContentRevision = 0;
 
     clearImpl();
 }
 
 void AbstractTextCorrector::planCorrection(int _position, int _charsRemoved, int _charsAdded)
 {
+    const auto length = std::max(_charsRemoved, _charsAdded);
+
     //
     // Если корректировка ещё не была запланирована, то просто заполняем информацию
     // об изменённой части текстового документ
     //
     if (!d->plannedCorrection.isValid) {
-        d->plannedCorrection = { true, _position, std::max(_charsRemoved, _charsAdded) };
+        d->plannedCorrection = { true, _position, length };
+        return;
     }
+
     //
-    // А если уже была запланирована, то расширим выделение
+    // А если уже была запланирована, то расширим выделение в обе стороны
     //
-    else if (d->plannedCorrection.position >= _position) {
-        const auto newPosition = _position;
-        const auto newLenght = std::max(_charsRemoved, _charsAdded);
-        if (newPosition < d->plannedCorrection.position) {
-            d->plannedCorrection.lenght += d->plannedCorrection.position - newPosition;
-            d->plannedCorrection.position = newPosition;
-        }
-        const auto newEnd = newPosition + newLenght;
-        if (newEnd > d->plannedCorrection.end()) {
-            d->plannedCorrection.lenght = newEnd - d->plannedCorrection.position;
-        }
-    }
+    const auto end = std::max(d->plannedCorrection.end(), _position + length);
+    d->plannedCorrection.position = std::min(d->plannedCorrection.position, _position);
+    d->plannedCorrection.length = end - d->plannedCorrection.position;
 }
 
-void AbstractTextCorrector::makePlannedCorrection(const QByteArray& _contentHash)
+void AbstractTextCorrector::planFullCorrection()
+{
+    d->lastContentRevision = 0;
+    d->plannedCorrection = { true, 0, d->document->characterCount() };
+}
+
+void AbstractTextCorrector::makePlannedCorrection(quint64 _contentRevision)
 {
     //
     // Проверяем есть ли чего корректировать
@@ -186,18 +184,16 @@ void AbstractTextCorrector::makePlannedCorrection(const QByteArray& _contentHash
     }
 
     //
-    // Проверяем изменился ли кэш
+    // Проверяем изменилась ли ревизия контента
     //
-    if (d->lastContent.hash == _contentHash) {
+    if (d->lastContentRevision == _contentRevision) {
         d->plannedCorrection = {};
         return;
     }
 
-    makeCorrections(d->plannedCorrection.position, d->plannedCorrection.lenght);
+    makeCorrections(d->plannedCorrection.position, d->plannedCorrection.length);
 
-    d->lastContent.hash = _contentHash;
-    d->lastContent.characterCount = d->document->characterCount();
-
+    d->lastContentRevision = _contentRevision;
     d->plannedCorrection = {};
 }
 

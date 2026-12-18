@@ -9,6 +9,13 @@
 #include <QUrl>
 #include <QWidget>
 
+#ifdef Q_OS_UNIX
+#include <cerrno>
+#include <cstring>
+#include <dirent.h>
+#include <unistd.h>
+#endif
+
 #ifdef Q_OS_WIN
 #include <Windows.h>
 #include <dwmapi.h>
@@ -254,4 +261,51 @@ QString PlatformHelper::normalizePath(const QString& _path)
 #else
     return _path;
 #endif
+}
+
+bool PlatformHelper::isFolderAccessible(const QString& _path, QString* _error)
+{
+#ifdef Q_OS_UNIX
+    auto directoryPath = QDir(_path).absolutePath();
+    int error = 0;
+    for (;;) {
+        const auto nativePath = QFile::encodeName(directoryPath);
+        if (auto directory = ::opendir(nativePath.constData())) {
+            errno = 0;
+            ::readdir(directory);
+            error = errno;
+            ::closedir(directory);
+            if (error == 0 && ::access(nativePath.constData(), W_OK | X_OK) == -1) {
+                error = errno;
+            }
+            if (error == 0) {
+                return true;
+            }
+            break;
+        }
+
+        error = errno;
+        if (error != ENOENT) {
+            break;
+        }
+
+        //
+        // На всякий случай проверим, есть ли папка, путь к которой мы проверяем, а если нет, то
+        // проверим родительскую папку, возможно проблема именно в том, что приложение не имеет
+        // доступа к родительской папке
+        //
+        const auto parentPath = QFileInfo(directoryPath).absolutePath();
+        if (parentPath == directoryPath) {
+            break;
+        }
+        directoryPath = parentPath;
+    }
+
+    *_error = QStringLiteral("%1 (%2): %3")
+                  .arg(directoryPath, QString::number(error),
+                       QString::fromLocal8Bit(std::strerror(error)));
+    return false;
+#endif
+
+    return true;
 }

@@ -5,6 +5,7 @@
 #include <corelib_global.h>
 
 class QGestureEvent;
+class QVariantAnimation;
 
 
 /**
@@ -29,6 +30,11 @@ public:
     void zoomIn();
     void zoomOut();
     /** @} */
+
+    /**
+     * @brief Область заданного размера в координатах сцены по центру вьюпорта
+     */
+    QRectF centeredSceneRect(const QSizeF& _size) const;
 
     /**
      * @brief Центрировать вьюпорт на заданном элементе
@@ -111,6 +117,11 @@ private:
      */
     void scaleView(qreal _factor);
 
+    /**
+     * @brief Анимированно прокрутить к указанной позиции
+     */
+    void animateScrollTo(const QPoint& _position);
+
 private:
     /**
      * @brief Можно ли масштабировать содержимое
@@ -131,4 +142,9 @@ private:
      * @brief Инерционный тормоз масштабирования при помощи жестов
      */
     int m_gestureZoomInertionBreak = 0;
+
+    /**
+     * @brief Анимация полос прокрутки
+     */
+    QVariantAnimation* m_scrollAnimation = nullptr;
 };
