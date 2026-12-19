@@ -4,6 +4,8 @@
 #include <QGraphicsScene>
 #include <QTimer>
 
+#include <corelib_global.h>
+
 namespace Avoid {
 class ConnEnd;
 class ConnRef;
@@ -18,7 +20,7 @@ namespace Ui {
  * @brief Во время перемещения сцена хранит только последнее положение каждой фигуры.
  * Точный маршрут рассчитывается после паузы или отпускания мыши.
  */
-class RoutedMapScene : public QGraphicsScene
+class CORE_LIBRARY_EXPORT RoutedMapScene : public QGraphicsScene
 {
     Q_OBJECT
 
@@ -58,7 +60,7 @@ private:
 };
 
 
-class RoutedMapItem : public QGraphicsRectItem
+class CORE_LIBRARY_EXPORT RoutedMapItem : public QGraphicsRectItem
 {
 public:
     using QGraphicsRectItem::QGraphicsRectItem;
@@ -68,7 +70,7 @@ protected:
 };
 
 
-class RoutedMapConnection : public QGraphicsPathItem
+class CORE_LIBRARY_EXPORT RoutedMapConnection : public QGraphicsPathItem
 {
 public:
     RoutedMapConnection(Avoid::Router* _router, QGraphicsItem* _parent);
