@@ -712,8 +712,8 @@ QString LoglineGeneratorDialog::Implementation::buildLogline() const
         }
         if (includeMpr->isChecked()) {
             logline += QString(" %1, %2 %3 %4, %5 %6")
-                           .arg(text(storyGoal), tr("but"), tr("when"), text(mprEvent),
-                                tr("must"), characterPronoun);
+                           .arg(text(storyGoal), tr("but"), tr("when"), text(mprEvent), tr("must"),
+                                characterPronoun);
         }
         if (includeTheme->isChecked()) {
             logline += QString(" %1 %2").arg(text(theme), tr("in order to"));
@@ -740,7 +740,7 @@ QString LoglineGeneratorDialog::Implementation::buildLogline() const
     // Q1
     if (!majorEvent->text().isEmpty()) {
         logline += QString("%1 %2, ").arg(logline.isEmpty() ? tr("When") : tr("when"),
-                                         text(majorEvent));
+                                          text(majorEvent));
     }
     // Q8
     if (!startsWithSetting && worldHasSpecialRules->isChecked()) {
