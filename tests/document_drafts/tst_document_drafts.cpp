@@ -270,22 +270,29 @@ private slots:
         QCOMPARE(otherSwitches.count(), 0);
     }
 
-    void collaboratorRemovesOpenDraft_data()
+    void collaboratorRemovesDraft_data()
     {
         QTest::addColumn<bool>("snapshot");
         QTest::addColumn<int>("removedTab");
-        QTest::newRow("latest, patch") << false << 0;
-        QTest::newRow("middle, patch") << false << 1;
-        QTest::newRow("oldest, patch") << false << 2;
-        QTest::newRow("latest, full structure") << true << 0;
-        QTest::newRow("middle, full structure") << true << 1;
-        QTest::newRow("oldest, full structure") << true << 2;
+        QTest::addColumn<int>("preservedTab");
+        for (int removed = 0; removed < 3; ++removed) {
+            for (int preserved = 0; preserved < 3; ++preserved) {
+                if (removed == preserved) {
+                    continue;
+                }
+                QTest::addRow("remove %d, keep %d, patch", removed, preserved)
+                    << false << removed << preserved;
+                QTest::addRow("remove %d, keep %d, full structure", removed, preserved)
+                    << true << removed << preserved;
+            }
+        }
     }
 
-    void collaboratorRemovesOpenDraft()
+    void collaboratorRemovesDraft()
     {
         QFETCH(bool, snapshot);
         QFETCH(int, removedTab);
+        QFETCH(int, preservedTab);
         auto remoteDocument = makeDocument("<document/>");
         StructureModel remote;
         remote.setDocument(remoteDocument.get());
@@ -307,7 +314,8 @@ private slots:
         editing.setDocumentDrafts(local.itemForUuid(latest));
         editing.setCurrentDraft(removedTab);
         other.setDocumentDrafts(local.itemForUuid(latest));
-        other.setCurrentDraft(removedTab == 2 ? 0 : 2);
+        other.setCurrentDraft(preservedTab);
+        QSignalSpy switches(&other, &Ui::ProjectView::showDraftPressed);
         const auto removed = editing.currentDraftUuid();
         const auto preserved = other.currentDraftUuid();
         const auto expected = removedTab == 1 ? latest : second;
@@ -329,6 +337,8 @@ private slots:
         other.setDocumentDrafts(updated, preserved);
         QCOMPARE(editing.currentDraftUuid(), expected);
         QCOMPARE(other.currentDraftUuid(), preserved);
+        QCOMPARE(other.currentDraft(), preservedTab - (removedTab < preservedTab ? 1 : 0));
+        QCOMPARE(switches.count(), 0);
     }
 
     void multipleDraftsRemovedWhileLoading()
