@@ -201,6 +201,66 @@ private slots:
         QCOMPARE(earlierSwitches.count(), 0);
     }
 
+    void collaboratorRenamesOpenDraft_data()
+    {
+        QTest::addColumn<bool>("snapshot");
+        QTest::addColumn<int>("tab");
+        QTest::newRow("latest, patch") << false << 0;
+        QTest::newRow("earlier, patch") << false << 1;
+        QTest::newRow("latest, full structure") << true << 0;
+        QTest::newRow("earlier, full structure") << true << 1;
+    }
+
+    void collaboratorRenamesOpenDraft()
+    {
+        QFETCH(bool, snapshot);
+        QFETCH(int, tab);
+        auto remoteDocument = makeDocument("<document/>");
+        StructureModel remote;
+        remote.setDocument(remoteDocument.get());
+        auto host = new StructureModelItem(QUuid::createUuid(), Domain::DocumentObjectType::SimpleText,
+                                           "Document", "Draft", {}, true, false, false);
+        remote.prependItem(host);
+        remote.startItemDraft(host, "Draft", {}, false, {});
+        remote.reassignContent();
+
+        auto localDocument = makeDocument(remoteDocument->content());
+        StructureModel local;
+        local.setDocument(localDocument.get());
+        Ui::ProjectView editing;
+        editing.setDocumentDrafts(local.itemForUuid(host->uuid()));
+        editing.setCurrentDraft(tab);
+        const auto opened = editing.currentDraftUuid();
+        const auto order = editing.draftUuids();
+        QSignalSpy switches(&editing, &Ui::ProjectView::showDraftPressed);
+
+        const auto newName = QStringLiteral("Версия \"А\" & Б");
+        if (tab == 0) {
+            host->setDraftName(newName);
+            remote.updateItem(host);
+        } else {
+            remote.updateItemDraft(host, tab - 1, newName, {}, false);
+        }
+        if (snapshot) {
+            remote.reassignContent();
+            QVERIFY(local.mergeDocumentChanges(remoteDocument->content(), {}));
+        } else {
+            QSignalSpy updates(&local, &StructureModel::dataChanged);
+            const auto patch = remote.adoptDocumentChanges(localDocument->content()).second;
+            local.applyDocumentChanges({ patch });
+            QVERIFY(!updates.isEmpty());
+        }
+        const auto updated = local.itemForUuid(host->uuid());
+        QVERIFY(updated);
+        editing.setDocumentDrafts(updated, editing.currentDraftUuid());
+        QCOMPARE(editing.draftUuids(), order);
+        QCOMPARE(editing.currentDraftUuid(), opened);
+        QCOMPARE(editing.currentDraft(), tab);
+        QCOMPARE(switches.count(), 0);
+        QCOMPARE(updated->draftName(), tab == 0 ? newName : QString("Draft"));
+        QCOMPARE(updated->drafts().first()->name(), tab == 1 ? newName : QString("Draft"));
+    }
+
     void collaboratorMovesDraft_data()
     {
         QTest::addColumn<bool>("snapshot");
