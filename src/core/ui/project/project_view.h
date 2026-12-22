@@ -30,7 +30,8 @@ public:
     /**
      * @brief Показать страницу с информацией о том, что документ загружается
      */
-    void showDocumentLoadingPage();
+    void showDocumentLoadingPage(const QUuid& _draftUuid = {});
+    QUuid loadingDraftUuid() const;
 
     /**
      * @brief Показать страницу с информацией о том, что это ещё не реализовано
@@ -45,7 +46,7 @@ public:
     /**
      * @brief Отобразить заданный редактор
      */
-    void showEditor(QWidget* _widget);
+    void showEditor(QWidget* _widget, bool _focus = true);
 
     /**
      * @brief Добавить заданный редактор без отображения
@@ -69,6 +70,7 @@ public:
      */
     int currentDraft() const;
     QUuid currentDraftUuid() const;
+    const QVector<QUuid>& draftUuids() const;
     void setCurrentDraft(int _index);
 
 signals:

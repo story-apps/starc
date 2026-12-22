@@ -14,12 +14,16 @@ class DocumentDraftsTest : public QObject
 {
     Q_OBJECT
 
+    static std::unique_ptr<Domain::DocumentObject> makeDocument(const QByteArray& xml)
+    {
+        return std::unique_ptr<Domain::DocumentObject>(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::Structure, xml, {}));
+    }
+
 private slots:
     void preserveDraftIdentity()
     {
-        const auto initialXml = QByteArray("<document/>");
-        std::unique_ptr<Domain::DocumentObject> document(Domain::ObjectsBuilder::createDocument(
-            {}, QUuid::createUuid(), Domain::DocumentObjectType::Structure, initialXml, {}));
+        auto document = makeDocument("<document/>");
         StructureModel model;
         model.setDocument(document.get());
         auto item = new StructureModelItem(QUuid::createUuid(), Domain::DocumentObjectType::SimpleText,
@@ -78,8 +82,7 @@ private slots:
 
     void moveDrafts()
     {
-        std::unique_ptr<Domain::DocumentObject> document(Domain::ObjectsBuilder::createDocument(
-            {}, QUuid::createUuid(), Domain::DocumentObjectType::Structure, "<document/>", {}));
+        auto document = makeDocument("<document/>");
         StructureModel model;
         model.setDocument(document.get());
         const auto first = QUuid::createUuid();
@@ -152,10 +155,6 @@ private slots:
     {
         QFETCH(bool, snapshot);
         QFETCH(bool, hasHistory);
-        const auto makeDocument = [](const QByteArray& xml) {
-            return std::unique_ptr<Domain::DocumentObject>(Domain::ObjectsBuilder::createDocument(
-                {}, QUuid::createUuid(), Domain::DocumentObjectType::Structure, xml, {}));
-        };
         auto remoteDocument = makeDocument("<document/>");
         StructureModel remote;
         remote.setDocument(remoteDocument.get());
@@ -200,6 +199,92 @@ private slots:
         QCOMPARE(editingEarlier.currentDraft(), hasHistory ? 2 : 1);
         QCOMPARE(switches.count(), 0);
         QCOMPARE(earlierSwitches.count(), 0);
+    }
+
+    void collaboratorRemovesOpenDraft_data()
+    {
+        QTest::addColumn<bool>("snapshot");
+        QTest::addColumn<int>("removedTab");
+        QTest::newRow("latest, patch") << false << 0;
+        QTest::newRow("middle, patch") << false << 1;
+        QTest::newRow("oldest, patch") << false << 2;
+        QTest::newRow("latest, full structure") << true << 0;
+        QTest::newRow("middle, full structure") << true << 1;
+        QTest::newRow("oldest, full structure") << true << 2;
+    }
+
+    void collaboratorRemovesOpenDraft()
+    {
+        QFETCH(bool, snapshot);
+        QFETCH(int, removedTab);
+        auto remoteDocument = makeDocument("<document/>");
+        StructureModel remote;
+        remote.setDocument(remoteDocument.get());
+        const auto first = QUuid::createUuid();
+        auto host = new StructureModelItem(first, Domain::DocumentObjectType::SimpleText,
+                                           "Document", "Draft", {}, true, false, false);
+        remote.prependItem(host);
+        remote.startItemDraft(host, "Draft", {}, true, {});
+        const auto second = host->uuid();
+        remote.startItemDraft(host, "Draft", {}, false, {});
+        const auto latest = host->uuid();
+        remote.addItemDraft(host, "Comparison", {}, true, {}, true);
+        remote.reassignContent();
+
+        auto localDocument = makeDocument(remoteDocument->content());
+        StructureModel local;
+        local.setDocument(localDocument.get());
+        Ui::ProjectView editing, other;
+        editing.setDocumentDrafts(local.itemForUuid(latest));
+        editing.setCurrentDraft(removedTab);
+        other.setDocumentDrafts(local.itemForUuid(latest));
+        other.setCurrentDraft(removedTab == 2 ? 0 : 2);
+        const auto removed = editing.currentDraftUuid();
+        const auto preserved = other.currentDraftUuid();
+        const auto expected = removedTab == 1 ? latest : second;
+
+        remote.removeItemDraft(host, removedTab - 1);
+        const auto patch = remote.adoptDocumentChanges(localDocument->content()).second;
+        remote.reassignContent();
+        if (snapshot) {
+            QVERIFY(local.mergeDocumentChanges(remoteDocument->content(), {}));
+        } else {
+            local.applyDocumentChanges({ patch });
+        }
+        QVERIFY(!local.itemForUuid(removed));
+        const auto index = snapshot ? local.documentIndexForUuid(latest, editing.draftUuids())
+                                    : local.index(0, 0);
+        QVERIFY(index.isValid());
+        const auto updated = local.itemForIndex(index);
+        editing.setDocumentDrafts(updated, removed);
+        other.setDocumentDrafts(updated, preserved);
+        QCOMPARE(editing.currentDraftUuid(), expected);
+        QCOMPARE(other.currentDraftUuid(), preserved);
+    }
+
+    void multipleDraftsRemovedWhileLoading()
+    {
+        const auto first = QUuid::createUuid();
+        StructureModelItem host(first, Domain::DocumentObjectType::SimpleText,
+                                "Document", "Draft", {}, true, false, false);
+        host.startDraft("Draft", {}, false);
+        host.startDraft("Draft", {}, false);
+        const auto latest = host.uuid();
+        Ui::ProjectView pane;
+        pane.setDocumentDrafts(&host);
+        pane.setCurrentDraft(2);
+        pane.showDocumentLoadingPage(first);
+        QCOMPARE(pane.loadingDraftUuid(), first);
+
+        host.removeDraft(1);
+        host.removeDraft(0);
+        pane.setDocumentDrafts(&host, first);
+        QCOMPARE(pane.currentDraftUuid(), latest);
+        QCOMPARE(pane.currentDraft(), 0);
+        pane.showDocumentLoadingPage(latest);
+        QCOMPARE(pane.loadingDraftUuid(), latest);
+        pane.showDefaultPage();
+        QVERIFY(pane.loadingDraftUuid().isNull());
     }
 };
 

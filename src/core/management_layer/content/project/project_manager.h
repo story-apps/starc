@@ -19,6 +19,10 @@ struct CursorInfo;
 struct DocumentInfo;
 } // namespace Domain
 
+namespace Ui {
+class ProjectView;
+}
+
 namespace ManagementLayer {
 
 enum class DocumentEditingMode;
@@ -403,7 +407,7 @@ private:
     void showView(const QModelIndex& _index);
     void showView(const QModelIndex& _itemIndex, const QString& _viewMimeType,
                   const QString& _defaultMimeType = {});
-    void showViewForDraft(BusinessLayer::StructureModelItem* _item);
+    void showViewForDraft(BusinessLayer::StructureModelItem* _item, Ui::ProjectView* _pane = nullptr);
 
     /**
      * @brief Показать первый из редакторов для текущего элемента

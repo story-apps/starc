@@ -36,6 +36,7 @@ public:
     Widget* documentEditorPage = nullptr;
     TabBar* documentDrafts = nullptr;
     QVector<QUuid> draftUuids;
+    QUuid loadingDraftUuid;
     QVariantAnimation documentDraftsHeightAnimation;
     StackWidget* documentEditor = nullptr;
 };
@@ -172,9 +173,15 @@ void ProjectView::showDefaultPage()
     setCurrentWidget(d->defaultPage);
 }
 
-void ProjectView::showDocumentLoadingPage()
+void ProjectView::showDocumentLoadingPage(const QUuid& _draftUuid)
 {
+    d->loadingDraftUuid = _draftUuid;
     setCurrentWidget(d->documentLoadingPage);
+}
+
+QUuid ProjectView::loadingDraftUuid() const
+{
+    return currentWidget() == d->documentLoadingPage ? d->loadingDraftUuid : QUuid{};
 }
 
 void ProjectView::showNotImplementedPage()
@@ -191,9 +198,11 @@ QWidget* ProjectView::currentEditor() const
     return d->documentEditor->currentWidget();
 }
 
-void ProjectView::showEditor(QWidget* _widget)
+void ProjectView::showEditor(QWidget* _widget, bool _focus)
 {
-    setFocus();
+    if (_focus) {
+        setFocus();
+    }
     d->documentEditor->setCurrentWidget(_widget);
     setCurrentWidget(d->documentEditorPage);
 }
@@ -206,6 +215,21 @@ void ProjectView::addEditor(QWidget* _widget)
 void ProjectView::setDocumentDrafts(const BusinessLayer::StructureModelItem* _item,
                                     const QUuid& _selectedDraft)
 {
+    // При удалении открытого драфта ищем ближайшую сохранившуюся вкладку слева
+    // в прежнем порядке. Для первой вкладки берём новый текущий драфт.
+    auto selectedUuid = _selectedDraft;
+    if (!selectedUuid.isNull() && _item->draftTabForUuid(selectedUuid) < 0) {
+        selectedUuid = _item->uuid();
+        for (int i = d->draftUuids.indexOf(_selectedDraft) - 1; i >= 0; --i) {
+            const auto candidate = d->draftUuids.at(i);
+            const int tab = _item->draftTabForUuid(candidate);
+            if (tab == 0 || (tab > 0 && !_item->drafts().at(tab - 1)->isComparison())) {
+                selectedUuid = candidate;
+                break;
+            }
+        }
+    }
+
     d->draftUuids = { _item->uuid() };
     if (d->documentDrafts->count() == 1 && _item->drafts().isEmpty()) {
         setDraftsVisible(false);
@@ -232,7 +256,7 @@ void ProjectView::setDocumentDrafts(const BusinessLayer::StructureModelItem* _it
                                   draft->color());
     }
 
-    const int selected = d->draftUuids.indexOf(_selectedDraft);
+    const int selected = d->draftUuids.indexOf(selectedUuid);
     d->documentDrafts->setCurrentTab(selected >= 0 ? selected : lastActiveDraft);
 
     d->documentDraftsHeightAnimation.setStartValue(0);
@@ -278,6 +302,11 @@ int ProjectView::currentDraft() const
 QUuid ProjectView::currentDraftUuid() const
 {
     return d->draftUuids.value(currentDraft());
+}
+
+const QVector<QUuid>& ProjectView::draftUuids() const
+{
+    return d->draftUuids;
 }
 
 void ProjectView::setCurrentDraft(int _index)

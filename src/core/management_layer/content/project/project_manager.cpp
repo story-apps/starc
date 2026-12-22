@@ -1299,18 +1299,31 @@ bool ProjectManager::Implementation::restoreOpenDraft(BusinessLayer::StructureMo
                                                        Ui::ProjectView* _pane,
                                                        const QUuid& _draftUuid)
 {
-    const int tab = _host->draftTabForUuid(_draftUuid);
-    if (tab < 0 || _pane->currentEditor() == nullptr) {
+    if (_draftUuid.isNull()
+        || (_pane->currentEditor() == nullptr && _pane->loadingDraftUuid() != _draftUuid)) {
         return false;
     }
 
     _pane->setDocumentDrafts(_host, _draftUuid);
+    const int tab = _pane->currentDraft();
+    const auto draft = tab == 0 ? _host : _host->drafts().at(tab - 1);
+    if (draft->uuid() != _draftUuid) {
+        if (_pane == view.active) {
+            setSettingsValue(documentSettingsKey(_host->uuid(), kCurrentDraftKey), tab);
+        }
+        q->showViewForDraft(draft, _pane);
+        return true;
+    }
+
+    if (_pane->loadingDraftUuid() == _draftUuid) {
+        return true;
+    }
+
     const auto plugin = pluginsBuilder.plugin(_pane == view.active ? view.activeViewMimeType
                                                                    : view.inactiveViewMimeType);
     if (plugin != nullptr) {
         const auto editor = _pane == view.left ? plugin->view() : plugin->secondaryView();
         if (editor != nullptr) {
-            const auto draft = tab == 0 ? _host : _host->drafts().at(tab - 1);
             editor->setEditingMode(documentEditingMode(draft));
         }
     }
@@ -4830,7 +4843,8 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
         auto restorePane = [&](const QUuid& source, const QUuid& draft, Ui::ProjectView* pane,
                                QModelIndex& index) {
             index = source.isNull() ? QModelIndex{}
-                                    : d->projectStructureModel->documentIndexForUuid(source);
+                                    : d->projectStructureModel->documentIndexForUuid(
+                                          source, pane->draftUuids());
             return index.isValid() && d->restoreOpenDraft(d->aliasedItemForIndex(index), pane, draft);
         };
         restorePane(inactiveSource, inactiveDraft, d->view.inactive, d->view.inactiveIndex);
@@ -4853,15 +4867,28 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
     // Если не структура, а какая-либо из моделей, то обновим представление для неё
     //
     else {
-        const auto item = d->projectStructureModel->itemForIndex(
-            d->projectStructureProxyModel->mapToSource(d->navigator->currentIndex()));
-        if (item != nullptr) {
-            if (d->view.active->currentDraft() == 0 && item->uuid() == _documentInfo.uuid) {
-                showView(d->navigator->currentIndex(), d->view.activeViewMimeType);
-            } else if (const auto draftItem
-                       = item->drafts().value(d->view.active->currentDraft() - 1);
-                       draftItem != nullptr && draftItem->uuid() == _documentInfo.uuid) {
-                showViewForDraft(draftItem);
+        // Предыдущий драфт мог отсутствовать локально в момент удаления открытого.
+        auto finishLoading = [&](Ui::ProjectView* pane) {
+            if (pane->loadingDraftUuid() != _documentInfo.uuid) {
+                return false;
+            }
+            if (auto draft = d->projectStructureModel->itemForUuid(_documentInfo.uuid)) {
+                showViewForDraft(draft, pane);
+            }
+            return true;
+        };
+        finishLoading(d->view.inactive);
+        if (!finishLoading(d->view.active)) {
+            const auto item = d->projectStructureModel->itemForIndex(
+                d->projectStructureProxyModel->mapToSource(d->navigator->currentIndex()));
+            if (item != nullptr) {
+                if (d->view.active->currentDraft() == 0 && item->uuid() == _documentInfo.uuid) {
+                    showView(d->navigator->currentIndex(), d->view.activeViewMimeType);
+                } else if (const auto draftItem
+                           = item->drafts().value(d->view.active->currentDraft() - 1);
+                           draftItem != nullptr && draftItem->uuid() == _documentInfo.uuid) {
+                    showViewForDraft(draftItem);
+                }
             }
         }
     }
@@ -5854,18 +5881,30 @@ void ProjectManager::showView(const QModelIndex& _itemIndex, const QString& _vie
               viewMimeType);
 }
 
-void ProjectManager::showViewForDraft(BusinessLayer::StructureModelItem* _item)
+void ProjectManager::showViewForDraft(BusinessLayer::StructureModelItem* _item,
+                                      Ui::ProjectView* _pane)
 {
-    emit downloadDocumentRequested(_item->uuid());
+    if (_pane == nullptr) {
+        _pane = d->view.active;
+    }
+    if (_pane->loadingDraftUuid() != _item->uuid()) {
+        emit downloadDocumentRequested(_item->uuid());
+    }
 
-    const auto viewMimeType = d->view.activeViewMimeType;
+    const bool active = _pane == d->view.active;
+    const auto viewMimeType = active ? d->view.activeViewMimeType : d->view.inactiveViewMimeType;
 
     //
     // Определим модель
     //
-    updateCurrentDocument(d->modelsFacade.modelFor(_item->uuid()), viewMimeType);
-    if (d->view.activeModel == nullptr) {
-        d->view.active->showDocumentLoadingPage();
+    const auto model = d->modelsFacade.modelFor(_item->uuid());
+    if (active) {
+        updateCurrentDocument(model, viewMimeType);
+    } else {
+        d->view.inactiveModel = model;
+    }
+    if (model == nullptr) {
+        _pane->showDocumentLoadingPage(_item->uuid());
         return;
     }
 
@@ -5873,24 +5912,24 @@ void ProjectManager::showViewForDraft(BusinessLayer::StructureModelItem* _item)
     // Определим представление и отобразим
     //
     Ui::IDocumentView* view = nullptr;
-    if (d->view.active == d->view.left) {
-        view = d->pluginsBuilder.activateView(viewMimeType, d->view.activeModel);
+    if (_pane == d->view.left) {
+        view = d->pluginsBuilder.activateView(viewMimeType, model);
     } else {
-        view = d->pluginsBuilder.activateSecondView(viewMimeType, d->view.activeModel);
+        view = d->pluginsBuilder.activateSecondView(viewMimeType, model);
     }
     if (view == nullptr) {
-        d->view.active->showNotImplementedPage();
+        _pane->showNotImplementedPage();
         return;
     }
     view->setEditingMode(d->documentEditingMode(_item));
     view->setCursors({ d->collaboratorsCursors.begin(), d->collaboratorsCursors.end() });
-    d->view.active->showEditor(view->asQWidget());
+    _pane->showEditor(view->asQWidget(), active);
 
     //
     // Если в данный момент отображён кастомный навигатов, откроем навигатор соответствующий
     // редактору
     //
-    if (!d->navigator->isProjectNavigatorShown() && d->view.active == d->view.left) {
+    if (active && !d->navigator->isProjectNavigatorShown() && _pane == d->view.left) {
         showNavigatorForDraft(_item);
     }
 }
