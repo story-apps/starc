@@ -1056,8 +1056,8 @@ void PageTextEdit::redo()
 
 void PageTextEdit::cut()
 {
-    Q_D(PageTextEdit);
-    d->control->cut();
+    const auto isCut = true;
+    removeSelection(isCut);
 }
 
 /*!
@@ -3982,7 +3982,7 @@ ContextMenu* PageTextEdit::createContextMenu(const QPoint& _position, QWidget* _
     deleteAction->setEnabled(textCursor().hasSelection() && !isReadOnly());
     deleteAction->setText(tr("Delete"));
     deleteAction->setIconText(u8"\U000F01B4");
-    connect(deleteAction, &QAction::triggered, this, [this] { textCursor().removeSelectedText(); });
+    connect(deleteAction, &QAction::triggered, this, [this] { removeSelection(); });
 
     auto selectAllAction = new QAction;
     selectAllAction->setSeparator(true);
@@ -4003,6 +4003,23 @@ void PageTextEdit::clipPageDecorationRegions(QPainter* _painter)
 {
     Q_D(PageTextEdit);
     d->clipPageDecorationRegions(_painter);
+}
+
+void PageTextEdit::removeSelection(bool _cut)
+{
+    if (isReadOnly() || !textCursor().hasSelection()) {
+        return;
+    }
+
+#ifndef QT_NO_CLIPBOARD
+    if (_cut) {
+        Q_D(PageTextEdit);
+        d->control->cut();
+        return;
+    }
+#endif
+
+    textCursor().removeSelectedText();
 }
 
 void PageTextEdit::paintUnderText(QPainter* _painter)

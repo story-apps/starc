@@ -417,6 +417,11 @@ protected:
     void clipPageDecorationRegions(QPainter* _painter);
 
     /**
+     * @brief Удалить выделение, при необходимости скопировав его в буфер обмена (а-ля вырезание)
+     */
+    virtual void removeSelection(bool _cut = false);
+
+    /**
      * @brief Интерфейс для кастомизации отрисовки в наследниках
      */
     virtual void paintUnderText(QPainter* _painter);

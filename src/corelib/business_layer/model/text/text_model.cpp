@@ -2283,8 +2283,30 @@ ChangeCursor TextModel::applyPatch(const QByteArray& _patch)
     // поэтому применяем грубую силу - просто накатываем патч и обновляем модель целиком
     //
     const auto operationsLimit = 300;
-    if (oldItemsPlain.size() * newItemsPlain.size() / 2 > operationsLimit) {
+    //
+    // Аналогично и в кейсе при совпадающих именах персонажей, так как  патч может начинаться
+    // внутри одной таблицы и заканчиваться внутри другой, поэлементная вставка в QTextTable
+    // тогда не восстановит границы ячеек, поэтому применяем такие изменения целиком
+    //
+    const auto splitters = [](const QVector<TextModelItem*>& _items) {
+        QVector<QPair<int, TextModelSplitterItemType>> result;
+        for (int i = 0; i < _items.size(); ++i) {
+            if (_items[i]->type() == TextModelItemType::Splitter) {
+                result.append(
+                    { i, static_cast<TextModelSplitterItem*>(_items[i])->splitterType() });
+            }
+        }
+        return result;
+    };
+    //
+    // Собственно проверка - будем применять целиком или пошагово
+    //
+    if (oldItemsPlain.size() * newItemsPlain.size() / 2 > operationsLimit
+        || splitters(oldItemsPlain) != splitters(newItemsPlain)) {
         Log::trace("Apply patch operations to much, avoid step by step procesing.");
+
+        qDeleteAll(oldItems);
+        qDeleteAll(newItems);
 
         //
         // Сперва загружаем содержимое из нового XML в модель через документ

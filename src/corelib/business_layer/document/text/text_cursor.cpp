@@ -176,13 +176,69 @@ void TextCursor::removeCharacters(bool _backward, BaseTextEdit* _editor)
             topCursorPosition = cursor.selectionInterval().from;
             bottomCursorPosition = cursor.selectionInterval().to;
 
-            // ... если в конце выделения идёт завершение таблицы, то нужно удалять за пределы
-            //     таблицы, чтобы не оставлять висящих блоков завершения разделения
             //
+            // При выделении обеих колонок одной таблицы Qt возвращает позиции ячеек,
+            // а при выделении нескольких таблиц — позиции внешних разделителей.
+            //
+            if (cursor.hasComplexSelection()) {
+                if (const auto table = cursor.currentTable()) {
+                    topCursorPosition = table->firstPosition() - 1;
+                    bottomCursorPosition = table->lastPosition() + 1;
+                }
+            }
+
+            const auto topBlock = document()->findBlock(topCursorPosition);
             const auto bottomBlock = document()->findBlock(bottomCursorPosition);
-            if (TextBlockStyle::forBlock(bottomBlock) == TextParagraphType::PageSplitter
-                && bottomBlock.next().isValid()) {
-                bottomCursorPosition += 1;
+            const bool endsWithTable
+                = TextBlockStyle::forBlock(bottomBlock) == TextParagraphType::PageSplitter
+                && QTextCursor(bottomBlock.previous()).currentTable() != nullptr;
+            const bool startsWithTable
+                = TextBlockStyle::forBlock(topBlock) == TextParagraphType::PageSplitter
+                && QTextCursor(topBlock.next()).currentTable() != nullptr;
+            const auto nextBlock = bottomBlock.next();
+            if (startsWithTable && endsWithTable
+                && (nextBlock.isValid() || topBlock.previous().isValid())) {
+                //
+                // Вместе с таблицами удаляем ровно один перенос строки. Если удалить
+                // оба, конец предыдущей таблицы сольётся с началом следующей.
+                //
+                if (nextBlock.isValid()) {
+                    cursor.setPosition(topCursorPosition);
+                    cursor.setPosition(nextBlock.position(), TextCursor::KeepAnchor);
+                    cursor.removeSelectedText();
+                    if (TextBlockStyle::forCursor(cursor) == TextParagraphType::PageSplitter) {
+                        cursor.movePosition(TextCursor::NextBlock);
+                    }
+                } else {
+                    //
+                    // В конце документа сохраняем данные предыдущего абзаца, даже
+                    // если он пуст и Qt при объединении оставит блок разделителя.
+                    //
+                    cursor.beginEditBlock();
+                    cursor.setPosition(topCursorPosition - 1);
+                    const auto format = cursor.blockFormat();
+                    const auto charFormat = cursor.blockCharFormat();
+                    auto data = cloneBlockData(cursor.block());
+                    cursor.setPosition(bottomCursorPosition, TextCursor::KeepAnchor);
+                    cursor.removeSelectedText();
+                    cursor.setBlockFormat(format);
+                    cursor.setBlockCharFormat(charFormat);
+                    cursor.block().setUserData(data);
+                    cursor.endEditBlock();
+                    if (TextBlockStyle::forCursor(cursor) == TextParagraphType::PageSplitter) {
+                        cursor.movePosition(TextCursor::PreviousBlock);
+                        cursor.movePosition(TextCursor::EndOfBlock);
+                    }
+                }
+                _editor->setTextCursor(cursor);
+                return;
+            }
+
+            //
+            // При удалении текста вместе с таблицей захватываем и её конечный разделитель.
+            //
+            if (endsWithTable && nextBlock.isValid()) {
+                bottomCursorPosition = nextBlock.position();
             }
         } else {
             topCursorPosition = cursor.position() - (_backward ? 1 : 0);
@@ -405,62 +461,12 @@ void TextCursor::removeCharacters(bool _backward, BaseTextEdit* _editor)
                 if (topCursorInTable && topCursorInFirstColumn && bottomCursorInTable
                     && !bottomCursorInFirstColumn) {
                     //
-                    // ... если нет выделения, значит нажат делит в конце последней ячейки левой
-                    //     колонки, или бекспейс в начале первой ячейки правой колонки
+                    // Delete в конце левой колонки или Backspace в начале правой
                     //
-                    if (!cursor.hasSelection()) {
-                        //
-                        // ... удалим таблицу, если она пустая, или разрешено в шаблоне
-                        //
-                        if (isTableEmpty || textTemplate().canMergeParagraph()) {
-                            auto textDocument
-                                = qobject_cast<BusinessLayer::TextDocument*>(document());
-                            textDocument->mergeParagraph(cursor);
-                        }
-                    }
-                    //
-                    // ... если есть выделение, удаляем таблицу к херам, т.к. выделена может быть
-                    //     только вся таблица целиком
-                    //
-                    else {
-                        //
-                        // ... выделяем таблицу вместе с границами
-                        //
-                        const auto selectionInterval = cursor.selectionInterval();
-                        cursor.setPosition(selectionInterval.from);
-                        while (TextBlockStyle::forCursor(cursor)
-                               != TextParagraphType::PageSplitter) {
-                            cursor.movePosition(TextCursor::PreviousBlock);
-                        }
-                        do {
-                            cursor.movePosition(TextCursor::NextBlock, TextCursor::KeepAnchor);
-                        } while (TextBlockStyle::forCursor(cursor)
-                                     != TextParagraphType::PageSplitter
-                                 && cursor.position() < selectionInterval.to);
-                        //
-                        // ... удаляем таблицу
-                        //
-                        cursor.removeSelectedText();
-                        cursor.deletePreviousChar();
-                        //
-                        // ... если в документе ничего не осталось, то применим дефолтный формат
-                        //
-                        if (cursor.document()->isEmpty()) {
-                            auto textDocument
-                                = qobject_cast<BusinessLayer::TextDocument*>(cursor.document());
-                            textDocument->setParagraphType(textTemplate().defaultParagraphType(),
-                                                           cursor);
-                        }
-                        //
-                        // ... а если осталось, то вернём курсор на символ назад, если он попал в
-                        // таблицу
-                        //
-                        else if (TextBlockStyle::forCursor(cursor)
-                                 == TextParagraphType::PageSplitter) {
-                            cursor.movePosition(TextCursor::PreviousBlock);
-                            cursor.movePosition(TextCursor::EndOfBlock);
-                            _editor->setTextCursor(cursor);
-                        }
+                    if (!cursor.hasSelection()
+                        && (isTableEmpty || textTemplate().canMergeParagraph())) {
+                        auto textDocument = qobject_cast<BusinessLayer::TextDocument*>(document());
+                        textDocument->mergeParagraph(cursor);
                     }
                     return;
                 }
@@ -530,49 +536,6 @@ void TextCursor::removeCharacters(bool _backward, BaseTextEdit* _editor)
                 //
                 // ... во всех остальных случаях работаем по общей схеме
                 //
-            }
-        }
-
-        //
-        // ... когда пользователь хочет удалить несколько таблиц
-        //
-        if (cursor.hasSelection()) {
-            auto checkCursor = cursor;
-            checkCursor.setPosition(topCursorPosition);
-            const auto topCursorInPageSplitter
-                = TextBlockStyle::forCursor(checkCursor) == TextParagraphType::PageSplitter;
-            checkCursor.setPosition(bottomCursorPosition);
-            const auto bottomCursorInPageSplitter
-                = TextBlockStyle::forCursor(checkCursor) == TextParagraphType::PageSplitter;
-            if (topCursorInPageSplitter && bottomCursorInPageSplitter) {
-                //
-                // ... выделяем таблицу вместе с границами
-                //
-                cursor.setPosition(topCursorPosition);
-                cursor.setPosition(bottomCursorPosition, TextCursor::KeepAnchor);
-                //
-                // ... удаляем таблицу
-                //
-                cursor.removeSelectedText();
-                cursor.deletePreviousChar();
-                //
-                // ... если в документе ничего не осталось, то применим дефолтный формат
-                //
-                if (cursor.document()->isEmpty()) {
-                    auto textDocument
-                        = qobject_cast<BusinessLayer::TextDocument*>(cursor.document());
-                    textDocument->setParagraphType(textTemplate().defaultParagraphType(), cursor);
-                }
-                //
-                // ... а если осталось, то вернём курсор на символ назад, если он попал в
-                // таблицу
-                //
-                else if (TextBlockStyle::forCursor(cursor) == TextParagraphType::PageSplitter) {
-                    cursor.movePosition(TextCursor::PreviousBlock);
-                    cursor.movePosition(TextCursor::EndOfBlock);
-                    _editor->setTextCursor(cursor);
-                }
-                return;
             }
         }
     }

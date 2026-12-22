@@ -63,11 +63,9 @@ protected:
     void mouseMoveEvent(QMouseEvent* _event) override;
 
     /**
-     * @brief Дополнительная функция для обработки нажатий самим редактором
-     * @return Обработано ли событие
-     * @note В наследниках необходимо вызывать вручную при необходимости
+     * @brief Удалить выделение, при необходимости скопировав его в буфер обмена (а-ля вырезание)
      */
-    bool keyPressEventReimpl(QKeyEvent* _event) override;
+    void removeSelection(bool _cut = false) override;
 
     /**
      * @brief Обрабатываем специфичные ситуации для редактора сценария

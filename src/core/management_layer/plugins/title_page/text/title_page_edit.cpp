@@ -724,7 +724,7 @@ void TitlePageEdit::insertFromMimeData(const QMimeData* _source)
     //
     TextCursor cursor = textCursor();
     if (cursor.hasSelection()) {
-        cursor.removeSelectedText();
+        removeSelection();
     }
 
     //
@@ -795,7 +795,7 @@ void TitlePageEdit::dropEvent(QDropEvent* _event)
             //
             // ... то удалим выделенный текст
             //
-            cursor.removeSelectedText();
+            removeSelection();
         }
         //
         // ... а если контент заносят снаружи

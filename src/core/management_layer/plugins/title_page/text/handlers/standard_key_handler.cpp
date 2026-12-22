@@ -313,7 +313,7 @@ void StandardKeyHandler::removeCharacters(bool _backward)
 {
     BusinessLayer::TextCursor cursor = editor()->textCursor();
     if (cursor.hasSelection()) {
-        cursor.removeSelectedText();
+        cursor.removeCharacters(_backward, editor());
     } else {
         if (_backward) {
             cursor.deletePreviousChar();

@@ -1173,7 +1173,7 @@ void SimpleTextEdit::insertFromMimeData(const QMimeData* _source)
     //
     TextCursor cursor = textCursor();
     if (cursor.hasSelection()) {
-        cursor.removeSelectedText();
+        removeSelection();
     }
 
     //
@@ -1249,7 +1249,7 @@ void SimpleTextEdit::dropEvent(QDropEvent* _event)
             //
             // ... то удалим выделенный текст
             //
-            cursor.removeSelectedText();
+            removeSelection();
         }
         //
         // ... а если контент заносят снаружи
