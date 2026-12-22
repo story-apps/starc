@@ -1190,9 +1190,17 @@ StructureModelItem* StructureModel::itemForUuid(const QUuid& _uuid) const
     return search(d->rootItem);
 }
 
-QModelIndex StructureModel::documentIndexForUuid(const QUuid& _uuid) const
+QModelIndex StructureModel::documentIndexForUuid(const QUuid& _uuid,
+                                                 const QVector<QUuid>& _previousDrafts) const
 {
-    const auto item = itemForUuid(_uuid);
+    auto item = itemForUuid(_uuid);
+    // При удалении основного драфта UUID строки меняется. Ищем тот же документ
+    // по уцелевшим драфтам, сохраняя отдельную строку для поэпизодника и плана.
+    if (item == nullptr && _previousDrafts.value(0) == _uuid) {
+        for (int i = 1; i < _previousDrafts.size() && item == nullptr; ++i) {
+            item = itemForUuid(_previousDrafts.at(i));
+        }
+    }
     if (item == nullptr || item->parent() == nullptr) {
         return {};
     }
