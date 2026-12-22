@@ -201,6 +201,75 @@ private slots:
         QCOMPARE(earlierSwitches.count(), 0);
     }
 
+    void collaboratorMovesDraft_data()
+    {
+        QTest::addColumn<bool>("snapshot");
+        QTest::addColumn<int>("from");
+        QTest::addColumn<int>("to");
+        QTest::newRow("promote open draft, patch") << false << 2 << 0;
+        QTest::newRow("move latest past open draft, patch") << false << 0 << 2;
+        QTest::newRow("swap earlier drafts, patch") << false << 1 << 2;
+        QTest::newRow("promote open draft, full structure") << true << 2 << 0;
+        QTest::newRow("move latest past open draft, full structure") << true << 0 << 2;
+        QTest::newRow("swap earlier drafts, full structure") << true << 1 << 2;
+    }
+
+    void collaboratorMovesDraft()
+    {
+        QFETCH(bool, snapshot);
+        QFETCH(int, from);
+        QFETCH(int, to);
+        auto remoteDocument = makeDocument("<document/>");
+        StructureModel remote;
+        remote.setDocument(remoteDocument.get());
+        const auto first = QUuid::createUuid();
+        auto host = new StructureModelItem(first, Domain::DocumentObjectType::SimpleText,
+                                           "Document", "Draft", {}, true, false, false);
+        remote.prependItem(host);
+        remote.startItemDraft(host, "Draft", {}, false, {});
+        remote.startItemDraft(host, "Draft", {}, false, {});
+        const auto latest = host->uuid();
+        remote.reassignContent();
+
+        auto localDocument = makeDocument(remoteDocument->content());
+        StructureModel local;
+        local.setDocument(localDocument.get());
+        Ui::ProjectView editing, other;
+        editing.setDocumentDrafts(local.itemForUuid(latest));
+        editing.setCurrentDraft(2);
+        other.setDocumentDrafts(local.itemForUuid(latest));
+        QSignalSpy switches(&editing, &Ui::ProjectView::showDraftPressed);
+        QSignalSpy otherSwitches(&other, &Ui::ProjectView::showDraftPressed);
+
+        // Редактор передаёт первую строку текста как новое имя документа.
+        local.setItemName(local.itemForUuid(first), "First line");
+        QCOMPARE(local.itemForUuid(first)->name(), QString("Draft"));
+        local.saveChanges();
+        auto order = editing.draftUuids();
+        order.move(from, to);
+        QVERIFY(remote.moveItemDraft(host, from, to));
+        const auto patch = remote.adoptDocumentChanges(remoteDocument->content()).second;
+        remote.reassignContent();
+        if (snapshot) {
+            QVERIFY(local.mergeDocumentChanges(remoteDocument->content(), {}));
+        } else {
+            local.applyDocumentChanges({ patch });
+        }
+        const auto index = local.documentIndexForUuid(latest);
+        QVERIFY(index.isValid());
+        const auto updated = local.itemForIndex(index);
+        editing.setDocumentDrafts(updated, editing.currentDraftUuid());
+        other.setDocumentDrafts(updated, other.currentDraftUuid());
+        QCOMPARE(editing.draftUuids(), order);
+        QCOMPARE(other.draftUuids(), order);
+        QCOMPARE(editing.currentDraftUuid(), first);
+        QCOMPARE(other.currentDraftUuid(), latest);
+        QCOMPARE(editing.currentDraft(), order.indexOf(first));
+        QCOMPARE(other.currentDraft(), order.indexOf(latest));
+        QCOMPARE(switches.count(), 0);
+        QCOMPARE(otherSwitches.count(), 0);
+    }
+
     void collaboratorRemovesOpenDraft_data()
     {
         QTest::addColumn<bool>("snapshot");
