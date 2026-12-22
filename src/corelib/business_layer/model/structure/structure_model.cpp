@@ -1260,13 +1260,9 @@ void StructureModel::setItemName(const QModelIndex& _index, const QString& _name
 
 void StructureModel::setItemName(StructureModelItem* _item, const QString& _name)
 {
-    if (_item == nullptr) {
-        return;
-    }
-
-    const auto itemIndex = indexForItem(_item);
-    _item->setName(_name);
-    emit dataChanged(itemIndex, itemIndex);
+    // У предыдущих драфтов нет своей строки в дереве. Заголовок текста
+    // не должен перезаписывать заданное пользователем имя вкладки.
+    setItemName(indexForItem(_item), _name);
 }
 
 void StructureModel::setItemColor(StructureModelItem* _item, const QColor& _color)
