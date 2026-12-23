@@ -3,6 +3,10 @@
 #include <business_layer/model/screenplay/text/screenplay_text_model.h>
 #include <business_layer/model/text/text_model_text_item.h>
 #include <business_layer/templates/text_template.h>
+#include <data_layer/database.h>
+#include <data_layer/storage/document_change_storage.h>
+#include <data_layer/storage/storage_facade.h>
+#include <domain/document_change_object.h>
 #include <domain/document_object.h>
 #include <domain/objects_builder.h>
 #include <management_layer/plugins/screenplay_text/screenplay_text_view.h>
@@ -37,6 +41,74 @@ private slots:
     void initTestCase()
     {
         QLoggingCategory::setFilterRules("*.debug=false");
+    }
+
+    void pendingChangesSurviveRestart()
+    {
+        using DatabaseLayer::Database;
+        QTemporaryDir directory;
+        QVERIFY(directory.isValid());
+        const auto path = directory.filePath("offline.starc");
+        Database::setCurrentFile(path);
+        auto storage = DataStorageLayer::StorageFacade::documentChangeStorage();
+        const auto doc = QUuid::createUuid();
+        const auto first = QUuid::createUuid();
+        const auto next = QUuid::createUuid();
+        storage->appendDocumentChange(doc, first, "undo1", "redo1", "email", "name");
+        storage->store();
+        storage->appendDocumentChange(doc, next, "undo2", "redo2", "email", "name");
+        const auto before = storage->unsyncedDocumentChanges(doc);
+        QCOMPARE(before.size(), 2);
+        QCOMPARE(before.at(0)->uuid(), first);
+        QCOMPARE(before.at(1)->uuid(), next);
+        before.first()->setSynced(true);
+        storage->updateDocumentChange(before.first());
+        storage->store();
+        storage->clear();
+        Database::closeCurrentFile();
+        Database::setCurrentFile(path);
+        const auto after = storage->unsyncedDocumentChanges(doc);
+        QCOMPARE(after.size(), 1);
+        QCOMPARE(after.first()->uuid(), next);
+        QCOMPARE(after.first()->redoPatch(), QByteArray("redo2"));
+        after.first()->setSynced(true);
+        storage->updateDocumentChange(after.first());
+        storage->clear();
+        QVERIFY(storage->unsyncedDocuments().isEmpty());
+        Database::closeCurrentFile();
+        Database::setCurrentFile(":memory:");
+    }
+
+    void mergeKeepsBothEdits()
+    {
+        std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), Domain::DocumentObjectType::ScreenplayText, {}, {}));
+        ScreenplayInformationModel information;
+        ScreenplayDictionariesModel dictionaries;
+        TestModel model;
+        model.setInformationModel(&information);
+        model.setDictionariesModel(&dictionaries);
+        model.setDocument(data.get());
+        auto scene = model.itemForIndex(model.index(0, 0));
+        for (const auto& text : { "first paragraph", "second paragraph" }) {
+            auto item = model.createTextItem();
+            item->setParagraphType(TextParagraphType::Action);
+            item->setText(text);
+            model.appendItem(item, scene);
+        }
+        model.reassignContent();
+        const auto base = model.toXml();
+        const auto local = QByteArray(base).replace("first paragraph", "offline edit");
+        const auto remote = QByteArray(base).replace("second paragraph", "remote edit");
+        const auto patch = model.makePatch(base, local);
+        QVERIFY(!patch.isEmpty());
+        QVERIFY(model.mergeDocumentChanges(remote, {}));
+        QVERIFY(model.mergeDocumentChanges({}, { patch }));
+        QCOMPARE(model.toXml(), QByteArray(remote).replace("first paragraph", "offline edit"));
+        const auto merged = model.toXml();
+        const auto later = QByteArray(merged).replace("offline edit", "later change");
+        QVERIFY(!model.mergeDocumentChanges({}, { model.makePatch(merged, later), QByteArray() }));
+        QCOMPARE(model.toXml(), merged);
     }
 
     void queuedResetDoesNotOverridePosition_data()
@@ -91,7 +163,7 @@ private slots:
         }
         QVERIFY(editor != nullptr);
         editor->setUsePageMode(true);
-        editor->setCorrectionOptions(false, correctBreaks);
+        editor->setCorrectionOptions(false, false, correctBreaks);
         wrapper->setZoomRange(zoom);
         view.show();
         QTest::qWait(50);
@@ -188,7 +260,7 @@ private slots:
         Ui::ScreenplayTextEdit editor;
         editor.resize(900, 600);
         editor.setUsePageMode(pageMode);
-        editor.setCorrectionOptions(false, pageMode);
+        editor.setCorrectionOptions(false, false, pageMode);
         editor.initWithModel(&model);
         editor.show();
         QTest::qWait(20);

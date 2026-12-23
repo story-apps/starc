@@ -313,12 +313,10 @@ bool AbstractModel::mergeDocumentChanges(const QByteArray _content,
         // Если патч не принёс успеха, значит ошибка в наложении изменений
         //
         if (patchedContent.size() == newContent.size() && patchedContent == newContent) {
-            //
-            // ... логгируем и пропускаем патч, чтобы собрать какой-никакой результат
-            //
-            Log::warning("[AbstractModel] Can't apply patch for document: Patch is\n\n%1\n",
-                         qUtf8Printable(QByteArray::fromPercentEncoding(patch)));
-            continue;
+            // A partial merge must never be treated as a successful upload.
+            Log::warning("[AbstractModel] Cannot merge a patch for document %1",
+                         document()->uuid().toString());
+            return false;
         }
 
         newContent.swap(patchedContent);

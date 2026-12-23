@@ -101,24 +101,14 @@ QVector<QUuid> DocumentChangeStorage::unsyncedDocuments()
 QVector<Domain::DocumentChangeObject*> DocumentChangeStorage::unsyncedDocumentChanges(
     const QUuid& _documentUuid)
 {
-    QVector<Domain::DocumentChangeObject*> changes;
+    // Правки из БД идут в порядке записи, за ними — ещё не сохранённые.
+    auto changes = DataMappingLayer::MapperFacade::documentChangeMapper()->findAllUnsynced(
+        _documentUuid);
     for (const auto change : std::as_const(d->newDocumentChanges)) {
         if (change->documentUuid() == _documentUuid && !change->isSynced()) {
             changes.append(change);
         }
     }
-
-    changes.append(
-        DataMappingLayer::MapperFacade::documentChangeMapper()->findAllUnsynced(_documentUuid));
-
-    //
-    // Изменения должны следовать по дате создания, т.к. наложение последующих зависит от предыдущих
-    //
-    std::sort(
-        changes.begin(), changes.end(),
-        [](const Domain::DocumentChangeObject* _lhs, const Domain::DocumentChangeObject* _rhs) {
-            return _lhs->dateTime() < _rhs->dateTime();
-        });
 
     return changes;
 }

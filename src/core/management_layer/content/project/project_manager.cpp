@@ -501,7 +501,7 @@ public:
     /**
      * @brief Списки изменений, которые были отправлены на синхронизацию
      */
-    mutable QHash<QUuid, QVector<Domain::DocumentChangeObject*>> changesForSync;
+    mutable QHash<QUuid, QSet<QUuid>> changesForSync;
 
     /**
      * @brief Список активных соавторов <уид устройства, курсор>
@@ -4547,12 +4547,10 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
         return;
     }
 
-    //
-    // Загрузим несинхронизированные изменения
-    //
-    const auto unsyncedChanges
-        = DataStorageLayer::StorageFacade::documentChangeStorage()->unsyncedDocumentChanges(
-            document->uuid());
+    // Учитываем и правки, сделанные во время загрузки документа.
+    documentModel->saveChanges();
+    auto storage = DataStorageLayer::StorageFacade::documentChangeStorage();
+    const auto unsyncedChanges = storage->unsyncedDocumentChanges(document->uuid());
 
     //
     // Если в документе нет контента с изменениями
@@ -4581,98 +4579,37 @@ void ProjectManager::mergeDocumentInfo(const Domain::DocumentInfo& _documentInfo
         }
     }
 
-    //
-    // Сохраним изменения документа, которые накопились до момента синхронизации
-    //
-    documentModel->saveChanges();
-
-    //
-    // Если есть локальные несинхронизированные изменения данного документа, сохраним копию контента
-    //
-    QByteArray lastDocumentVersion;
-    if (!unsyncedChanges.isEmpty()) {
-        lastDocumentVersion = document->content();
-    }
-
-    //
-    // Загружаем в документ полученный контент и изменения
-    //
+    const auto lastDocumentVersion = document->content();
     QVector<QByteArray> changes;
+    QSet<QUuid> received;
     for (const auto& change : _documentInfo.changes) {
         changes.append(change.redoPatch);
+        received.insert(change.uuid);
     }
-    documentModel->mergeDocumentChanges(_documentInfo.content, changes);
+    if ((!changes.isEmpty() || !_documentInfo.content.isEmpty())
+        && !documentModel->mergeDocumentChanges(_documentInfo.content, changes)) {
+        return;
+    }
 
-    //
-    // Пробуем накатить несинхронизированные изменения
-    // NOTE: content всегда присутствует в сообщении от сервера, поэтому несинхронизированные
-    //       изменения будут пробоваться примениться именно к акутальной версии документа в облачном
-    //       сервисе
-    //
-    if (!unsyncedChanges.isEmpty()) {
-        changes.clear();
-        for (const auto& change : unsyncedChanges) {
+    // Подтверждение могло потеряться, хотя правка уже попала в историю на сервере.
+    changes.clear();
+    for (auto change : unsyncedChanges) {
+        if (received.contains(change->uuid())) {
+            change->setSynced(true);
+            storage->updateDocumentChange(change);
+        } else {
             changes.append(change->redoPatch());
         }
-        const auto oldContent = documentModel->document()->content();
-        const auto isChangesMerged = documentModel->mergeDocumentChanges({}, changes);
-        //
-        // ... если успех - пушим несинхронизированные изменения
-        //
-        if (isChangesMerged) {
-            //
-            // Если есть локальные несинхронизированные изменения, то нужно получить патч между
-            // текущей версией документа в облаке и версией с применёнными несинхронизированными
-            // изменениями, чтобы отправить в облако новый патч в корректном состоянии, а не в том,
-            // которое было до момента получения изменений соавтора
-            //
-            const auto adoptedChange = documentModel->adoptDocumentChanges(oldContent);
-            handleModelChange(documentModel, adoptedChange.first, adoptedChange.second);
-            //
-            // ... а старые несинхроинизированные патчи удаляем
-            //
-            for (auto change : unsyncedChanges) {
-                DataStorageLayer::StorageFacade::documentChangeStorage()->removeDocumentChange(
-                    change);
-            }
-
-            //
-            // Симулируем изменение модели, чтобы приложение запушило несинхронизированные изменения
-            //
-            emit contentsChanged(documentModel);
+    }
+    if (!changes.isEmpty()) {
+        // Сохраняем исходные UUID для повторной отправки. При конфликте оставляем
+        // локальную версию и очередь до следующей синхронизации.
+        if (document->content() != lastDocumentVersion
+            && !documentModel->mergeDocumentChanges({}, changes)) {
+            documentModel->mergeDocumentChanges(lastDocumentVersion, {});
+            return;
         }
-        //
-        // ... в противном случае - создаём отдельную версию с документом содержащим конфликт и
-        //     дропаем офлайновые правки из базы
-        //
-        else {
-            //
-            // Если было много изменений, то создаём версию документа с конфликтом
-            //
-            if (documentType != Domain::DocumentObjectType::Structure
-                && unsyncedChanges.size() > 4) {
-                const auto item = d->projectStructureModel->itemForIndex(
-                    d->projectStructureProxyModel->mapToSource(d->navigator->currentIndex()));
-                Q_ASSERT(item);
-                const auto versionName = QString("%1 [%2]").arg(
-                    tr("Conflicted version"),
-                    QDateTime::currentDateTime().toString(Qt::ISODateWithMs));
-                const auto color = Qt::red;
-                const auto readOnly = false;
-                const auto comparison = false;
-                d->projectStructureModel->addItemDraft(item, versionName, color, readOnly,
-                                                       lastDocumentVersion, comparison);
-                d->view.active->setDocumentDrafts(item);
-            }
-
-            //
-            // Удаляем локальные изменения, которые привели к конфликту
-            //
-            for (auto change : unsyncedChanges) {
-                DataStorageLayer::StorageFacade::documentChangeStorage()->removeDocumentChange(
-                    change);
-            }
-        }
+        emit contentsChanged(documentModel);
     }
 
     //
@@ -4860,18 +4797,28 @@ QVector<Domain::DocumentChangeObject*> ProjectManager::unsyncedChanges(
     const auto unsyncedChanges
         = DataStorageLayer::StorageFacade::documentChangeStorage()->unsyncedDocumentChanges(
             _documentUuid);
-    d->changesForSync[_documentUuid] = unsyncedChanges;
+    auto& sent = d->changesForSync[_documentUuid];
+    sent.clear();
+    for (const auto change : unsyncedChanges) {
+        sent.insert(change->uuid());
+    }
     return unsyncedChanges;
 }
 
 void ProjectManager::markChangesSynced(const QUuid& _documentUuid)
 {
-    const auto changes = d->changesForSync[_documentUuid];
-    for (auto change : changes) {
-        change->setSynced(true);
-        DataStorageLayer::StorageFacade::documentChangeStorage()->updateDocumentChange(change);
+    const auto sent = d->changesForSync.take(_documentUuid);
+    if (sent.isEmpty()) {
+        return;
     }
-    d->changesForSync.remove(_documentUuid);
+    auto storage = DataStorageLayer::StorageFacade::documentChangeStorage();
+    const auto pending = storage->unsyncedDocumentChanges(_documentUuid);
+    for (auto change : pending) {
+        if (sent.contains(change->uuid())) {
+            change->setSynced(true);
+            storage->updateDocumentChange(change);
+        }
+    }
 }
 
 void ProjectManager::planDocumentSyncing(const QUuid& _documentUuid)

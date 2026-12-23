@@ -3657,6 +3657,7 @@ void ApplicationManager::initConnections()
                 //
                 const auto currentProject = d->projectsManager->currentProject();
                 if (currentProject != nullptr && currentProject->isRemote()) {
+                    d->projectsManager->setCurrentProjectCanBeSynced(true);
                     const auto currentProjectId = d->projectsManager->currentProject()->id();
                     //
                     // ... то синхронизируем все документы, у которых есть офлайн правки
@@ -4083,6 +4084,16 @@ void ApplicationManager::initConnections()
                     d->cloudServiceManager->pushDocumentChange(currentProject->id(), _documentUuid,
                                                                document->content());
                 }
+            });
+    connect(d->cloudServiceManager.data(), &CloudServiceManager::documentUploadFailed, this,
+            [this](const QString& error) {
+                const auto taskId = QStringLiteral("cloud-upload-error");
+                if (TaskBar::isTaskFinished(taskId)) {
+                    TaskBar::addTask(taskId);
+                    TaskBar::setTaskHasProgress(taskId, false);
+                    QTimer::singleShot(15000, this, [taskId] { TaskBar::finishTask(taskId); });
+                }
+                TaskBar::setTaskTitle(taskId, error);
             });
     connect(d->cloudServiceManager.data(), &CloudServiceManager::documentChangesPushed,
             d->projectManager.data(), &ProjectManager::markChangesSynced);

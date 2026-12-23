@@ -43,7 +43,7 @@ QString documentFilter(const QUuid& _documentUuid, int _changeIndex)
 }
 QString unsyncedFilter(const QUuid& _documentUuid)
 {
-    return QString(" WHERE fk_document_uuid = '%1' AND is_synced = 0")
+    return QString(" WHERE fk_document_uuid = '%1' AND is_synced = 0 ORDER BY id")
         .arg(_documentUuid.toString());
 }
 QString unsyncedFilter()
