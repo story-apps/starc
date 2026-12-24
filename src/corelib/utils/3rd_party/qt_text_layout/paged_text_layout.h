@@ -22,7 +22,7 @@ class PagedTextLayout : public QAbstractTextDocumentLayout
     Q_PROPERTY(qreal idealWidth READ idealWidth)
     Q_PROPERTY(bool contentHasAlignment READ contentHasAlignment)
 public:
-    explicit PagedTextLayout(QTextDocument *doc);
+    explicit PagedTextLayout(QTextDocument *doc, bool dialogueTables = false);
 
     // from the abstract layout
     void draw(QPainter *painter, const PaintContext &context) override;

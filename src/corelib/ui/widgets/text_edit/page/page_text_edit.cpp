@@ -29,6 +29,9 @@
 #include "qtextdocument.h"
 #include "qtextlist.h"
 
+#include <business_layer/document/audioplay/text/audioplay_text_document.h>
+#include <business_layer/document/comic_book/text/comic_book_text_document.h>
+#include <business_layer/document/stageplay/text/stageplay_text_document.h>
 #include <business_layer/document/text/text_document.h>
 #include <ui/design_system/design_system.h>
 #include <ui/widgets/context_menu/context_menu.h>
@@ -834,7 +837,11 @@ void PageTextEdit::setDocument(QTextDocument* document)
             && !qEnvironmentVariableIsSet("STARC_DISABLE_INCREMENTAL_LAYOUT")) {
             auto* previous = document->documentLayout();
             if (previous->metaObject() == &QTextDocumentLayout::staticMetaObject) {
-                auto* layout = new Starc::PagedTextLayout(document);
+                const bool dialogueTables
+                    = qobject_cast<BusinessLayer::AudioplayTextDocument*>(document)
+                    || qobject_cast<BusinessLayer::StageplayTextDocument*>(document)
+                    || qobject_cast<BusinessLayer::ComicBookTextDocument*>(document);
+                auto* layout = new Starc::PagedTextLayout(document, dialogueTables);
                 layout->setPaintDevice(previous->paintDevice());
                 document->setDocumentLayout(layout);
             }

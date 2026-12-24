@@ -23,14 +23,28 @@ content through document change notifications. Set
 Qt's QTextDocument::idealWidth() special-cases its own layout class. Use the
 layout's `idealWidth` property for the natural width with either implementation.
 
-The fast path requires completed pagination and a one-character length change
-within one paragraph, including changes where the editor reformats that paragraph.
-A clean top-level table can retain its geometry if its origin stayed fixed.
-After the edit, the remaining layout can be reused at a checkpoint with the same
-text boundary, vertical position, page bottom and compatible width constraints.
-The saved positions are shifted by the edit length. If the geometry does not
-converge, layout continues through the remaining pages. Structural edits,
-resizing, floating frames and continuous mode use the ordinary layout loop.
+All editors can reuse completed pagination for a single-character edit within
+one paragraph. PageTextEdit also enables dialogue optimizations for audioplay,
+stageplay and comic book documents. These handle a paragraph split or join,
+inserting or removing a two-cell dialogue with its separators, and local text
+and formatting changes such as automatic formatting of the first character.
+
+* A clean, single-row dialogue can move without re-laying out its cells if the
+  row and all line breaks fit at the old and new origins. The bounds include
+  cell padding, effective margins and the unrounded line break heights.
+* If Qt previously moved the whole table onto the next page, the same proposed
+  origin and page bottom allow that decision to be repeated. The parent flow
+  must advance from the final table position.
+* A clean table that needs new page breaks can reuse its measured column
+  widths while the wrap mode is unchanged. Edited tables and complex tables
+  go through the ordinary column measurement and pagination code when moved.
+* A structural edit can shift where new checkpoints are created. Compare the
+  old boundaries too, accounting for the change in text length. Reuse the
+  remaining pages only when vertical position, page bottom and accumulated
+  width constraints are compatible. Otherwise continue through the document.
+
+Page size changes, unfinished pagination, floating frames and continuous mode
+bypass these optimizations. Frame iterators are never copied into checkpoints.
 
 ## Verification
 
@@ -48,5 +62,6 @@ QT_QPA_PLATFORM=offscreen ./tst_paged_layout
 The tests compare against a second document using the installed Qt layout.
 They cover paragraph and table geometry, line wrapping, hit testing, painting
 with a cursor, undo and redo, changing page sizes and switching to continuous
-mode. Inline object measurements detect unnecessary table layout without
+mode. Dialogue cases exercise fixed and percentage widths, negative margins,
+local formatting, repeated insertions and complex tables. Inline object measurements detect unnecessary table layout without
 depending on machine speed.

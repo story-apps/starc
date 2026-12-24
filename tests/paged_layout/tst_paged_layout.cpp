@@ -21,7 +21,7 @@ protected:
     }
 };
 
-void populate(QTextDocument& document, bool tables)
+void populate(QTextDocument& document, bool tables, bool fixedColumns = false)
 {
     document.setPageSize(QSizeF(480, 560));
     QTextCursor cursor(&document);
@@ -32,6 +32,13 @@ void populate(QTextDocument& document, bool tables)
                                        QTextLength(QTextLength::PercentageLength, 75) });
     format.setCellPadding(3);
     format.setBorder(0);
+    if (fixedColumns) {
+        // The script editors compensate for the default Qt cell spacing.
+        format.setTopMargin(-4);
+        format.setWidth(QTextLength(QTextLength::FixedLength, 460));
+        format.setColumnWidthConstraints({ QTextLength(QTextLength::FixedLength, 110),
+                                           QTextLength(QTextLength::FixedLength, 340) });
+    }
     for (int i = 0; i < 240; ++i) {
         const auto text
             = QStringLiteral("Line %1. A dialogue with several words. ").arg(i).repeated(1 + i % 4);
@@ -55,6 +62,31 @@ QTextCursor atLine(QTextDocument& document, bool tables, int line)
         return table->cellAt(0, 1).firstCursorPosition();
     }
     return QTextCursor(document.findBlockByNumber(line));
+}
+
+void insertMarker(QTextDocument& document, int line)
+{
+    QTextImageFormat image;
+    image.setWidth(8);
+    image.setHeight(8);
+    image.setName(QStringLiteral("marker"));
+    document.addResource(QTextDocument::ImageResource, QUrl(image.name()),
+                         QImage(8, 8, QImage::Format_RGB32));
+    atLine(document, true, line).insertImage(image);
+}
+
+void insertDialogue(QTextDocument& document, int line)
+{
+    auto cursor = atLine(document, true, line);
+    const auto format = cursor.currentTable()->format();
+    cursor.movePosition(QTextCursor::EndOfBlock);
+    cursor.movePosition(QTextCursor::NextBlock);
+    cursor.beginEditBlock();
+    cursor.insertBlock();
+    cursor.insertTable(1, 2, format);
+    cursor.setBlockFormat(QTextBlockFormat());
+    cursor.setBlockCharFormat(QTextCharFormat());
+    cursor.endEditBlock();
 }
 
 QImage render(QAbstractTextDocumentLayout* layout, const QRectF& rect, int cursor)
@@ -111,6 +143,37 @@ class PagedLayoutTest : public QObject
     Q_OBJECT
 
 private slots:
+    void dialogueStopsAtStablePageBreak()
+    {
+        QTextDocument document;
+        auto* layout = new CountingLayout(&document, true);
+        document.setDocumentLayout(layout);
+        populate(document, true);
+        auto* anchor = atLine(document, true, 3).currentTable();
+        auto format = anchor->format();
+        format.setPageBreakPolicy(QTextFormat::PageBreak_AlwaysBefore);
+        anchor->setFormat(format);
+
+        // A measured object beyond an explicit break makes redundant
+        // reflow observable independently of the machine's speed.
+        insertMarker(document, 201);
+        const auto size = layout->documentSize();
+        QVERIFY(layout->measurements > 0);
+        layout->measurements = 0;
+        insertDialogue(document, 0);
+        QCOMPARE(layout->documentSize(), size);
+        QCOMPARE(layout->measurements, 0);
+
+        auto cursor = atLine(document, true, 1);
+        cursor.insertText(QStringLiteral("A"));
+        cursor.movePosition(QTextCursor::PreviousCharacter, QTextCursor::KeepAnchor);
+        QTextCharFormat character;
+        character.setFontItalic(true);
+        cursor.mergeCharFormat(character);
+        QCOMPARE(layout->documentSize(), size);
+        QCOMPARE(layout->measurements, 0);
+    }
+
     void unchangedTablesKeepTheirLayout()
     {
         QTextDocument document;
@@ -119,15 +182,9 @@ private slots:
         auto* layout = new CountingLayout(&document);
         document.setDocumentLayout(layout);
         populate(document, true);
-        QTextImageFormat image;
-        image.setWidth(8);
-        image.setHeight(8);
-        image.setName(QStringLiteral("marker"));
-        document.addResource(QTextDocument::ImageResource, QUrl(image.name()),
-                             QImage(8, 8, QImage::Format_RGB32));
         // One table before the next checkpoint, another far beyond it.
-        atLine(document, true, 1).insertImage(image);
-        atLine(document, true, 201).insertImage(image);
+        insertMarker(document, 1);
+        insertMarker(document, 201);
         const auto size = layout->documentSize();
         QVERIFY(layout->measurements > 0);
         layout->measurements = 0;
@@ -162,6 +219,108 @@ private slots:
                 other.deletePreviousChar();
             }
             compareDocuments(actual, reference);
+        }
+    }
+
+    void dialogueInsertion_data()
+    {
+        QTest::addColumn<bool>("fixedColumns");
+        QTest::newRow("percentage-columns") << false;
+        QTest::newRow("fixed-columns-negative-margin") << true;
+    }
+
+    void dialogueInsertion()
+    {
+        QFETCH(bool, fixedColumns);
+        QTextDocument actual, reference;
+        actual.setDocumentLayout(new Starc::PagedTextLayout(&actual, true));
+        for (auto* document : { &actual, &reference }) {
+            populate(*document, true, fixedColumns);
+            document->setPageSize(QSizeF(480, 390));
+        }
+        compareDocuments(actual, reference);
+
+        for (int line : { 0, 120, 4, 178, 239 }) {
+            insertDialogue(actual, line);
+            insertDialogue(reference, line);
+            compareDocuments(actual, reference);
+            actual.undo();
+            reference.undo();
+            compareDocuments(actual, reference);
+            actual.redo();
+            reference.redo();
+            compareDocuments(actual, reference);
+
+            auto cursor = atLine(actual, true, line + 1);
+            auto original = atLine(reference, true, line + 1);
+            cursor.insertText(QStringLiteral("A"));
+            original.insertText(QStringLiteral("A"));
+            compareDocuments(actual, reference);
+            QTextCharFormat larger;
+            larger.setFontPointSize(32);
+            for (auto* c : { &cursor, &original }) {
+                c->movePosition(QTextCursor::PreviousCharacter, QTextCursor::KeepAnchor);
+                c->mergeCharFormat(larger);
+                c->clearSelection();
+            }
+            compareDocuments(actual, reference);
+            // Change the height and then move the row through a page break.
+            const auto text = QStringLiteral("A line of dialogue. ").repeated(16);
+            cursor.insertText(text);
+            original.insertText(text);
+            compareDocuments(actual, reference);
+            cursor.insertBlock();
+            original.insertBlock();
+            compareDocuments(actual, reference);
+            cursor.deletePreviousChar();
+            original.deletePreviousChar();
+            compareDocuments(actual, reference);
+
+            const auto bounds = actual.documentLayout()->blockBoundingRect(cursor.block());
+            const QRectF clip(0, qMax(0., bounds.top() - 80), 480, 520);
+            QCOMPARE(render(actual.documentLayout(), clip, cursor.position()),
+                     render(reference.documentLayout(), clip, original.position()));
+            if (QTest::currentTestFailed())
+                return;
+        }
+    }
+
+    void dialogueCacheInvalidation()
+    {
+        QTextDocument actual, reference;
+        actual.setDocumentLayout(new Starc::PagedTextLayout(&actual, true));
+        for (auto* document : { &actual, &reference }) {
+            populate(*document, true);
+            auto* table = atLine(*document, true, 12).currentTable();
+            table->appendRows(2);
+            table->mergeCells(1, 0, 1, 2);
+            auto format = table->format();
+            format.setHeaderRowCount(1);
+            table->setFormat(format);
+            table->cellAt(1, 0).firstCursorPosition().insertText(
+                QStringLiteral("Long text ").repeated(250));
+            auto cell = atLine(*document, true, 37);
+            cell.insertTable(1, 2);
+        }
+        compareDocuments(actual, reference);
+        for (const auto size :
+             { QSizeF(480, 560), QSizeF(400, 310), QSizeF(480, -1), QSizeF(400, 500) }) {
+            for (auto* document : { &actual, &reference }) {
+                document->setPageSize(size);
+                document->documentLayout()->documentSize();
+                auto* table = atLine(*document, true, 8).currentTable();
+                auto format = table->format();
+                format.setCellPadding(9);
+                table->setFormat(format);
+                auto cursor = atLine(*document, true, 10);
+                cursor.insertText(QString(160, QChar('X')));
+            }
+            compareDocuments(actual, reference);
+            insertDialogue(actual, 2);
+            insertDialogue(reference, 2);
+            compareDocuments(actual, reference);
+            if (QTest::currentTestFailed())
+                return;
         }
     }
 

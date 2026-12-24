@@ -27,6 +27,7 @@
 #include <QtCore/qpointer.h>
 
 #include <algorithm>
+#include <optional>
 
 QT_BEGIN_NAMESPACE
 namespace Starc {
@@ -41,6 +42,12 @@ Q_LOGGING_CATEGORY(lcTable, "qt.text.layout.table")
 // ################ should probably add frameFormatChange notification!
 
 struct QTextLayoutStruct;
+
+struct FrameLayoutOptions {
+    // A format-only edit has a valid delta of zero.
+    std::optional<int> editDelta;
+    bool reuseWidths = false;
+};
 
 class QTextFrameData : public QTextFrameLayoutData
 {
@@ -98,6 +105,7 @@ struct QTextLayoutStruct {
     bool fullLayout;
     QList<QTextFrame *> pendingFloats;
     QFixed pageHeight;
+    QFixed requiredLineHeight; // deepest line bottom used for pagination
     QFixed pageBottom;
     QFixed pageTopMargin;
     QFixed pageBottomMargin;
@@ -171,6 +179,21 @@ static inline EdgeData axisEdgeData(QTextTable *table, const QTextTableData *td,
 class QTextTableData : public QTextFrameData
 {
 public:
+    // A page break can move the entire table. Save both the proposed
+    // position and the actual position (QTextFrameData::position).
+    bool dialogue = false;
+    QFixed proposedY, proposedPageBottom;
+    QTextOption::WrapMode measuredWrapMode = QTextOption::NoWrap;
+
+    // Distance from either page edge required by the row and both cells.
+    QFixed topClearance, bottomClearance;
+    bool fitsPage(QFixed y, QFixed pageHeight) const
+    {
+        const int page = (y / pageHeight).truncate();
+        const QFixed offset = y - page * pageHeight;
+        return offset >= topClearance && offset + bottomClearance < pageHeight;
+    }
+
     QFixed cellSpacing, cellPadding;
     qreal deviceScale;
     QVector<QFixed> minWidths;
@@ -504,6 +527,8 @@ public:
 
     int lastPageCount;
     int laidOutBlockCount = 0;
+    bool dialogueTables = false;
+    QSizeF laidOutPageSize;
     qreal idealWidth;
     bool contentHasAlignment;
 
@@ -550,17 +575,19 @@ public:
                                  int layoutFrom, int layoutTo, QTextTableData *tableData, QFixed absoluteTableY,
                                  bool withPageBreaks);
     void setCellPosition(QTextTable *t, const QTextTableCell &cell, const QPointF &pos);
-    QRectF layoutTable(QTextTable *t, int layoutFrom, int layoutTo, QFixed parentY);
+    void measureColumns(QTextTable *table, QTextTableData *td, int layoutFrom, int layoutTo,
+                        QFixed absoluteTableY);
+    QRectF layoutTable(QTextTable *t, int layoutFrom, int layoutTo, QFixed parentY, bool reuseWidths);
 
     void positionFloat(QTextFrame *frame, QTextLine *currentLine = nullptr);
 
     // calls the next one
-    QRectF layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed parentY = 0, int editDelta = 0);
-    QRectF layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed frameWidth, QFixed frameHeight, QFixed parentY = 0, int editDelta = 0);
+    QRectF layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed parentY = 0, FrameLayoutOptions options = {});
+    QRectF layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed frameWidth, QFixed frameHeight, QFixed parentY = 0, FrameLayoutOptions options = {});
 
     void layoutBlock(const QTextBlock &bl, int blockPosition, const QTextBlockFormat &blockFormat,
                      QTextLayoutStruct *layoutStruct, int layoutFrom, int layoutTo, const QTextBlockFormat *previousBlockFormat);
-    void layoutFlow(QTextFrame::Iterator it, QTextLayoutStruct *layoutStruct, int layoutFrom, int layoutTo, QFixed width = 0, int editDelta = 0);
+    void layoutFlow(QTextFrame::Iterator it, QTextLayoutStruct *layoutStruct, int layoutFrom, int layoutTo, QFixed width = 0, std::optional<int> editDelta = {});
 
     void floatMargins(QFixed y, const QTextLayoutStruct *layoutStruct, QFixed *left, QFixed *right) const;
     QFixed findY(QFixed yFrom, const QTextLayoutStruct *layoutStruct, QFixed requiredWidth) const;
@@ -2419,100 +2446,11 @@ static inline void findWidestOutermostBorder(QTextTable *table, QTextTableData *
 }
 #endif
 
-QRectF PagedTextLayoutPrivate::layoutTable(QTextTable *table, int layoutFrom, int layoutTo, QFixed parentY)
+void PagedTextLayoutPrivate::measureColumns(QTextTable *table, QTextTableData *td,
+                                             int layoutFrom, int layoutTo, QFixed absoluteTableY)
 {
-    qCDebug(lcTable) << "layoutTable from" << layoutFrom << "to" << layoutTo << "parentY" << parentY;
-    QTextTableData *td = static_cast<QTextTableData *>(data(table));
-    Q_ASSERT(td->sizeDirty);
     const int rows = table->rows();
     const int columns = table->columns();
-
-    const QTextTableFormat fmt = table->format();
-
-    td->childFrameMap.clear();
-    {
-        const QList<QTextFrame *> children = table->childFrames();
-        for (int i = 0; i < children.size(); ++i) {
-            QTextFrame *frame = children.at(i);
-            QTextTableCell cell = table->cellAt(frame->firstPosition());
-            td->childFrameMap.insert(cell.row() + cell.column() * rows, frame);
-        }
-    }
-
-    QVector<QTextLength> columnWidthConstraints = fmt.columnWidthConstraints();
-    if (columnWidthConstraints.size() != columns)
-        columnWidthConstraints.resize(columns);
-    Q_ASSERT(columnWidthConstraints.size() == columns);
-
-    // borderCollapse will disable drawing the html4 style table cell borders
-    // and draw a 1px grid instead. This also sets a fixed cellspacing
-    // of 1px if border > 0 (for the grid) and ignore any explicitly set
-    // cellspacing.
-    td->borderCollapse = fmt.borderCollapse();
-    td->borderCell = td->borderCollapse ? 0 : td->border;
-    const QFixed cellSpacing = td->cellSpacing = QFixed::fromReal(scaleToDevice(td->borderCollapse ? 0 : fmt.cellSpacing())).round();
-
-    td->drawGrid = (td->borderCollapse && fmt.border() >= 1);
-
-    td->effectiveTopBorder = td->effectiveBottomBorder = td->effectiveLeftBorder = td->effectiveRightBorder = td->border;
-
-#ifndef QT_NO_CSSPARSER
-    if (td->borderCollapse) {
-        // find the widest borders of the outermost cells
-        qreal outerBorders[QCss::NumEdges];
-        for (int i = 0; i < QCss::NumEdges; ++i)
-            outerBorders[i] = 0;
-
-        for (int r = 0; r < rows; ++r) {
-            if (r == 0) {
-                for (int c = 0; c < columns; ++c)
-                    findWidestOutermostBorder(table, td, table->cellAt(r, c), QCss::TopEdge, outerBorders);
-            }
-            if (r == rows - 1) {
-                for (int c = 0; c < columns; ++c)
-                    findWidestOutermostBorder(table, td, table->cellAt(r, c), QCss::BottomEdge, outerBorders);
-            }
-            findWidestOutermostBorder(table, td, table->cellAt(r, 0), QCss::LeftEdge, outerBorders);
-            findWidestOutermostBorder(table, td, table->cellAt(r, columns - 1), QCss::RightEdge, outerBorders);
-        }
-        td->effectiveTopBorder = QFixed::fromReal(scaleToDevice(outerBorders[QCss::TopEdge] / 2)).round();
-        td->effectiveBottomBorder = QFixed::fromReal(scaleToDevice(outerBorders[QCss::BottomEdge] / 2)).round();
-        td->effectiveLeftBorder = QFixed::fromReal(scaleToDevice(outerBorders[QCss::LeftEdge] / 2)).round();
-        td->effectiveRightBorder = QFixed::fromReal(scaleToDevice(outerBorders[QCss::RightEdge] / 2)).round();
-    }
-#endif
-
-    td->deviceScale = scaleToDevice(qreal(1));
-    td->cellPadding = QFixed::fromReal(scaleToDevice(fmt.cellPadding()));
-    const QFixed leftMargin = td->leftMargin + td->padding + td->effectiveLeftBorder;
-    const QFixed rightMargin = td->rightMargin + td->padding + td->effectiveRightBorder;
-    const QFixed topMargin = td->topMargin + td->padding + td->effectiveTopBorder;
-
-    const QFixed absoluteTableY = parentY + td->position.y;
-
-    const QTextOption::WrapMode oldDefaultWrapMode = docPrivate->defaultTextOption.wrapMode();
-
-recalc_minmax_widths:
-
-    QFixed remainingWidth = td->contentsWidth;
-    // two (vertical) borders per cell per column
-    remainingWidth -= columns * 2 * td->borderCell;
-    // inter-cell spacing
-    remainingWidth -= (columns - 1) * cellSpacing;
-    // cell spacing at the left and right hand side
-    remainingWidth -= 2 * cellSpacing;
-
-    if (td->borderCollapse) {
-        remainingWidth -= td->effectiveLeftBorder;
-        remainingWidth -= td->effectiveRightBorder;
-    }
-
-    // remember the width used to distribute to percentaged columns
-    const QFixed initialTotalWidth = remainingWidth;
-
-    td->widths.resize(columns);
-    td->widths.fill(0);
-
     td->minWidths.resize(columns);
     // start with a minimum width of 0. totally empty
     // cells of default created tables are invisible otherwise
@@ -2582,6 +2520,131 @@ recalc_minmax_widths:
                     break;
             }
         }
+    }
+}
+
+static bool isDialogueTable(QTextTable *table)
+{
+    if (table->rows() != 1 || table->columns() != 2 || table->format().headerRowCount() != 0
+        || table->cellAt(0, 0).columnSpan() != 1 || !table->childFrames().isEmpty())
+        return false;
+
+    for (int column = 0; column < 2; ++column) {
+        const auto cell = table->cellAt(0, column);
+        const auto block = cell.begin().currentBlock();
+        if (!block.isValid() || !block.isVisible()
+            || block.position() + block.length() - 1 != cell.lastPosition()
+            || block.blockFormat().pageBreakPolicy() != QTextFormat::PageBreak_Auto
+            || block.text().contains(QChar::ObjectReplacementCharacter))
+            return false;
+    }
+    return true;
+}
+
+QRectF PagedTextLayoutPrivate::layoutTable(QTextTable *table, int layoutFrom, int layoutTo,
+                                            QFixed parentY, bool reuseWidths)
+{
+    qCDebug(lcTable) << "layoutTable from" << layoutFrom << "to" << layoutTo << "parentY" << parentY;
+    QTextTableData *td = static_cast<QTextTableData *>(data(table));
+    Q_ASSERT(td->sizeDirty);
+    const int rows = table->rows();
+    const int columns = table->columns();
+
+    const QTextTableFormat fmt = table->format();
+
+    td->childFrameMap.clear();
+    {
+        const QList<QTextFrame *> children = table->childFrames();
+        for (int i = 0; i < children.size(); ++i) {
+            QTextFrame *frame = children.at(i);
+            QTextTableCell cell = table->cellAt(frame->firstPosition());
+            td->childFrameMap.insert(cell.row() + cell.column() * rows, frame);
+        }
+    }
+
+    QVector<QTextLength> columnWidthConstraints = fmt.columnWidthConstraints();
+    if (columnWidthConstraints.size() != columns)
+        columnWidthConstraints.resize(columns);
+    Q_ASSERT(columnWidthConstraints.size() == columns);
+
+    // borderCollapse will disable drawing the html4 style table cell borders
+    // and draw a 1px grid instead. This also sets a fixed cellspacing
+    // of 1px if border > 0 (for the grid) and ignore any explicitly set
+    // cellspacing.
+    td->borderCollapse = fmt.borderCollapse();
+    td->borderCell = td->borderCollapse ? 0 : td->border;
+    const QFixed cellSpacing = td->cellSpacing = QFixed::fromReal(scaleToDevice(td->borderCollapse ? 0 : fmt.cellSpacing())).round();
+
+    td->drawGrid = (td->borderCollapse && fmt.border() >= 1);
+
+    td->effectiveTopBorder = td->effectiveBottomBorder = td->effectiveLeftBorder = td->effectiveRightBorder = td->border;
+
+#ifndef QT_NO_CSSPARSER
+    if (td->borderCollapse) {
+        // find the widest borders of the outermost cells
+        qreal outerBorders[QCss::NumEdges];
+        for (int i = 0; i < QCss::NumEdges; ++i)
+            outerBorders[i] = 0;
+
+        for (int r = 0; r < rows; ++r) {
+            if (r == 0) {
+                for (int c = 0; c < columns; ++c)
+                    findWidestOutermostBorder(table, td, table->cellAt(r, c), QCss::TopEdge, outerBorders);
+            }
+            if (r == rows - 1) {
+                for (int c = 0; c < columns; ++c)
+                    findWidestOutermostBorder(table, td, table->cellAt(r, c), QCss::BottomEdge, outerBorders);
+            }
+            findWidestOutermostBorder(table, td, table->cellAt(r, 0), QCss::LeftEdge, outerBorders);
+            findWidestOutermostBorder(table, td, table->cellAt(r, columns - 1), QCss::RightEdge, outerBorders);
+        }
+        td->effectiveTopBorder = QFixed::fromReal(scaleToDevice(outerBorders[QCss::TopEdge] / 2)).round();
+        td->effectiveBottomBorder = QFixed::fromReal(scaleToDevice(outerBorders[QCss::BottomEdge] / 2)).round();
+        td->effectiveLeftBorder = QFixed::fromReal(scaleToDevice(outerBorders[QCss::LeftEdge] / 2)).round();
+        td->effectiveRightBorder = QFixed::fromReal(scaleToDevice(outerBorders[QCss::RightEdge] / 2)).round();
+    }
+#endif
+
+    td->deviceScale = scaleToDevice(qreal(1));
+    td->cellPadding = QFixed::fromReal(scaleToDevice(fmt.cellPadding()));
+    const QFixed leftMargin = td->leftMargin + td->padding + td->effectiveLeftBorder;
+    const QFixed rightMargin = td->rightMargin + td->padding + td->effectiveRightBorder;
+    const QFixed topMargin = td->topMargin + td->padding + td->effectiveTopBorder;
+
+    const QFixed absoluteTableY = parentY + td->position.y;
+    td->dialogue = dialogueTables && table->parentFrame() == document->rootFrame()
+        && td->contentsHeight == -1 && fmt.pageBreakPolicy() == QTextFormat::PageBreak_Auto
+        && (reuseWidths || isDialogueTable(table));
+    reuseWidths = reuseWidths && td->dialogue;
+
+    const QTextOption::WrapMode oldDefaultWrapMode = docPrivate->defaultTextOption.wrapMode();
+
+recalc_minmax_widths:
+
+    QFixed remainingWidth = td->contentsWidth;
+    // two (vertical) borders per cell per column
+    remainingWidth -= columns * 2 * td->borderCell;
+    // inter-cell spacing
+    remainingWidth -= (columns - 1) * cellSpacing;
+    // cell spacing at the left and right hand side
+    remainingWidth -= 2 * cellSpacing;
+
+    if (td->borderCollapse) {
+        remainingWidth -= td->effectiveLeftBorder;
+        remainingWidth -= td->effectiveRightBorder;
+    }
+
+    // remember the width used to distribute to percentaged columns
+    const QFixed initialTotalWidth = remainingWidth;
+
+    td->widths.resize(columns);
+    td->widths.fill(0);
+
+    // A clean table crossing a page boundary needs new line positions,
+    // but its intrinsic column widths do not depend on the page number.
+    if (!reuseWidths || td->measuredWrapMode != docPrivate->defaultTextOption.wrapMode()) {
+        measureColumns(table, td, layoutFrom, layoutTo, absoluteTableY);
+        td->measuredWrapMode = docPrivate->defaultTextOption.wrapMode();
     }
 
     // set fixed values, figure out total percentages used and number of
@@ -2707,6 +2770,12 @@ recalc_minmax_widths:
     td->rowPositions.resize(rows);
     td->rowPositions[0] = topMargin /*includes table border*/ + cellSpacing + td->border;
 
+    if (td->dialogue) {
+        const QFixed rowY = td->rowPositions.first();
+        td->topClearance = qMax(QFixed(0), td->effectiveTopMargin + cellSpacing + td->border - rowY);
+        td->bottomClearance = rowY + td->effectiveBottomMargin + cellSpacing + td->border;
+    }
+
     bool haveRowSpannedCells = false;
 
     // need to keep track of cell heights for vertical alignment
@@ -2797,6 +2866,16 @@ relayout:
                                                        layoutFrom, layoutTo,
                                                        td, absoluteTableY,
                                                        /*withPageBreaks =*/true);
+
+            if (td->dialogue) {
+                // Use the same break heights as layoutBlock, before row
+                // rounding. A short fixed line height can hide a page break.
+                const QFixed cellY = layoutStruct.frameY - absoluteTableY;
+                td->topClearance = qMax(td->topClearance, layoutStruct.pageTopMargin - cellY);
+                const QFixed extent = qMax(layoutStruct.y, layoutStruct.requiredLineHeight);
+                td->bottomClearance = qMax(td->bottomClearance,
+                                           cellY + extent + layoutStruct.pageBottomMargin);
+            }
 
             const QFixed height = (layoutStruct.y + bottomPadding + topPadding).round();
 
@@ -2891,6 +2970,14 @@ relayout:
     td->maximumWidth += rightMargin - td->border;
 
     td->updateTableSize();
+    if (td->dialogue) {
+        // Tables whose cells or row were pushed down by a page boundary
+        // must be laid out again when their position changes.
+        td->bottomClearance = qMax(td->bottomClearance,
+                                   td->size.height + data(table->parentFrame())->effectiveBottomMargin);
+        if (td->rowPositions.first() != topMargin + cellSpacing + td->border)
+            td->bottomClearance = pageHeight;
+    }
     td->sizeDirty = false;
     return QRectF(); // invalid rect -> update everything
 }
@@ -2957,7 +3044,7 @@ void PagedTextLayoutPrivate::positionFloat(QTextFrame *frame, QTextLine *current
         fd->sizeDirty = frameSpansIntoNextPage;
 }
 
-QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed parentY, int editDelta)
+QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed parentY, FrameLayoutOptions options)
 {
     qCDebug(lcLayout, "layoutFrame (%d--%d), parent=%p", f->firstPosition(), f->lastPosition(), f->parentFrame());
     Q_ASSERT(data(f)->sizeDirty);
@@ -2977,10 +3064,10 @@ QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int la
                             ? QFixed::fromReal(fformat.height().value(maximumHeight.toReal()))
                             : -1;
 
-    return layoutFrame(f, layoutFrom, layoutTo, width, height, parentY, editDelta);
+    return layoutFrame(f, layoutFrom, layoutTo, width, height, parentY, options);
 }
 
-QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed frameWidth, QFixed frameHeight, QFixed parentY, int editDelta)
+QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed frameWidth, QFixed frameHeight, QFixed parentY, FrameLayoutOptions options)
 {
     qCDebug(lcLayout, "layoutFrame (%d--%d), parent=%p", f->firstPosition(), f->lastPosition(), f->parentFrame());
     Q_ASSERT(data(f)->sizeDirty);
@@ -3051,7 +3138,7 @@ QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int la
 
     if (QTextTable *table = qobject_cast<QTextTable *>(f)) {
         fd->contentsWidth = newContentsWidth;
-        return layoutTable(table, layoutFrom, layoutTo, parentY);
+        return layoutTable(table, layoutFrom, layoutTo, parentY, options.reuseWidths);
     }
 
     // set fd->contentsWidth temporarily, so that layoutFrame for the children
@@ -3087,7 +3174,7 @@ QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int la
         idealWidth = 0; // reset
 
     QTextFrame::Iterator it = f->begin();
-    layoutFlow(it, &layoutStruct, layoutFrom, layoutTo, 0, editDelta);
+    layoutFlow(it, &layoutStruct, layoutFrom, layoutTo, 0, options.editDelta);
 
     QFixed maxChildFrameWidth = 0;
     QList<QTextFrame *> children = f->childFrames();
@@ -3122,18 +3209,42 @@ QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int la
     return layoutStruct.updateRect;
 }
 
-// Editors can reformat the whole paragraph while adding or deleting one
-// character. Require the complete change to fit inside one block and leave
-// its separator intact. Layout invalidations and lazy work are excluded.
+// A dialogue consists of two cell blocks and two separators. Qt may
+// include the adjoining separator in both ranges when it is reformatted.
 bool PagedTextLayoutPrivate::canReuseLayout(int from, int removed, int added) const
 {
-    if (qAbs(removed - added) != 1
-        || currentLazyLayoutPosition != -1 || document->pageSize().height() <= 0
-        || checkPoints.isEmpty() || laidOutBlockCount != document->blockCount()
+    if (currentLazyLayoutPosition != -1 || document->pageSize().height() <= 0
+        || checkPoints.isEmpty() || laidOutPageSize != document->pageSize()
         || checkPoints.constLast().positionInFrame != docPrivate->length() - added + removed
         || !data(docPrivate->rootFrame())->floats.isEmpty())
         return false;
 
+    const int delta = added - removed;
+    const int blocks = document->blockCount() - laidOutBlockCount;
+    if (blocks != 0) {
+        if (!dialogueTables || blocks != delta || qMin(added, removed) > 1)
+            return false;
+        // Splitting or joining a paragraph (e.g. Enter in a comic).
+        if (qAbs(blocks) == 1)
+            return true;
+        if (qAbs(blocks) != 4)
+            return false;
+        if (blocks < 0)
+            return document->frameAt(from) == document->rootFrame();
+        for (int pos = from; pos < from + added; ++pos) {
+            auto *table = qobject_cast<QTextTable *>(document->frameAt(pos));
+            if (table && table->parentFrame() == document->rootFrame()
+                && table->firstPosition() >= from && table->lastPosition() < from + added)
+                return isDialogueTable(table);
+        }
+        return false;
+    }
+
+    // The first letter may trigger a separate format change or punctuation
+    // insertion. Limit reuse to one paragraph, excluding its separator.
+    if (qAbs(delta) != 1 && !(dialogueTables && added > 0
+                             && (removed == 0 || (removed == 1 && added == 1))))
+        return false;
     const QTextBlock block = document->findBlock(from);
     if (!block.isValid() || from + added >= block.position() + block.length())
         return false;
@@ -3154,7 +3265,10 @@ bool PagedTextLayoutPrivate::reuseRemainingLayout(const QVector<QCheckPoint> &pr
     if (match == previous.cend() || match + 1 == previous.cend()
         || match->positionInFrame != oldPosition || match->y != current.y
         || match->frameY != current.frameY || match->pageBottom != current.pageBottom
-        || match->maximumWidth != current.maximumWidth || match->minimumWidth > current.minimumWidth
+        || match->minimumWidth > current.minimumWidth
+        || (match->maximumWidth != current.maximumWidth
+            && (!dialogueTables || match->maximumWidth == QFIXED_MAX
+                || match->maximumWidth < current.maximumWidth))
         || match->contentsWidth > current.contentsWidth
         || match->maximumBlockWidth > current.maximumBlockWidth)
         return false;
@@ -3162,13 +3276,17 @@ bool PagedTextLayoutPrivate::reuseRemainingLayout(const QVector<QCheckPoint> &pr
     for (; match != previous.cend(); ++match) {
         QCheckPoint point = *match;
         point.positionInFrame += delta;
+        // Frame maximum widths accumulate by minimum. An inserted empty
+        // dialogue can lower the cap on every subsequent checkpoint.
+        point.maximumWidth = qMin(current.maximumWidth, point.maximumWidth);
         point.minimumWidth = qMax(current.minimumWidth, point.minimumWidth);
         point.contentsWidth = qMax(current.contentsWidth, point.contentsWidth);
         point.maximumBlockWidth = qMax(current.maximumBlockWidth, point.maximumBlockWidth);
         checkPoints.append(point);
     }
     auto &last = checkPoints.last();
-    last.maximumWidth = qMax(last.maximumWidth, current.maximumBlockWidth);
+    last.maximumWidth = qMax(last.maximumWidth, last.maximumBlockWidth);
+    laidOutBlockCount = document->blockCount();
     layout->y = last.y;
     layout->minimumWidth = last.minimumWidth;
     layout->maximumWidth = last.maximumWidth;
@@ -3177,7 +3295,7 @@ bool PagedTextLayoutPrivate::reuseRemainingLayout(const QVector<QCheckPoint> &pr
 }
 
 void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStruct *layoutStruct,
-                                            int layoutFrom, int layoutTo, QFixed width, int editDelta)
+                                            int layoutFrom, int layoutTo, QFixed width, std::optional<int> editDelta)
 {
     qCDebug(lcLayout) << "layoutFlow from=" << layoutFrom << "to=" << layoutTo;
     QTextFrameData *fd = data(layoutStruct->frame);
@@ -3187,7 +3305,7 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
     QTextFrame::Iterator previousIt;
 
     const bool inRootFrame = (it.parentFrame() == document->rootFrame());
-    const bool incremental = inRootFrame && editDelta != 0 && !layoutStruct->fullLayout;
+    const bool incremental = inRootFrame && editDelta.has_value() && !layoutStruct->fullLayout;
     const auto previousPoints = incremental ? checkPoints : QVector<QCheckPoint>();
     QFixed maximumBlockWidth = 0;
     if (inRootFrame) {
@@ -3238,6 +3356,11 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
     }
 
     QTextBlockFormat previousBlockFormat = previousIt.currentBlock().blockFormat();
+    const int delta = editDelta.value_or(0);
+    // Deletions can dirty frames beyond the new edit range. Do not retain
+    // them in the suffix before markFrames' full range has been visited.
+    const int reuseAfter = layoutTo - qMin(0, delta);
+    auto oldPoint = std::lower_bound(previousPoints.cbegin(), previousPoints.cend(), layoutFrom);
 
     while (!it.atEnd() && layoutStruct->absoluteY() < QFIXED_MAX) {
         QTextFrame *c = it.currentFrame();
@@ -3249,7 +3372,17 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
             docPos = it.currentBlock().position();
 
         if (inRootFrame) {
-            if (qAbs(layoutStruct->y - checkPoints.constLast().y) > 2000) {
+            // After a structural change the new checkpoint cadence may
+            // never coincide with the old one. Also test old boundaries.
+            const bool regularPoint = qAbs(layoutStruct->y - checkPoints.constLast().y) > 2000;
+            bool oldBoundary = false;
+            if (incremental && dialogueTables && docPos > reuseAfter + 1) {
+                while (oldPoint != previousPoints.cend() && oldPoint->positionInFrame + delta < docPos)
+                    ++oldPoint;
+                oldBoundary = oldPoint != previousPoints.cend()
+                    && oldPoint->positionInFrame + delta == docPos;
+            }
+            if (regularPoint || oldBoundary) {
                 QFixed left, right;
                 floatMargins(layoutStruct->y, layoutStruct, &left, &right);
                 if (left == layoutStruct->x_left && right == layoutStruct->x_right) {
@@ -3263,12 +3396,13 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
                     rootIterators.insert(docPos, it);
                     p.pageBottom = layoutStruct->pageBottom;
                     p.maximumBlockWidth = maximumBlockWidth;
-                    if (incremental && docPos > layoutTo + 1 && fd->floats.isEmpty()
-                        && reuseRemainingLayout(previousPoints, p, editDelta, layoutStruct)) {
+                    if (incremental && docPos > reuseAfter + 1 && fd->floats.isEmpty()
+                        && reuseRemainingLayout(previousPoints, p, delta, layoutStruct)) {
                         fd->currentLayoutStruct = nullptr;
                         return;
                     }
-                    checkPoints.append(p);
+                    if (regularPoint)
+                        checkPoints.append(p);
 
                     if (currentLazyLayoutPosition != -1
                         && docPos > currentLazyLayoutPosition + lazyLayoutStepSize)
@@ -3312,11 +3446,35 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
                 if (inRootFrame && !(align & Qt::AlignLeft))
                     contentHasAlignment = true;
 
-                // Moving even a clean table can change its page breaks and
-                // repeated headers. Only skip tables at the same absolute origin.
-                const bool reuseTable = incremental && table && !cd->sizeDirty && !cd->layoutDirty
-                    && cd->position.x == pos.x && cd->position.y == pos.y
-                    && (docPos > layoutTo || c->lastPosition() < layoutFrom);
+                auto *td = table ? static_cast<QTextTableData *>(cd) : nullptr;
+                const bool cleanTable = incremental && td && !td->sizeDirty && !td->layoutDirty
+                    && td->position.x == pos.x && (docPos > layoutTo || c->lastPosition() < layoutFrom);
+                const bool cleanDialogue = cleanTable && td->dialogue && td->floats.isEmpty();
+                FrameLayoutOptions childOptions;
+                childOptions.reuseWidths = cleanDialogue;
+
+                const QFixed proposedY = pos.y;
+                bool reuseTable = cleanTable && td->position.y == pos.y;
+                if (cleanDialogue && !reuseTable) {
+                    if (td->proposedY == pos.y
+                        && td->proposedPageBottom == layoutStruct->pageBottom) {
+                        // Replay a previous whole-table drop, including the
+                        // parent's running Y, before advancing by table height.
+                        pos.y = td->position.y;
+                        layoutStruct->y = pos.y;
+                        reuseTable = true;
+                    } else {
+                        // Cell coordinates are relative to the table. Translation
+                        // is safe only when neither origin needs page adjustment.
+                        const QFixed height = layoutStruct->pageHeight;
+                        reuseTable = td->fitsPage(td->position.y + layoutStruct->frameY, height)
+                            && td->fitsPage(pos.y + layoutStruct->frameY, height);
+                    }
+                }
+                if (td && inRootFrame && dialogueTables) {
+                    td->proposedY = proposedY;
+                    td->proposedPageBottom = layoutStruct->pageBottom;
+                }
                 cd->position = pos;
 
                 if (document->pageSize().height() > 0.0f && !reuseTable)
@@ -3324,9 +3482,9 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
 
                 if (cd->sizeDirty) {
                     if (width != 0)
-                        layoutFrame(c, layoutFrom, layoutTo, width, -1, layoutStruct->frameY);
+                        layoutFrame(c, layoutFrom, layoutTo, width, -1, layoutStruct->frameY, childOptions);
                     else
-                        layoutFrame(c, layoutFrom, layoutTo, layoutStruct->frameY);
+                        layoutFrame(c, layoutFrom, layoutTo, layoutStruct->frameY, childOptions);
 
                     QFixed absoluteChildPos = table ? pos.y + static_cast<QTextTableData *>(data(table))->rowPositions.at(0) : pos.y + firstChildPos(c);
                     absoluteChildPos += layoutStruct->frameY;
@@ -3340,9 +3498,9 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
                         cd->sizeDirty = true;
 
                         if (width != 0)
-                            layoutFrame(c, layoutFrom, layoutTo, width, -1, layoutStruct->frameY);
+                            layoutFrame(c, layoutFrom, layoutTo, width, -1, layoutStruct->frameY, childOptions);
                         else
-                            layoutFrame(c, layoutFrom, layoutTo, layoutStruct->frameY);
+                            layoutFrame(c, layoutFrom, layoutTo, layoutStruct->frameY, childOptions);
                     }
                 }
 
@@ -3508,6 +3666,7 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
             QCheckPoint cp;
             cp.y = layoutStruct->y;
             laidOutBlockCount = document->blockCount();
+            laidOutPageSize = document->pageSize();
             cp.positionInFrame = docPrivate->length();
             cp.maximumBlockWidth = maximumBlockWidth;
             cp.minimumWidth = layoutStruct->minimumWidth;
@@ -3710,6 +3869,8 @@ void PagedTextLayoutPrivate::layoutBlock(const QTextBlock &bl, int blockPosition
                     right -= text_indent;
             }
 
+            layoutStruct->requiredLineHeight = qMax(layoutStruct->requiredLineHeight,
+                                                     layoutStruct->y + lineBreakHeight);
             line.setPosition(QPointF((left - layoutStruct->x_left).toReal(), (layoutStruct->y - cy - lineAdjustment).toReal()));
             bottom = layoutStruct->y + lineBottom;
             layoutStruct->y += lineHeight;
@@ -3841,9 +4002,11 @@ static void clearFrameLayoutData(QTextFrame *frame)
         clearFrameLayoutData(child);
 }
 
-PagedTextLayout::PagedTextLayout(QTextDocument *doc)
+PagedTextLayout::PagedTextLayout(QTextDocument *doc, bool dialogueTables)
     : QAbstractTextDocumentLayout(*new PagedTextLayoutPrivate, doc)
 {
+    Q_D(PagedTextLayout);
+    d->dialogueTables = dialogueTables;
     // QTextDocument retains frame layout data when replacing a layout,
     // even on an empty document. Native Qt frame data has a different type.
     clearFrameLayoutData(doc->rootFrame());
@@ -3978,7 +4141,9 @@ QRectF PagedTextLayout::doLayout(int from, int oldLength, int length)
 
 //     qDebug("documentChange: from=%d, oldLength=%d, length=%d", from, oldLength, length);
 
-    const int editDelta = d->canReuseLayout(from, oldLength, length) ? length - oldLength : 0;
+    FrameLayoutOptions options;
+    if (d->canReuseLayout(from, oldLength, length))
+        options.editDelta = length - oldLength;
 
     // mark all frames between f_start and f_end as dirty
     markFrames(d->docPrivate->rootFrame(), from, oldLength, length);
@@ -3987,7 +4152,7 @@ QRectF PagedTextLayout::doLayout(int from, int oldLength, int length)
 
     QTextFrame *root = d->docPrivate->rootFrame();
     if (data(root)->sizeDirty)
-        updateRect = d->layoutFrame(root, from, from + length, 0, editDelta);
+        updateRect = d->layoutFrame(root, from, from + length, 0, options);
     data(root)->layoutDirty = false;
 
     if (d->currentLazyLayoutPosition == -1)
