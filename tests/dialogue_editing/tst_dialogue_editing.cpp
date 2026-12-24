@@ -16,6 +16,7 @@
 #include <management_layer/plugins/stageplay_text/text/stageplay_text_edit.h>
 #endif
 
+#include <QAbstractTextDocumentLayout>
 #include <QTextTable>
 #include <QtTest>
 
@@ -143,6 +144,8 @@ private slots:
         QCoreApplication::processEvents();
 
         auto document = editor.document();
+        QCOMPARE(document->documentLayout()->inherits("Starc::PagedTextLayout"),
+                 !qEnvironmentVariableIsSet("STARC_DISABLE_INCREMENTAL_LAYOUT"));
         auto cursor = document->find("Line 23.");
         QVERIFY(!cursor.isNull());
         cursor.setPosition(cursor.selectionEnd());

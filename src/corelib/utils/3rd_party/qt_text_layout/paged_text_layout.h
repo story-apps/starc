@@ -3,7 +3,6 @@
 
 #pragma once
 
-#include <QtGui/private/qtguiglobal_p.h>
 #include "QtGui/qabstracttextdocumentlayout.h"
 #include "QtGui/qtextoption.h"
 #include "QtGui/qtextobject.h"

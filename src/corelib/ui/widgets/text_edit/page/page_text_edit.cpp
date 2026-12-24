@@ -1,4 +1,5 @@
 #include "page_text_edit_p.h"
+
 #if QT_CONFIG(lineedit)
 #include "qlineedit.h"
 #endif
@@ -28,8 +29,10 @@
 #include "qtextdocument.h"
 #include "qtextlist.h"
 
+#include <business_layer/document/text/text_document.h>
 #include <ui/design_system/design_system.h>
 #include <ui/widgets/context_menu/context_menu.h>
+#include <utils/3rd_party/qt_text_layout/paged_text_layout.h>
 #include <utils/helpers/color_helper.h>
 #include <utils/helpers/image_helper.h>
 
@@ -43,6 +46,21 @@
 
 #include <limits.h>
 #include <math.h>
+
+// Both rich text layouts support lazy sizing and viewport hints. Leave
+// unrelated custom layouts on the QAbstractTextDocumentLayout path.
+template<typename Action>
+static bool withRichTextLayout(QAbstractTextDocumentLayout* layout, Action action)
+{
+    if (auto* paged = qobject_cast<Starc::PagedTextLayout*>(layout)) {
+        action(paged);
+    } else if (auto* standard = qobject_cast<QTextDocumentLayout*>(layout)) {
+        action(standard);
+    } else {
+        return false;
+    }
+    return true;
+}
 
 static inline bool shouldEnableInputMethod(PageTextEdit* textedit)
 {
@@ -271,13 +289,14 @@ static QSize documentSize(QWidgetTextControl* control)
 
     QSize docSize;
 
-    if (QTextDocumentLayout* tlayout = qobject_cast<QTextDocumentLayout*>(layout)) {
+    const bool handled = withRichTextLayout(layout, [&](auto* tlayout) {
         docSize = tlayout->dynamicDocumentSize().toSize();
         int percentageDone = tlayout->layoutStatus();
         // extrapolate height
         if (percentageDone > 0)
             docSize.setHeight(docSize.height() * 100 / percentageDone);
-    } else {
+    });
+    if (!handled) {
         docSize = layout->documentSize().toSize();
     }
 
@@ -808,6 +827,18 @@ void PageTextEdit::setDocument(QTextDocument* document)
 {
     if (document) {
         document->disconnect(this);
+
+        // Only install before the editor binds a model. Replacing the layout
+        // of a populated document emits contentsChange for the entire text.
+        if (document->isEmpty() && qobject_cast<BusinessLayer::TextDocument*>(document)
+            && !qEnvironmentVariableIsSet("STARC_DISABLE_INCREMENTAL_LAYOUT")) {
+            auto* previous = document->documentLayout();
+            if (previous->metaObject() == &QTextDocumentLayout::staticMetaObject) {
+                auto* layout = new Starc::PagedTextLayout(document);
+                layout->setPaintDevice(previous->paintDevice());
+                document->setDocumentLayout(layout);
+            }
+        }
     }
     const auto lastCursorWidth = cursorWidth();
 
@@ -1685,18 +1716,13 @@ void PageTextEditPrivate::relayoutDocument()
     QTextDocument* doc = control->document();
     QAbstractTextDocumentLayout* layout = doc->documentLayout();
 
-    if (QTextDocumentLayout* tlayout = qobject_cast<QTextDocumentLayout*>(layout)) {
-        if (lineWrap == PageTextEdit::FixedColumnWidth)
-            tlayout->setFixedColumnWidth(lineWrapColumnOrWidth);
-        else
-            tlayout->setFixedColumnWidth(-1);
-    }
-
-    QTextDocumentLayout* tlayout = qobject_cast<QTextDocumentLayout*>(layout);
     QSize lastUsedSize;
-    if (tlayout)
+    const bool handled = withRichTextLayout(layout, [&](auto* tlayout) {
+        tlayout->setFixedColumnWidth(
+            lineWrap == PageTextEdit::FixedColumnWidth ? lineWrapColumnOrWidth : -1);
         lastUsedSize = tlayout->dynamicDocumentSize().toSize();
-    else
+    });
+    if (!handled)
         lastUsedSize = layout->documentSize().toSize();
 
     // ignore calls to _q_adjustScrollbars caused by an emission of the
@@ -1727,15 +1753,13 @@ void PageTextEditPrivate::relayoutDocument()
         doc->setPageSize(QSize(width, -1));
     }
 
-    if (tlayout)
-        tlayout->ensureLayouted(verticalOffset() + viewport->height());
-
-    ignoreAutomaticScrollbarAdjustment = oldIgnoreScrollbarAdjustment;
-
     QSize usedSize;
-    if (tlayout)
+    withRichTextLayout(layout, [&](auto* tlayout) {
+        tlayout->ensureLayouted(verticalOffset() + viewport->height());
         usedSize = tlayout->dynamicDocumentSize().toSize();
-    else
+    });
+    ignoreAutomaticScrollbarAdjustment = oldIgnoreScrollbarAdjustment;
+    if (!handled)
         usedSize = layout->documentSize().toSize();
 
     // this is an obscure situation in the layout that can happen:
@@ -2358,19 +2382,17 @@ void PageTextEditPrivate::paint(QPainter* p, QPaintEvent* e)
     p->translate(-xOffset, -yOffset);
 
     QTextDocument* doc = control->document();
-    QTextDocumentLayout* layout = qobject_cast<QTextDocumentLayout*>(doc->documentLayout());
+    auto* layout = doc->documentLayout();
 
     // the layout might need to expand the root frame to
     // the viewport if NoWrap is set
-    if (layout)
-        layout->setViewport(viewport->rect());
+    withRichTextLayout(layout, [&](auto* tlayout) { tlayout->setViewport(viewport->rect()); });
 
     QRect r = e->rect();
     r.translate(xOffset, yOffset);
     control->drawContents(p, r, q_func());
 
-    if (layout)
-        layout->setViewport(QRect());
+    withRichTextLayout(layout, [&](auto* tlayout) { tlayout->setViewport(QRect()); });
 
     if (!placeholderText.isEmpty() && doc->isEmpty() && !control->isPreediting()) {
         const QColor col = control->palette().placeholderText().color();

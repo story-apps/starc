@@ -18,7 +18,7 @@ win32 {
     CONFIG += unversioned_soname
 }
 
-QT += widgets widgets-private sql xml network concurrent
+QT += widgets widgets-private gui-private core-private sql xml network concurrent
 greaterThan(QT_MAJOR_VERSION, 5) {
     QT += core5compat
 }
@@ -523,6 +523,7 @@ SOURCES += \
     ui/widgets/tree/tree_header_view.cpp \
     ui/widgets/tree/tree_view.cpp \
     ui/widgets/widget/widget.cpp \
+    utils/3rd_party/qt_text_layout/paged_text_layout.cpp \
     utils/3rd_party/WAF/Animation/Animation.cpp \
     utils/3rd_party/WAF/Animation/CircleFill/CircleFillAnimator.cpp \
     utils/3rd_party/WAF/Animation/CircleFill/CircleFillDecorator.cpp \
@@ -921,6 +922,7 @@ HEADERS += \
     ui/widgets/tree/tree_header_view.h \
     ui/widgets/tree/tree_view.h \
     ui/widgets/widget/widget.h \
+    utils/3rd_party/qt_text_layout/paged_text_layout.h \
     utils/3rd_party/WAF/AbstractAnimator.h \
     utils/3rd_party/WAF/Animation/Animation.h \
     utils/3rd_party/WAF/Animation/AnimationPrivate.h \

@@ -4,6 +4,7 @@
 #include <domain/document_object.h>
 #include <domain/objects_builder.h>
 
+#include <QAbstractTextDocumentLayout>
 #include <QTextTable>
 #include <QtTest>
 
@@ -156,6 +157,8 @@ private slots:
         QCoreApplication::processEvents();
         auto document = qobject_cast<TextDocument*>(editor.document());
         QVERIFY(document);
+        QCOMPARE(document->documentLayout()->inherits("Starc::PagedTextLayout"),
+                 !qEnvironmentVariableIsSet("STARC_DISABLE_INCREMENTAL_LAYOUT"));
 
 #if defined(TEST_NOVEL_OUTLINE) || defined(TEST_SCREENPLAY_TREATMENT)
         auto cursor = document->find("Beat 78.");

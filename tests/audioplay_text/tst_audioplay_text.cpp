@@ -7,6 +7,7 @@
 #include <domain/objects_builder.h>
 #include <management_layer/plugins/audioplay_text/text/audioplay_text_edit.h>
 
+#include <QAbstractTextDocumentLayout>
 #include <QTextTable>
 #include <QtTest>
 
@@ -76,6 +77,8 @@ private slots:
 
         auto document = qobject_cast<AudioplayTextDocument*>(editor.document());
         QVERIFY(document);
+        QCOMPARE(document->documentLayout()->inherits("Starc::PagedTextLayout"),
+                 !qEnvironmentVariableIsSet("STARC_DISABLE_INCREMENTAL_LAYOUT"));
         auto cursor = document->find(atEnd ? "Line 79." : "Line 40.");
         QVERIFY(!cursor.isNull());
         cursor.setPosition(cursor.selectionEnd());

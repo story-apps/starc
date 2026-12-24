@@ -441,6 +441,8 @@ struct QCheckPoint
     QFixed y;
     QFixed frameY; // absolute y position of the current frame
     int positionInFrame;
+    QFixed pageBottom;
+    QFixed maximumBlockWidth;
     QFixed minimumWidth;
     QFixed maximumWidth;
     QFixed contentsWidth;
@@ -501,6 +503,7 @@ public:
     uint insideDocumentChange : 1;
 
     int lastPageCount;
+    int laidOutBlockCount = 0;
     qreal idealWidth;
     bool contentHasAlignment;
 
@@ -552,18 +555,25 @@ public:
     void positionFloat(QTextFrame *frame, QTextLine *currentLine = nullptr);
 
     // calls the next one
-    QRectF layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed parentY = 0);
-    QRectF layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed frameWidth, QFixed frameHeight, QFixed parentY = 0);
+    QRectF layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed parentY = 0, int editDelta = 0);
+    QRectF layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed frameWidth, QFixed frameHeight, QFixed parentY = 0, int editDelta = 0);
 
     void layoutBlock(const QTextBlock &bl, int blockPosition, const QTextBlockFormat &blockFormat,
                      QTextLayoutStruct *layoutStruct, int layoutFrom, int layoutTo, const QTextBlockFormat *previousBlockFormat);
-    void layoutFlow(QTextFrame::Iterator it, QTextLayoutStruct *layoutStruct, int layoutFrom, int layoutTo, QFixed width = 0);
+    void layoutFlow(QTextFrame::Iterator it, QTextLayoutStruct *layoutStruct, int layoutFrom, int layoutTo, QFixed width = 0, int editDelta = 0);
 
     void floatMargins(QFixed y, const QTextLayoutStruct *layoutStruct, QFixed *left, QFixed *right) const;
     QFixed findY(QFixed yFrom, const QTextLayoutStruct *layoutStruct, QFixed requiredWidth) const;
 
     QVector<QCheckPoint> checkPoints;
+    bool canReuseLayout(int from, int removed, int added) const;
+    bool reuseRemainingLayout(const QVector<QCheckPoint> &previous, const QCheckPoint &current,
+                              int delta, QTextLayoutStruct *layout);
 
+    // Paint and hit testing often seek the same checkpoint several times
+    // per keystroke. Never carry a frame iterator across document edits.
+    mutable QHash<int, QTextFrame::Iterator> rootIterators;
+    mutable int iteratorRevision = -1;
     QTextFrame::Iterator frameIteratorForYPosition(QFixed y) const;
     QTextFrame::Iterator frameIteratorForTextPosition(int position) const;
 
@@ -615,6 +625,14 @@ QTextFrame::Iterator PagedTextLayoutPrivate::frameIteratorForTextPosition(int po
 {
     QTextFrame *rootFrame = docPrivate->rootFrame();
 
+    if (iteratorRevision != document->revision()) {
+        rootIterators.clear();
+        iteratorRevision = document->revision();
+    }
+    const auto cached = rootIterators.constFind(position);
+    if (cached != rootIterators.cend())
+        return cached.value();
+
     // Qt's iterator constructor is private. Checkpoints always refer to a
     // top-level block or frame, so walk from the nearer end of the root.
     auto it = rootFrame->begin();
@@ -634,6 +652,7 @@ QTextFrame::Iterator PagedTextLayoutPrivate::frameIteratorForTextPosition(int po
                 break;
         }
     }
+    rootIterators.insert(position, it);
     return it;
 }
 
@@ -2938,7 +2957,7 @@ void PagedTextLayoutPrivate::positionFloat(QTextFrame *frame, QTextLine *current
         fd->sizeDirty = frameSpansIntoNextPage;
 }
 
-QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed parentY)
+QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed parentY, int editDelta)
 {
     qCDebug(lcLayout, "layoutFrame (%d--%d), parent=%p", f->firstPosition(), f->lastPosition(), f->parentFrame());
     Q_ASSERT(data(f)->sizeDirty);
@@ -2958,10 +2977,10 @@ QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int la
                             ? QFixed::fromReal(fformat.height().value(maximumHeight.toReal()))
                             : -1;
 
-    return layoutFrame(f, layoutFrom, layoutTo, width, height, parentY);
+    return layoutFrame(f, layoutFrom, layoutTo, width, height, parentY, editDelta);
 }
 
-QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed frameWidth, QFixed frameHeight, QFixed parentY)
+QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int layoutTo, QFixed frameWidth, QFixed frameHeight, QFixed parentY, int editDelta)
 {
     qCDebug(lcLayout, "layoutFrame (%d--%d), parent=%p", f->firstPosition(), f->lastPosition(), f->parentFrame());
     Q_ASSERT(data(f)->sizeDirty);
@@ -3068,7 +3087,7 @@ QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int la
         idealWidth = 0; // reset
 
     QTextFrame::Iterator it = f->begin();
-    layoutFlow(it, &layoutStruct, layoutFrom, layoutTo);
+    layoutFlow(it, &layoutStruct, layoutFrom, layoutTo, 0, editDelta);
 
     QFixed maxChildFrameWidth = 0;
     QList<QTextFrame *> children = f->childFrames();
@@ -3103,8 +3122,62 @@ QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int la
     return layoutStruct.updateRect;
 }
 
+// Editors can reformat the whole paragraph while adding or deleting one
+// character. Require the complete change to fit inside one block and leave
+// its separator intact. Layout invalidations and lazy work are excluded.
+bool PagedTextLayoutPrivate::canReuseLayout(int from, int removed, int added) const
+{
+    if (qAbs(removed - added) != 1
+        || currentLazyLayoutPosition != -1 || document->pageSize().height() <= 0
+        || checkPoints.isEmpty() || laidOutBlockCount != document->blockCount()
+        || checkPoints.constLast().positionInFrame != docPrivate->length() - added + removed
+        || !data(docPrivate->rootFrame())->floats.isEmpty())
+        return false;
+
+    const QTextBlock block = document->findBlock(from);
+    if (!block.isValid() || from + added >= block.position() + block.length())
+        return false;
+    if (added == 1)
+        return document->characterAt(from) != QChar::ObjectReplacementCharacter;
+    return !added || !block.text().contains(QChar::ObjectReplacementCharacter);
+}
+
+// Resume the old suffix only at the same document boundary and page position.
+// min/contents/block widths are cumulative maxima. If one shrank, we cannot
+// recover the next largest value from a checkpoint and must continue layout.
+bool PagedTextLayoutPrivate::reuseRemainingLayout(const QVector<QCheckPoint> &previous,
+                                                  const QCheckPoint &current, int delta,
+                                                  QTextLayoutStruct *layout)
+{
+    const int oldPosition = current.positionInFrame - delta;
+    auto match = std::lower_bound(previous.cbegin(), previous.cend(), oldPosition);
+    if (match == previous.cend() || match + 1 == previous.cend()
+        || match->positionInFrame != oldPosition || match->y != current.y
+        || match->frameY != current.frameY || match->pageBottom != current.pageBottom
+        || match->maximumWidth != current.maximumWidth || match->minimumWidth > current.minimumWidth
+        || match->contentsWidth > current.contentsWidth
+        || match->maximumBlockWidth > current.maximumBlockWidth)
+        return false;
+
+    for (; match != previous.cend(); ++match) {
+        QCheckPoint point = *match;
+        point.positionInFrame += delta;
+        point.minimumWidth = qMax(current.minimumWidth, point.minimumWidth);
+        point.contentsWidth = qMax(current.contentsWidth, point.contentsWidth);
+        point.maximumBlockWidth = qMax(current.maximumBlockWidth, point.maximumBlockWidth);
+        checkPoints.append(point);
+    }
+    auto &last = checkPoints.last();
+    last.maximumWidth = qMax(last.maximumWidth, current.maximumBlockWidth);
+    layout->y = last.y;
+    layout->minimumWidth = last.minimumWidth;
+    layout->maximumWidth = last.maximumWidth;
+    layout->contentsWidth = last.contentsWidth;
+    return true;
+}
+
 void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStruct *layoutStruct,
-                                            int layoutFrom, int layoutTo, QFixed width)
+                                            int layoutFrom, int layoutTo, QFixed width, int editDelta)
 {
     qCDebug(lcLayout) << "layoutFlow from=" << layoutFrom << "to=" << layoutTo;
     QTextFrameData *fd = data(layoutStruct->frame);
@@ -3114,6 +3187,9 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
     QTextFrame::Iterator previousIt;
 
     const bool inRootFrame = (it.parentFrame() == document->rootFrame());
+    const bool incremental = inRootFrame && editDelta != 0 && !layoutStruct->fullLayout;
+    const auto previousPoints = incremental ? checkPoints : QVector<QCheckPoint>();
+    QFixed maximumBlockWidth = 0;
     if (inRootFrame) {
         bool redoCheckPoints = layoutStruct->fullLayout || checkPoints.isEmpty();
 
@@ -3123,6 +3199,7 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
                 if (checkPoint != checkPoints.begin())
                     --checkPoint;
 
+                maximumBlockWidth = checkPoint->maximumBlockWidth;
                 layoutStruct->y = checkPoint->y;
                 layoutStruct->frameY = checkPoint->frameY;
                 layoutStruct->minimumWidth = checkPoint->minimumWidth;
@@ -3162,7 +3239,6 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
 
     QTextBlockFormat previousBlockFormat = previousIt.currentBlock().blockFormat();
 
-    QFixed maximumBlockWidth = 0;
     while (!it.atEnd() && layoutStruct->absoluteY() < QFIXED_MAX) {
         QTextFrame *c = it.currentFrame();
 
@@ -3184,6 +3260,14 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
                     p.minimumWidth = layoutStruct->minimumWidth;
                     p.maximumWidth = layoutStruct->maximumWidth;
                     p.contentsWidth = layoutStruct->contentsWidth;
+                    rootIterators.insert(docPos, it);
+                    p.pageBottom = layoutStruct->pageBottom;
+                    p.maximumBlockWidth = maximumBlockWidth;
+                    if (incremental && docPos > layoutTo + 1 && fd->floats.isEmpty()
+                        && reuseRemainingLayout(previousPoints, p, editDelta, layoutStruct)) {
+                        fd->currentLayoutStruct = nullptr;
+                        return;
+                    }
                     checkPoints.append(p);
 
                     if (currentLazyLayoutPosition != -1
@@ -3228,9 +3312,14 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
                 if (inRootFrame && !(align & Qt::AlignLeft))
                     contentHasAlignment = true;
 
+                // Moving even a clean table can change its page breaks and
+                // repeated headers. Only skip tables at the same absolute origin.
+                const bool reuseTable = incremental && table && !cd->sizeDirty && !cd->layoutDirty
+                    && cd->position.x == pos.x && cd->position.y == pos.y
+                    && (docPos > layoutTo || c->lastPosition() < layoutFrom);
                 cd->position = pos;
 
-                if (document->pageSize().height() > 0.0f)
+                if (document->pageSize().height() > 0.0f && !reuseTable)
                     cd->sizeDirty = true;
 
                 if (cd->sizeDirty) {
@@ -3418,7 +3507,9 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
             currentLazyLayoutPosition = -1;
             QCheckPoint cp;
             cp.y = layoutStruct->y;
+            laidOutBlockCount = document->blockCount();
             cp.positionInFrame = docPrivate->length();
+            cp.maximumBlockWidth = maximumBlockWidth;
             cp.minimumWidth = layoutStruct->minimumWidth;
             cp.maximumWidth = layoutStruct->maximumWidth;
             cp.contentsWidth = layoutStruct->contentsWidth;
@@ -3742,9 +3833,20 @@ QFixed PagedTextLayoutPrivate::findY(QFixed yFrom, const QTextLayoutStruct *layo
     return yFrom;
 }
 
+static void clearFrameLayoutData(QTextFrame *frame)
+{
+    frame->setLayoutData(nullptr);
+    const auto children = frame->childFrames();
+    for (auto *child : children)
+        clearFrameLayoutData(child);
+}
+
 PagedTextLayout::PagedTextLayout(QTextDocument *doc)
     : QAbstractTextDocumentLayout(*new PagedTextLayoutPrivate, doc)
 {
+    // QTextDocument retains frame layout data when replacing a layout,
+    // even on an empty document. Native Qt frame data has a different type.
+    clearFrameLayoutData(doc->rootFrame());
     registerHandler(QTextFormat::ImageObject, new QTextImageHandler(this));
 }
 
@@ -3807,6 +3909,7 @@ void PagedTextLayout::documentChanged(int from, int oldLength, int length)
 {
     Q_D(PagedTextLayout);
 
+    d->rootIterators.clear();
     QTextBlock blockIt = document()->findBlock(from);
     QTextBlock endIt = document()->findBlock(qMax(0, from + length - 1));
     if (endIt.isValid())
@@ -3875,6 +3978,8 @@ QRectF PagedTextLayout::doLayout(int from, int oldLength, int length)
 
 //     qDebug("documentChange: from=%d, oldLength=%d, length=%d", from, oldLength, length);
 
+    const int editDelta = d->canReuseLayout(from, oldLength, length) ? length - oldLength : 0;
+
     // mark all frames between f_start and f_end as dirty
     markFrames(d->docPrivate->rootFrame(), from, oldLength, length);
 
@@ -3882,7 +3987,7 @@ QRectF PagedTextLayout::doLayout(int from, int oldLength, int length)
 
     QTextFrame *root = d->docPrivate->rootFrame();
     if (data(root)->sizeDirty)
-        updateRect = d->layoutFrame(root, from, from + length);
+        updateRect = d->layoutFrame(root, from, from + length, 0, editDelta);
     data(root)->layoutDirty = false;
 
     if (d->currentLazyLayoutPosition == -1)
