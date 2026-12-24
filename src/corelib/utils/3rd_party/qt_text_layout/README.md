@@ -46,6 +46,23 @@ and formatting changes such as automatic formatting of the first character.
 Page size changes, unfinished pagination, floating frames and continuous mode
 bypass these optimizations. Frame iterators are never copied into checkpoints.
 
+## Deferred pagination and screenplay corrections
+
+For small structural edits in paged documents without child frames or floats,
+the layout can resume at a checkpoint during idle time. Requests for exact
+document size or page count finish the pending work synchronously.
+
+A screenplay page-break pass can change paragraphs many pages apart in one
+Qt edit block. During deferred pagination, `PageBreakCorrection` records
+unchanged paragraphs for the model, spell checker and layout. The hints expire
+when the layout receives the change or the pass ends. The model still updates
+positions and insertion anchors. Mixed formats, temporary measurements and
+paragraphs that fail validation go through the ordinary update path.
+
+Changed paragraphs beyond the current checkpoint are wrapped immediately at
+the frame width. This keeps line metrics available for the next keystroke.
+The normal pagination pass places those lines on the appropriate pages.
+
 ## Verification
 
 Run the following from the repository root in each Qt environment, using a

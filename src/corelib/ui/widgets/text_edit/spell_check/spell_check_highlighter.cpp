@@ -2,6 +2,8 @@
 
 #include "spell_checker.h"
 
+#include <utils/3rd_party/qt_text_layout/paged_text_layout.h>
+
 #include <QPointer>
 #include <QRegularExpression>
 #include <QTextBlock>
@@ -238,9 +240,11 @@ void SpellCheckHighlighter::Implementation::reformatBlocks(int _from, int _chars
         endPosition = doc->characterCount();
     }
 
+    const auto* correction = Starc::PageBreakCorrection::current(doc);
     bool forceHighlightOfNextBlock = false;
     while (block.isValid() && (block.position() < endPosition || forceHighlightOfNextBlock)) {
-        if (!shouldReformatBlock(block)) {
+        if (!shouldReformatBlock(block)
+            || (correction && !forceHighlightOfNextBlock && correction->canReuse(block))) {
             forceHighlightOfNextBlock = false;
             block = block.next();
             continue;

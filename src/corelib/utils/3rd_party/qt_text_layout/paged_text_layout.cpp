@@ -48,6 +48,7 @@ struct FrameLayoutOptions {
     // A format-only edit has a valid delta of zero.
     std::optional<int> editDelta;
     bool reuseWidths = false;
+    const QVector<QTextBlock> *measure = nullptr;
 };
 
 class QTextFrameData : public QTextFrameLayoutData
@@ -104,6 +105,7 @@ struct QTextLayoutStruct {
     QFixed minimumWidth;
     QFixed maximumWidth;
     bool fullLayout;
+    bool selective = false;
     QList<QTextFrame *> pendingFloats;
     QFixed pageHeight;
     QFixed requiredLineHeight; // deepest line bottom used for pagination
@@ -530,6 +532,7 @@ public:
     int laidOutBlockCount = 0;
     bool dialogueTables = false;
     bool deferred = false;
+    PageBreakCorrection *correction = nullptr;
     QSizeF previousSize;
     QElapsedTimer idleStep;
     QSizeF laidOutPageSize;
@@ -619,6 +622,70 @@ public:
     qreal scaleToDevice(qreal value) const;
     QFixed scaleToDevice(QFixed value) const;
 };
+
+PageBreakCorrection::PageBreakCorrection(QTextDocument *document)
+{
+    if (!document)
+        return;
+    auto *layout = qobject_cast<PagedTextLayout *>(document->documentLayout());
+    if (!layout || !layout->hasDeferredLayout() || layout->d_func()->correction
+        || !document->rootFrame()->childFrames().isEmpty())
+        return;
+    m_layout = layout;
+    layout->d_func()->correction = this;
+}
+
+PageBreakCorrection::~PageBreakCorrection()
+{
+    if (m_layout && m_layout->d_func()->correction == this)
+        m_layout->d_func()->correction = nullptr;
+}
+
+PageBreakCorrection *PageBreakCorrection::current(const QTextDocument *document)
+{
+    auto *layout = qobject_cast<PagedTextLayout *>(document->documentLayout());
+    return layout && layout->hasDeferredLayout() ? layout->d_func()->correction : nullptr;
+}
+
+void PageBreakCorrection::remember(const QTextBlock &block)
+{
+    auto *lines = block.layout();
+    if (block.length() <= 1 || !lines->lineCount() || !lines->preeditAreaText().isEmpty()
+        || m_entries.contains(lines))
+        return;
+
+    // Mixed character formats and inline objects require normal processing.
+    const auto fragment = block.begin().fragment();
+    if (!fragment.isValid() || fragment.length() != block.length() - 1
+        || fragment.charFormat().objectType() != QTextFormat::NoObject)
+        return;
+    m_entries.insert(lines, {block, block.userData(), block.revision(), block.length(),
+                             block.blockFormatIndex(), block.charFormatIndex(),
+                             fragment.charFormatIndex()});
+}
+
+void PageBreakCorrection::invalidate(const QTextBlock &block)
+{
+    // A temporary measurement must stay excluded even if the corrector
+    // backtracks and visits the same paragraph again.
+    m_entries.insert(block.layout(), Entry{});
+}
+
+bool PageBreakCorrection::canReuse(const QTextBlock &block) const
+{
+    if (!block.isVisible())
+        return false;
+    auto *lines = block.layout();
+    const auto it = m_entries.constFind(lines);
+    if (it == m_entries.cend() || it->block != block || it->data != block.userData()
+        || it->revision != block.revision() || it->length != block.length()
+        || it->blockFormat != block.blockFormatIndex() || it->charFormat != block.charFormatIndex()
+        || !lines->lineCount() || !lines->preeditAreaText().isEmpty())
+        return false;
+    const auto fragment = block.begin().fragment();
+    return fragment.isValid() && fragment.length() == block.length() - 1
+        && fragment.charFormatIndex() == it->fragmentFormat;
+}
 
 PagedTextLayoutPrivate::PagedTextLayoutPrivate()
     : fixedColumnWidth(-1),
@@ -3182,7 +3249,25 @@ QRectF PagedTextLayoutPrivate::layoutFrame(QTextFrame *f, int layoutFrom, int la
         idealWidth = 0; // reset
 
     QTextFrame::Iterator it = f->begin();
+    layoutStruct.selective = options.measure != nullptr;
     layoutFlow(it, &layoutStruct, layoutFrom, layoutTo, 0, options.editDelta);
+
+    // A second correction may read lineCount()/lineAt() before the idle
+    // pass reaches these blocks. Wrap with the real frame width now, but
+    // leave vertical placement to the normal checkpoint traversal.
+    if (options.measure && currentLazyLayoutPosition != -1) {
+        auto measure = layoutStruct;
+        measure.fullLayout = true;
+        measure.pageHeight = measure.pageBottom = QFIXED_MAX;
+        for (const auto &block : *options.measure) {
+            if (block.position() < currentLazyLayoutPosition)
+                continue;
+            const auto position = block.layout()->position();
+            measure.y = 0;
+            layoutBlock(block, block.position(), block.blockFormat(), &measure, 0, INT_MAX, nullptr);
+            block.layout()->setPosition(position);
+        }
+    }
 
     QFixed maxChildFrameWidth = 0;
     QList<QTextFrame *> children = f->childFrames();
@@ -3758,7 +3843,8 @@ void PagedTextLayoutPrivate::layoutBlock(const QTextBlock &bl, int blockPosition
     tl->setPosition(QPointF(layoutStruct->x_left.toReal(), layoutStruct->y.toReal()));
 
     if (layoutStruct->fullLayout
-        || (blockPosition + blockLength > layoutFrom && blockPosition <= layoutTo)
+        || (blockPosition + blockLength > layoutFrom && blockPosition <= layoutTo
+            && (!layoutStruct->selective || !tl->lineCount()))
         // force relayout if we cross a page boundary
         || (layoutStruct->pageHeight != QFIXED_MAX && layoutStruct->absoluteY() + QFixed::fromReal(tl->boundingRect().height()) > layoutStruct->pageBottom)) {
 
@@ -4085,12 +4171,35 @@ void PagedTextLayout::documentChanged(int from, int oldLength, int length)
     Q_D(PagedTextLayout);
 
     d->rootIterators.clear();
-    QTextBlock blockIt = document()->findBlock(from);
-    QTextBlock endIt = document()->findBlock(qMax(0, from + length - 1));
+    // contentsChange observers have run. Consume the hints exactly once,
+    // before layout can emit signals that cause a subsequent edit.
+    auto *correction = d->correction;
+    d->correction = nullptr;
+    const int documentLength = d->docPrivate->length();
+    const bool fullLayout = (oldLength == 0 && length == documentLength);
+    const bool smallChange = documentLength > 0
+                             && (qint64(qMax(length, oldLength)) * 100 / documentLength) < 5;
+    const bool structural = document()->blockCount() != d->laidOutBlockCount;
+    const bool defer = !fullLayout && !d->dialogueTables
+        && (d->deferred || (structural && smallChange && d->currentLazyLayoutPosition == -1))
+        && document()->pageSize().height() > 0 && d->laidOutPageSize == document()->pageSize()
+        && !d->checkPoints.isEmpty() && document()->rootFrame()->childFrames().isEmpty()
+        && data(document()->rootFrame())->floats.isEmpty();
+    const bool selective = correction && defer && d->deferred && d->canLayout();
+    QVector<QTextBlock> measure;
+    // layoutBlock includes the paragraph starting exactly at layoutTo.
+    const int last = from + length - (selective ? 0 : 1);
+    auto endIt = document()->findBlock(qMax(0, last));
     if (endIt.isValid())
         endIt = endIt.next();
-     for (; blockIt.isValid() && blockIt != endIt; blockIt = blockIt.next())
-         blockIt.clearLayout();
+    for (auto block = document()->findBlock(from); block.isValid() && block != endIt;
+         block = block.next()) {
+        if (selective && correction->canReuse(block))
+            continue;
+        block.clearLayout();
+        if (selective && block.isVisible())
+            measure.append(block);
+    }
 
     if (!d->canLayout()) {
         d->layoutTimer.stop();
@@ -4107,11 +4216,6 @@ void PagedTextLayout::documentChanged(int from, int oldLength, int length)
     d->sizeChangedTimer.stop();
     d->insideDocumentChange = true;
 
-    const int documentLength = d->docPrivate->length();
-    const bool fullLayout = (oldLength == 0 && length == documentLength);
-    const bool smallChange = documentLength > 0
-                             && (qint64(qMax(length, oldLength)) * 100 / documentLength) < 5;
-
     // don't show incremental layout progress (avoid scroll bar flicker)
     // if we see only a small change in the document and we're either starting
     // a layout run or we're already in progress for that and we haven't seen
@@ -4122,17 +4226,9 @@ void PagedTextLayout::documentChanged(int from, int oldLength, int length)
     else
         d->showLayoutProgress = true;
 
-    // A structural change displaces every following block, even though
-    // most of their lines are still valid. Finish the changed range now
-    // (page-break correctors read QTextLayout directly), then yield at a
-    // checkpoint. Later keystrokes replace the pending reflow.
-    const bool structural = document()->blockCount() != d->laidOutBlockCount;
-    const bool defer = !fullLayout && !d->dialogueTables
-        && (d->deferred || (structural && smallChange && d->currentLazyLayoutPosition == -1))
-        && document()->pageSize().height() > 0 && d->laidOutPageSize == document()->pageSize()
-        && !d->checkPoints.isEmpty() && document()->rootFrame()->childFrames().isEmpty()
-        && data(document()->rootFrame())->floats.isEmpty();
-
+    // A structural change displaces every following block. Finish the
+    // edited range now unless the corrector identified the individual
+    // blocks to measure. Later keystrokes replace the pending reflow.
     if (fullLayout || (d->deferred && !defer)) {
         d->deferred = false;
         d->layoutTimer.stop();
@@ -4149,13 +4245,15 @@ void PagedTextLayout::documentChanged(int from, int oldLength, int length)
             }
             d->deferred = true;
             d->showLayoutProgress = false;
-            d->currentLazyLayoutPosition = from;
-            d->lazyLayoutStepSize = qMax(1000, length);
+            // A correction may start thousands of blocks after the edit.
+            // Keep the earlier frontier instead of synchronously bridging the gap.
+            d->currentLazyLayoutPosition = selective ? qMin(from, d->currentLazyLayoutPosition) : from;
+            d->lazyLayoutStepSize = selective ? 1000 : qMax(1000, length);
             d->layoutTimer.stop();
         } else {
             d->ensureLayoutedByPosition(from);
         }
-        updateRect = doLayout(from, oldLength, length);
+        updateRect = doLayout(from, oldLength, length, selective ? &measure : nullptr);
     }
 
     if (!d->layoutTimer.isActive() && d->currentLazyLayoutPosition != -1)
@@ -4179,13 +4277,15 @@ void PagedTextLayout::documentChanged(int from, int oldLength, int length)
     emit update(updateRect);
 }
 
-QRectF PagedTextLayout::doLayout(int from, int oldLength, int length)
+QRectF PagedTextLayout::doLayout(int from, int oldLength, int length,
+                                 const QVector<QTextBlock> *measure)
 {
     Q_D(PagedTextLayout);
 
 //     qDebug("documentChange: from=%d, oldLength=%d, length=%d", from, oldLength, length);
 
     FrameLayoutOptions options;
+    options.measure = measure;
     if (d->canReuseLayout(from, oldLength, length))
         options.editDelta = length - oldLength;
 

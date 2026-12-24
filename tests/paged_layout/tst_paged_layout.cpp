@@ -145,6 +145,110 @@ class PagedLayoutTest : public QObject
     Q_OBJECT
 
 private slots:
+    void sparsePageBreakCorrection()
+    {
+        QTextDocument actual, reference;
+        auto* layout = new CountingLayout(&actual);
+        actual.setDocumentLayout(layout);
+        for (auto* doc : { &actual, &reference }) {
+            populate(*doc, false);
+            doc->documentLayout()->documentSize();
+            atLine(*doc, false, 3).insertBlock();
+        }
+        QVERIFY(layout->hasDeferredLayout());
+
+        auto edit = [](QTextDocument& doc) {
+            auto cursor = atLine(doc, false, 6);
+            cursor.insertBlock();
+            auto distant = atLine(doc, false, 197);
+            distant.insertText(QStringLiteral("changed words ").repeated(19));
+            auto format = distant.blockFormat();
+            format.setLeftMargin(83);
+            distant.setBlockFormat(format);
+        };
+        auto anchor = atLine(actual, false, 6);
+        anchor.beginEditBlock();
+        Starc::PageBreakCorrection correction(&actual);
+        QCOMPARE(Starc::PageBreakCorrection::current(&actual), &correction);
+        QVERIFY(!Starc::PageBreakCorrection::current(&reference));
+        const auto untouched = actual.findBlockByNumber(93);
+        const auto measured = actual.findBlockByNumber(103);
+        correction.remember(untouched);
+        correction.remember(measured);
+        correction.invalidate(measured);
+        correction.remember(measured);
+        QVERIFY(!correction.canReuse(measured));
+
+        bool notified = false;
+        connect(&actual, &QTextDocument::contentsChange, this, [&] {
+            auto* active = Starc::PageBreakCorrection::current(&actual);
+            notified = active && active->canReuse(untouched);
+        });
+        edit(actual);
+        anchor.endEditBlock();
+        QVERIFY(notified);
+        QVERIFY(!Starc::PageBreakCorrection::current(&actual));
+
+        edit(reference);
+        reference.documentLayout()->documentSize();
+        // Lines must be available to the next correction even before
+        // pagination reaches the second change.
+        QVERIFY(layout->hasDeferredLayout());
+        QVERIFY(layout->layoutStatus() < 50);
+        auto* lines = actual.findBlockByNumber(197).layout();
+        auto* other = reference.findBlockByNumber(197).layout();
+        QCOMPARE(lines->lineCount(), other->lineCount());
+        QVERIFY(lines->lineCount() > 2);
+        for (int i = 0; i < lines->lineCount(); ++i) {
+            QCOMPARE(lines->lineAt(i).textLength(), other->lineAt(i).textLength());
+            QCOMPARE(lines->lineAt(i).width(), other->lineAt(i).width());
+        }
+        for (auto* doc : { &actual, &reference })
+            atLine(*doc, false, 4).insertText(QStringLiteral("next keystroke"));
+        compareDocuments(actual, reference);
+    }
+
+    void correctionInvalidation()
+    {
+        QTextDocument doc;
+        auto* layout = new CountingLayout(&doc);
+        doc.setDocumentLayout(layout);
+        populate(doc, false);
+        layout->documentSize();
+        atLine(doc, false, 5).insertBlock();
+        QVERIFY(layout->hasDeferredLayout());
+        {
+            Starc::PageBreakCorrection empty(&doc);
+            QCOMPARE(Starc::PageBreakCorrection::current(&doc), &empty);
+        }
+        QVERIFY(!Starc::PageBreakCorrection::current(&doc));
+        auto cursor = atLine(doc, false, 16);
+        cursor.beginEditBlock();
+        Starc::PageBreakCorrection correction(&doc);
+        auto text = cursor.block();
+        const auto rich = doc.findBlockByNumber(18);
+        const auto styled = doc.findBlockByNumber(20);
+        for (const auto& block : { text, rich, styled }) {
+            correction.remember(block);
+            QVERIFY(correction.canReuse(block));
+        }
+        cursor.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor);
+        cursor.insertText(QStringLiteral("x"));
+        QVERIFY(!correction.canReuse(text));
+        auto partial = QTextCursor(rich);
+        partial.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor, 2);
+        QTextCharFormat bold;
+        bold.setFontWeight(QFont::Bold);
+        partial.mergeCharFormat(bold);
+        QVERIFY(!correction.canReuse(rich));
+        auto format = styled.blockFormat();
+        format.setRightMargin(105);
+        QTextCursor(styled).setBlockFormat(format);
+        QVERIFY(!correction.canReuse(styled));
+        cursor.endEditBlock();
+        QVERIFY(!Starc::PageBreakCorrection::current(&doc));
+    }
+
     void pageBreakCheckpoints()
     {
         using namespace BusinessLayer;

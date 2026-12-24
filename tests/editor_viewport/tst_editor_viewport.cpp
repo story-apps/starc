@@ -122,14 +122,19 @@ private slots:
     void structuralEdits_data()
     {
         QTest::addColumn<bool>("correctBreaks");
-        QTest::newRow("plain") << false;
-        QTest::newRow("corrected") << true;
+        QTest::addColumn<bool>("withTable");
+        QTest::newRow("plain") << false << false;
+        QTest::newRow("corrected") << true << false;
+#ifdef TEST_SCREENPLAY_TEXT
+        QTest::newRow("double-dialogue") << true << true;
+#endif
     }
 
     void structuralEdits()
     {
         QFETCH(bool, correctBreaks);
-        const auto xml = sampleDocument(300, false);
+        QFETCH(bool, withTable);
+        const auto xml = sampleDocument(300, withTable);
         auto edit = [&](bool forceLayout, QByteArray& geometry) {
             std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
                 {}, QUuid::createUuid(), documentType, xml, {}));
@@ -163,6 +168,15 @@ private slots:
             auto* doc = editor.document();
             auto* layout = doc->documentLayout();
             layout->documentSize();
+#ifdef TEST_SCREENPLAY_TEXT
+            auto styled = doc->find("Line 321.");
+            QVERIFY(!styled.isNull());
+            styled.setPosition(styled.selectionStart());
+            styled.movePosition(QTextCursor::NextCharacter, QTextCursor::KeepAnchor, 4);
+            QTextCharFormat format;
+            format.setFontItalic(true);
+            styled.mergeCharFormat(format);
+#endif
             for (int i : { 3, 151 }) {
 #if defined(TEST_NOVEL_OUTLINE) || defined(TEST_SCREENPLAY_TREATMENT)
                 auto cursor = doc->find(QString("Beat %1.").arg(i));
@@ -198,6 +212,22 @@ private slots:
             QTRY_COMPARE(model.textPageCount(), pages);
 #endif
             QDataStream out(&geometry, QIODevice::WriteOnly);
+#ifdef TEST_SCREENPLAY_TEXT
+            auto* text = qobject_cast<TextDocument*>(doc);
+            QVERIFY(text);
+            for (const int index : { 60, 321, 602, 899 }) {
+                const auto block = doc->find(QString("Line %1.").arg(index)).block();
+                QVERIFY(block.isValid());
+                const auto item = text->itemIndex(block);
+                QVERIFY(item.isValid());
+                QCOMPARE(text->itemStartPosition(item), block.position());
+            }
+            QVERIFY(styled.charFormat().fontItalic());
+            if (withTable) {
+                QVERIFY(doc->find("Hi").currentTable());
+            }
+            out << model.toXml();
+#endif
             out << pages << layout->documentSize() << doc->blockCount();
             for (auto block = doc->begin(); block.isValid(); block = block.next()) {
                 out << block.text() << block.isVisible() << layout->blockBoundingRect(block)

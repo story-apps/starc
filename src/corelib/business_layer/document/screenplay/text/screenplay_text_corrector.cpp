@@ -11,6 +11,7 @@
 #include <business_layer/templates/screenplay_template.h>
 #include <business_layer/templates/templates_facade.h>
 #include <ui/widgets/text_edit/page/page_text_edit.h>
+#include <utils/3rd_party/qt_text_layout/paged_text_layout.h>
 #include <utils/helpers/text_helper.h>
 #include <utils/tools/run_once.h>
 
@@ -81,6 +82,9 @@ static const QString moreTerm()
  */
 void updateBlockLayout(qreal _pageWidth, const QTextBlock& _block)
 {
+    if (auto* correction = Starc::PageBreakCorrection::current(_block.document())) {
+        correction->invalidate(_block);
+    }
     _block.layout()->setText(_block.text());
     _block.layout()->beginLayout();
     forever
@@ -1074,6 +1078,7 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         return qMakePair(page, lastBlockHeight);
     };
 
+    auto* correction = Starc::PageBreakCorrection::current(document());
     bool isFirstChangedBlock = true;
     int consecutiveFineBlocksCount = 0;
     //
@@ -1114,6 +1119,7 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
             continue;
         }
 
+        const auto blockFormat = block.blockFormat();
         const auto blockType = TextBlockStyle::forBlock(block);
 
         //
@@ -1165,14 +1171,13 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         // Для блока, который всегда находится в начале страницы очищаем информацию
         // о высоте предыдущего блока, какой бы она ни была
         //
-        if (block.blockFormat().pageBreakPolicy() == QTextFormat::PageBreak_AlwaysBefore) {
+        if (blockFormat.pageBreakPolicy() == QTextFormat::PageBreak_AlwaysBefore) {
             setLastBlockHeight(0);
         }
 
         //
         // Определить высоту текущего блока
         //
-        const QTextBlockFormat blockFormat = block.blockFormat();
         const qreal blockLineHeight = blockFormat.lineHeight();
         //
         // ... блок участников мог быть вставлен в той же транзакции, до её завершения
@@ -1194,7 +1199,7 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         //     - если блок ну ни как не должен быть больше одной страницы размером
         //     - если блок настолько огромный, что не влезает на три страницы
         //
-        const QSet<TextParagraphType> blockWhichCantBeWiderThenHalfOfPage = {
+        static const QSet<TextParagraphType> blockWhichCantBeWiderThenHalfOfPage = {
             TextParagraphType::SceneHeading,    TextParagraphType::Shot,
             TextParagraphType::ActHeading,      TextParagraphType::SequenceHeading,
             TextParagraphType::ActFooter,       TextParagraphType::SequenceFooter,
@@ -1217,9 +1222,8 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
                 nextBlock = nextBlock.next();
             }
             if (nextBlock.isValid()) {
-                const qreal nextBlockLineHeight = nextBlock.blockFormat().lineHeight();
                 const QTextBlockFormat nextBlockFormat = nextBlock.blockFormat();
-                nextBlockOneLineHeight = nextBlockLineHeight + nextBlockFormat.topMargin();
+                nextBlockOneLineHeight = nextBlockFormat.lineHeight() + nextBlockFormat.topMargin();
             }
         }
 
@@ -1254,10 +1258,14 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         const bool isCorrection = blockFormat.boolProperty(TextBlockStyle::PropertyIsCorrection);
         if (!isCorrection && !currentBlockInfo.inTable
             && !blockFormat.boolProperty(TextBlockStyle::PropertyIsBreakCorrectionStart)
-            && !blockFormat.boolProperty(TextBlockStyle::PropertyIsBreakCorrectionEnd)
-            && pass.reusePage(block, currentBlockInfo.number, blockHeight, lastBlockHeight,
-                              blockType)) {
-            return;
+            && !blockFormat.boolProperty(TextBlockStyle::PropertyIsBreakCorrectionEnd)) {
+            if (pass.reusePage(block, currentBlockInfo.number, blockHeight, lastBlockHeight,
+                               blockType)) {
+                return;
+            }
+            if (correction && !atPageEnd && !atPageBreak) {
+                correction->remember(block);
+            }
         }
         const bool isBlockEmptyDecorationOnTopOfThePage
             = isCorrection && block.text().isEmpty() && qFuzzyIsNull(cachedBlock.top);
@@ -1378,6 +1386,10 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
                 auto blockFormat = cursor.blockFormat();
                 blockFormat.clearProperty(TextBlockStyle::PropertyIsCorrection);
                 cursor.setBlockFormat(blockFormat);
+            }
+            if (correction) {
+                // После склейки здесь уже другой текст, а строки ещё старые.
+                correction->invalidate(cursor.block());
             }
             //
             // ... и продолжим с предыдущего блока, т.к. тут мог быть разрыв в реплике например
@@ -2781,6 +2793,11 @@ void ScreenplayTextCorrector::makeCorrections(int _position, int _charsChanged)
         d->correctCharacterContinuedState(_position, _charsChanged);
     }
 
+    // Only a local page-break pass can certify untouched paragraphs.
+    // Keep this scope alive through the synchronous contentsChange callbacks.
+    const bool pageBreaksOnly = d->needToCorrectPageBreaks && !d->needToCorrectSceneCharacters
+        && !d->needToCorrectCharacterContinuedState && _position >= 0 && _charsChanged > 0;
+    Starc::PageBreakCorrection correction(pageBreaksOnly ? document() : nullptr);
     if (d->needToCorrectPageBreaks) {
         d->correctPageBreaks(_position, _charsChanged);
     }

@@ -3,6 +3,9 @@
 
 #pragma once
 
+#include <QHash>
+#include <QPointer>
+
 #include "QtGui/qabstracttextdocumentlayout.h"
 #include "QtGui/qtextoption.h"
 #include "QtGui/qtextobject.h"
@@ -13,6 +16,7 @@ class QTextListFormat;
 class QTextTableCell;
 namespace Starc {
 class PagedTextLayoutPrivate;
+class PageBreakCorrection;
 
 class PagedTextLayout : public QAbstractTextDocumentLayout
 {
@@ -66,8 +70,39 @@ protected:
                           int posInDocument, const QTextFormat &format) override;
     virtual void timerEvent(QTimerEvent *e) override;
 private:
-    QRectF doLayout(int from, int oldLength, int length);
+    friend class PageBreakCorrection;
+    QRectF doLayout(int from, int oldLength, int length,
+                    const QVector<QTextBlock> *measure = nullptr);
     void layoutFinished();
+};
+
+// A corrector's edit block can coalesce a handful of distant changes into
+// one large contentsChange. Share verified, untouched paragraphs only for
+// the lifetime of that transaction and only with this document's observers.
+class PageBreakCorrection
+{
+    Q_DISABLE_COPY(PageBreakCorrection)
+public:
+    explicit PageBreakCorrection(QTextDocument *document);
+    ~PageBreakCorrection();
+
+    static PageBreakCorrection *current(const QTextDocument *document);
+    void remember(const QTextBlock &block);
+    void invalidate(const QTextBlock &block);
+    bool canReuse(const QTextBlock &block) const;
+
+private:
+    struct Entry {
+        QTextBlock block;
+        const QTextBlockUserData *data;
+        int revision;
+        int length;
+        int blockFormat;
+        int charFormat;
+        int fragmentFormat;
+    };
+    QPointer<PagedTextLayout> m_layout;
+    QHash<const QTextLayout *, Entry> m_entries;
 };
 
 } // namespace Starc

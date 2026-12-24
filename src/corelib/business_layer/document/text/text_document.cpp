@@ -14,6 +14,7 @@
 #include <data_layer/storage/settings_storage.h>
 #include <data_layer/storage/storage_facade.h>
 #include <ui/widgets/text_edit/page/page_text_edit.h>
+#include <utils/3rd_party/qt_text_layout/paged_text_layout.h>
 #include <utils/diff_match_patch/diff_match_patch.h>
 #include <utils/helpers/color_helper.h>
 #include <utils/helpers/text_helper.h>
@@ -2763,7 +2764,16 @@ void TextDocument::updateModelOnContentChange(int _position, int _charsRemoved, 
     };
     updateTableInfo(block);
 
+    const auto* correction = Starc::PageBreakCorrection::current(this);
     while (block.isValid() && block.position() <= _position + _charsAdded) {
+        if (correction && block.userData() && correction->canReuse(block)) {
+            // The paragraph is unchanged, but its offset and the insertion
+            // anchor for the next (possibly new) item still need updating.
+            previousTextItem = static_cast<TextBlockData*>(block.userData())->item();
+            d->positionsToItems.insert_or_assign(block.position(), previousTextItem);
+            block = block.next();
+            continue;
+        }
         const auto paragraphType = TextBlockStyle::forBlock(block);
 
         //
