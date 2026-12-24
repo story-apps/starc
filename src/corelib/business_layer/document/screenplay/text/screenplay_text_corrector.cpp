@@ -2,6 +2,7 @@
 
 #include "screenplay_text_document.h"
 
+#include <business_layer/document/text/page_break_cache.h>
 #include <business_layer/document/text/text_block_data.h>
 #include <business_layer/document/text/text_cursor.h>
 #include <business_layer/model/screenplay/text/screenplay_text_block_parser.h>
@@ -274,53 +275,9 @@ public:
         bool inFirstColumn = false;
     } currentBlockInfo;
 
-    /**
-     * @brief Структура элемента модели блоков
-     */
-    struct BlockInfo {
-        BlockInfo() = default;
-        explicit BlockInfo(qreal _height, qreal _top, TextParagraphType _type,
-                           bool _isCorrection = false)
-            : height(_height)
-            , top(_top)
-            , type(_type)
-            , isCorrection(_isCorrection)
-        {
-        }
-
-        /**
-         * @brief Валиден ли блок
-         */
-        bool isValid() const
-        {
-            return !std::isnan(height) && !std::isnan(top);
-        }
-
-        /**
-         * @brief Высота блока
-         */
-        qreal height = std::numeric_limits<qreal>::quiet_NaN();
-
-        /**
-         * @brief Позиция блока от начала страницы
-         */
-        qreal top = std::numeric_limits<qreal>::quiet_NaN();
-
-        /**
-         * @brief Тип блока
-         */
-        TextParagraphType type = TextParagraphType::Undefined;
-
-        /**
-         * @brief После сдвига блоков декорация может совпасть по типу и размерам с текстом
-         */
-        bool isCorrection = false;
-    };
-
-    /**
-     * @brief Модель параметров блоков
-     */
+    using BlockInfo = PageBreakBlock;
     QVector<BlockInfo> blockItems;
+    int completedBlockCount = 0;
 
     /**
      * @brief Параметры блока с заданным номером
@@ -975,6 +932,7 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
     if (!qFuzzyCompare(lastDocumentSize.width(), pageWidth)
         || !qFuzzyCompare(lastDocumentSize.height(), pageHeight)) {
         blockItems.clear();
+        completedBlockCount = 0;
         lastDocumentSize = QSizeF(pageWidth, pageHeight);
     }
 
@@ -991,6 +949,8 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
             blockItems.resize(blocksCount * 2);
         }
     }
+
+    PageBreakPass pass(document(), blockItems, completedBlockCount, _position, _charsChanged);
 
     //
     // Определим список блоков для принудительной ручной проверки для случая, когда пользователь
@@ -1134,7 +1094,9 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
             //
             constexpr int maxConsecutiveBlocks = 40;
             if (consecutiveFineBlocksCount >= maxConsecutiveBlocks && !currentBlockInfo.inTable
-                && block.position() >= _position + _charsChanged) {
+                && block.position() >= _position + _charsChanged
+                && pass.unchangedBlockCount()) {
+                pass.finish(document()->blockCount());
                 return;
             }
         }
@@ -1290,6 +1252,13 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
         //
         const auto& cachedBlock = blockItem(currentBlockInfo.number);
         const bool isCorrection = blockFormat.boolProperty(TextBlockStyle::PropertyIsCorrection);
+        if (!isCorrection && !currentBlockInfo.inTable
+            && !blockFormat.boolProperty(TextBlockStyle::PropertyIsBreakCorrectionStart)
+            && !blockFormat.boolProperty(TextBlockStyle::PropertyIsBreakCorrectionEnd)
+            && pass.reusePage(block, currentBlockInfo.number, blockHeight, lastBlockHeight,
+                              blockType)) {
+            return;
+        }
         const bool isBlockEmptyDecorationOnTopOfThePage
             = isCorrection && block.text().isEmpty() && qFuzzyIsNull(cachedBlock.top);
         if (cachedBlock.isValid() && !isBlockEmptyDecorationOnTopOfThePage
@@ -2243,6 +2212,7 @@ void ScreenplayTextCorrector::Implementation::correctPageBreaks(int _position, i
 
         block = block.next();
     }
+    pass.finish(currentBlockInfo.number);
 }
 
 void ScreenplayTextCorrector::Implementation::clearPageBreaksCorrections()
@@ -2776,6 +2746,7 @@ void ScreenplayTextCorrector::clearImpl()
     d->lastDocumentSize = QSizeF();
     d->currentBlockInfo.number = 0;
     d->blockItems.clear();
+    d->completedBlockCount = 0;
 }
 
 void ScreenplayTextCorrector::makeCorrections(int _position, int _charsChanged)

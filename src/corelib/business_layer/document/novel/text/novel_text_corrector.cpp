@@ -2,6 +2,7 @@
 
 #include "novel_text_document.h"
 
+#include <business_layer/document/text/page_break_cache.h>
 #include <business_layer/document/text/text_block_data.h>
 #include <business_layer/document/text/text_cursor.h>
 #include <business_layer/model/text/text_model_item.h>
@@ -81,7 +82,7 @@ public:
     /**
      * @brief Скорректировать текст сценария
      */
-    void correctPageBreaks(int _position = -1);
+    void correctPageBreaks(int _position, int _charsChanged);
 
     //
     // Функции работающие в рамках текущей коррекции
@@ -188,46 +189,9 @@ public:
         qreal tableBottom = std::numeric_limits<qreal>::min();
     } currentBlockInfo;
 
-    /**
-     * @brief Структура элемента модели блоков
-     */
-    struct BlockInfo {
-        BlockInfo() = default;
-        explicit BlockInfo(qreal _height, qreal _top, TextParagraphType _type)
-            : height(_height)
-            , top(_top)
-            , type(_type)
-        {
-        }
-
-        /**
-         * @brief Валиден ли блок
-         */
-        bool isValid() const
-        {
-            return !std::isnan(height) && !std::isnan(top);
-        }
-
-        /**
-         * @brief Высота блока
-         */
-        qreal height = std::numeric_limits<qreal>::quiet_NaN();
-
-        /**
-         * @brief Позиция блока от начала страницы
-         */
-        qreal top = std::numeric_limits<qreal>::quiet_NaN();
-
-        /**
-         * @brief Тип блока
-         */
-        TextParagraphType type = TextParagraphType::Undefined;
-    };
-
-    /**
-     * @brief Модель параметров блоков
-     */
+    using BlockInfo = PageBreakBlock;
     QVector<BlockInfo> blockItems;
+    int completedBlockCount = 0;
 };
 
 NovelTextCorrector::Implementation::Implementation(NovelTextCorrector* _q)
@@ -375,7 +339,7 @@ void NovelTextCorrector::Implementation::updateBlocksVisibility(int _from, int _
     }
 }
 
-void NovelTextCorrector::Implementation::correctPageBreaks(int _position)
+void NovelTextCorrector::Implementation::correctPageBreaks(int _position, int _charsChanged)
 {
     //
     // Определим высоту страницы
@@ -409,7 +373,7 @@ void NovelTextCorrector::Implementation::correctPageBreaks(int _position)
     //
     const qreal pageHeight = document()->pageSize().height() - rootFrameFormat.topMargin()
         - rootFrameFormat.bottomMargin();
-    if (pageHeight < 0) {
+    if (pageHeight <= 0) {
         return;
     }
     //
@@ -418,6 +382,7 @@ void NovelTextCorrector::Implementation::correctPageBreaks(int _position)
     if (!qFuzzyCompare(lastDocumentSize.width(), pageWidth)
         || !qFuzzyCompare(lastDocumentSize.height(), pageHeight)) {
         blockItems.clear();
+        completedBlockCount = 0;
         lastDocumentSize = QSizeF(pageWidth, pageHeight);
     }
 
@@ -434,6 +399,8 @@ void NovelTextCorrector::Implementation::correctPageBreaks(int _position)
             blockItems.resize(blocksCount * 2);
         }
     }
+
+    PageBreakPass pass(document(), blockItems, completedBlockCount, _position, _charsChanged);
 
     //
     // Определим список блоков для принудительной ручной проверки для случая, когда пользователь
@@ -477,14 +444,15 @@ void NovelTextCorrector::Implementation::correctPageBreaks(int _position)
     cursor.beginEditBlock();
 
     //
-    // Идём по каждому блоку документа с самого начала
+    // Начинаем с последней рассчитанной страницы перед изменением
     //
-    QTextBlock block = document()->begin();
+    QTextBlock block = pass.start(_position);
     //
     // ... значение нижней позиции последнего блока относительно начала страницы
     //
     qreal lastBlockHeight = 0.0;
     currentBlockInfo = {};
+    currentBlockInfo.number = block.blockNumber();
     bool isFirstChangedBlock = true;
     while (block.isValid()) {
         //
@@ -586,6 +554,7 @@ void NovelTextCorrector::Implementation::correctPageBreaks(int _position)
         };
         if ((blockHeight >= pageHeight && blockWhichCantBeWiderThenPage.contains(blockType))
             || blockHeight >= pageHeight * 3) {
+            cursor.endEditBlock();
             return;
         }
         //
@@ -625,11 +594,20 @@ void NovelTextCorrector::Implementation::correctPageBreaks(int _position)
         // и что текущий блок это не изменённый блок под курсором
         // и что текущий блок это не пустая декорация в начале страницы
         //
+        const bool isCorrection = blockFormat.boolProperty(TextBlockStyle::PropertyIsCorrection);
+        if (!isCorrection && !currentBlockInfo.inTable
+            && !blockFormat.boolProperty(TextBlockStyle::PropertyIsBreakCorrectionStart)
+            && !blockFormat.boolProperty(TextBlockStyle::PropertyIsBreakCorrectionEnd)
+            && pass.reusePage(block, currentBlockInfo.number, blockHeight, lastBlockHeight,
+                              blockType)) {
+            cursor.endEditBlock();
+            return;
+        }
         const bool isBlockEmptyDecorationOnTopOfThePage
-            = blockFormat.boolProperty(TextBlockStyle::PropertyIsCorrection)
-            && block.text().isEmpty()
+            = isCorrection && block.text().isEmpty()
             && qFuzzyCompare(blockItems[currentBlockInfo.number].top, 0.0);
         if (blockItems[currentBlockInfo.number].isValid() && !isBlockEmptyDecorationOnTopOfThePage
+            && blockItems[currentBlockInfo.number].isCorrection == isCorrection && !atPageBreak
             && qFuzzyCompare(blockItems[currentBlockInfo.number].height, blockHeight)
             && qFuzzyCompare(blockItems[currentBlockInfo.number].top, lastBlockHeight)
             && blockItems[currentBlockInfo.number].type == blockType) {
@@ -889,9 +867,14 @@ void NovelTextCorrector::Implementation::correctPageBreaks(int _position)
             }
 
             //
-            // Для остальных блоков не делаем никакой работы
+            // Qt переносит обычный текст сам. Учитываем и этот блок
+            // в кэше, иначе все последующие индексы сдвинутся.
             //
             default: {
+                blockItems[currentBlockInfo.number++]
+                    = BlockInfo{ blockHeight, lastBlockHeight, blockType };
+                lastBlockHeight
+                    = atPageEnd ? 0 : std::fmod(lastBlockHeight + blockHeight, pageHeight);
                 break;
             }
             }
@@ -914,6 +897,7 @@ void NovelTextCorrector::Implementation::correctPageBreaks(int _position)
         block = block.next();
     }
 
+    pass.finish(currentBlockInfo.number);
     cursor.endEditBlock();
 }
 
@@ -1137,7 +1121,7 @@ void NovelTextCorrector::Implementation::moveBlockToNextPage(const QTextBlock& _
         //
         blockItems[currentBlockInfo.number++]
             = BlockInfo{ blockHeight, _pageHeight - _spaceToPageEnd + blockIndex * blockHeight,
-                         TextBlockStyle::forBlock(block) };
+                         TextBlockStyle::forBlock(block), true };
         //
         // Переведём курсор на блок после декорации
         //
@@ -1185,12 +1169,11 @@ void NovelTextCorrector::clearImpl()
     d->lastDocumentSize = QSizeF();
     d->currentBlockInfo.number = 0;
     d->blockItems.clear();
+    d->completedBlockCount = 0;
 }
 
 void NovelTextCorrector::makeCorrections(int _position, int _charsChanged)
 {
-    Q_UNUSED(_charsChanged)
-
     //
     // Избегаем рекурсии, которая может возникать от того, что корректировка происходит
     // при изменении текста документа, но в то же время корректор сам делает изменения в документе
@@ -1210,7 +1193,7 @@ void NovelTextCorrector::makeCorrections(int _position, int _charsChanged)
     //
 
     if (d->needToCorrectPageBreaks) {
-        d->correctPageBreaks(_position);
+        d->correctPageBreaks(_position, _charsChanged);
     }
 }
 

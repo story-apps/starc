@@ -585,6 +585,8 @@ HEADERS += \
     business_layer/document/stageplay/text/stageplay_text_corrector.h \
     business_layer/document/stageplay/text/stageplay_text_document.h \
     business_layer/document/text/abstract_text_corrector.h \
+    business_layer/document/text/page_break_cache.h \
+    business_layer/document/text/page_count_observer.h \
     business_layer/document/text/text_block_data.h \
     business_layer/document/text/text_cursor.h \
     business_layer/document/text/text_document.h \

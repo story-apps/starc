@@ -2,6 +2,7 @@
 
 #include "novel_text_corrector.h"
 
+#include <business_layer/document/text/page_count_observer.h>
 #include <business_layer/document/text/text_block_data.h>
 #include <business_layer/document/text/text_cursor.h>
 #include <business_layer/model/novel/text/novel_text_model.h>
@@ -48,7 +49,7 @@ NovelTextDocument::NovelTextDocument(QObject* _parent)
 {
     setCorrector(new NovelTextCorrector(this));
 
-    connect(this, &NovelTextDocument::contentsChanged, this, [this] {
+    observePageCount(this, [this] {
         if (!canChangeModel()) {
             return;
         }
@@ -60,7 +61,13 @@ NovelTextDocument::NovelTextDocument(QObject* _parent)
 
         if (d->isOutlineDocument) {
             novelModel->setOutlinePageCount(pageCount());
+        } else {
+            novelModel->setTextPageCount(pageCount());
+        }
+    });
 
+    connect(this, &QTextDocument::contentsChanged, this, [this] {
+        if (d->isOutlineDocument && canChangeModel() && model()) {
             //
             // Если включён режим отображения поэпизодника, то обработаем кейс, когда в документе
             // есть только один блок и он невидим в поэпизоднике
@@ -69,8 +76,6 @@ NovelTextDocument::NovelTextDocument(QObject* _parent)
                 && !visibleBlocksTypes().contains(TextBlockStyle::forBlock(begin()))) {
                 setParagraphType(TextParagraphType::SceneHeading, TextCursor(this));
             }
-        } else {
-            novelModel->setTextPageCount(pageCount());
         }
     });
 }

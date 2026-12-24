@@ -1,4 +1,6 @@
 #include "paged_text_layout.h"
+#include <business_layer/document/text/page_break_cache.h>
+#include <business_layer/document/text/page_count_observer.h>
 
 #include <QPainter>
 #include <QTextDocument>
@@ -143,6 +145,148 @@ class PagedLayoutTest : public QObject
     Q_OBJECT
 
 private slots:
+    void pageBreakCheckpoints()
+    {
+        using namespace BusinessLayer;
+        QTextDocument doc;
+        populate(doc, false);
+        int completed = doc.blockCount();
+        QVector<PageBreakBlock> items(completed + 10);
+        constexpr auto type = TextParagraphType::Action;
+        for (int i = 0; i < completed; ++i)
+            items[i] = { 10., qreal(i % 20) * 10, type };
+        auto edit = atLine(doc, false, 31);
+        const int from = edit.position();
+        edit.insertBlock();
+        PageBreakPass insertion(&doc, items, completed, from, 1);
+        QCOMPARE(insertion.start(from).blockNumber(), 20);
+        QVERIFY(!insertion.reusePage(doc.findBlockByNumber(20), 20, 10, 0, type));
+        QVERIFY(!insertion.reusePage(doc.findBlockByNumber(40), 40, 10, 0, type));
+        const auto nextPage = doc.findBlockByNumber(41);
+        QVERIFY(!insertion.reusePage(nextPage, 41, 15, 0, type));
+        QVERIFY(!insertion.reusePage(nextPage, 41, 10, 10, type));
+        QVERIFY(!insertion.reusePage(nextPage, 41, 10, 0, TextParagraphType::Character));
+        items[40] = {};
+        QVERIFY(insertion.reusePage(nextPage, 41, 10, 0, type));
+        QCOMPARE(completed, doc.blockCount());
+        QCOMPARE(items[61].top, 0.);
+        edit.deletePreviousChar();
+        PageBreakPass removal(&doc, items, completed, from, 1);
+        QVERIFY(removal.reusePage(doc.findBlockByNumber(40), 40, 10, 0, type));
+        QCOMPARE(items[60].top, 0.);
+        QCOMPARE(completed, doc.blockCount());
+        items[40].isCorrection = true;
+        PageBreakPass incomplete(&doc, items, completed, from, 1);
+        QVERIFY(!incomplete.reusePage(doc.findBlockByNumber(40), 40, 10, 0, type));
+        QCOMPARE(completed, 0);
+    }
+
+    void deferredUndoAndFallback()
+    {
+        QTextDocument actual, reference;
+        auto* layout = new CountingLayout(&actual);
+        actual.setDocumentLayout(layout);
+        for (auto* doc : { &actual, &reference }) {
+            populate(*doc, false);
+            doc->documentLayout()->documentSize();
+            atLine(*doc, false, 4).insertBlock();
+            doc->undo();
+            doc->redo();
+        }
+        QCOMPARE(layout->documentSize(), reference.size());
+        QVERIFY(!layout->hasDeferredLayout());
+        compareDocuments(actual, reference);
+
+        for (auto* doc : { &actual, &reference }) {
+            atLine(*doc, false, 20).insertBlock();
+            atLine(*doc, false, 30).insertTable(2, 2);
+        }
+        QVERIFY(!layout->hasDeferredLayout());
+        compareDocuments(actual, reference);
+
+        for (auto* doc : { &actual, &reference }) {
+            doc->setPageSize(QSizeF(480, -1));
+            doc->documentLayout()->documentSize();
+            atLine(*doc, false, 12).insertBlock();
+        }
+        QVERIFY(!layout->hasDeferredLayout());
+        compareDocuments(actual, reference);
+    }
+
+    void deferredReflow_data()
+    {
+        QTest::addColumn<int>("line");
+        QTest::newRow("start") << 3;
+        QTest::newRow("middle") << 115;
+    }
+
+    void deferredReflow()
+    {
+        QFETCH(int, line);
+        QTextDocument actual, reference;
+        int published = 0;
+        BusinessLayer::observePageCount(&actual, [&] { published = actual.pageCount(); });
+        auto* layout = new CountingLayout(&actual);
+        actual.setDocumentLayout(layout);
+        for (auto* doc : { &actual, &reference }) {
+            populate(*doc, false);
+            doc->documentLayout()->documentSize();
+        }
+        const auto size = layout->documentSize();
+        const int pages = layout->pageCount();
+        QSignalSpy changed(layout, &QAbstractTextDocumentLayout::pageCountChanged);
+        for (auto* doc : { &actual, &reference }) {
+            auto cursor = atLine(*doc, false, line);
+            cursor.movePosition(QTextCursor::EndOfBlock);
+            cursor.insertBlock();
+            cursor.insertText(QStringLiteral("new paragraph"));
+            cursor.insertBlock();
+            cursor.deletePreviousChar();
+        }
+        QVERIFY(layout->hasDeferredLayout());
+        QCOMPARE(layout->dynamicDocumentSize(), size);
+        QCOMPARE(layout->dynamicPageCount(), pages);
+        const auto block = actual.findBlockByNumber(line);
+        auto rect = layout->blockBoundingRect(block);
+        rect.setHeight(680);
+        QCOMPARE(render(layout, rect, -1), render(reference.documentLayout(), rect, -1));
+        QVERIFY(layout->hasDeferredLayout());
+
+        // Editing beyond the known prefix and then before it must preserve
+        // both ranges. Force a count change and wait for idle publication.
+        for (auto* doc : { &actual, &reference }) {
+            atLine(*doc, false, 145).insertBlock();
+            atLine(*doc, false, 2).insertText(QStringLiteral("more words ").repeated(500));
+        }
+        QVERIFY(layout->hasDeferredLayout());
+        QTRY_VERIFY(!layout->hasDeferredLayout());
+        QTRY_VERIFY(!changed.isEmpty());
+        QCOMPARE(changed.last().at(0).toInt(), reference.pageCount());
+        QCOMPARE(published, reference.pageCount());
+        compareDocuments(actual, reference);
+
+        for (auto* doc : { &actual, &reference })
+            atLine(*doc, false, line).deletePreviousChar();
+        QVERIFY(layout->hasDeferredLayout());
+        QCOMPARE(layout->blockBoundingRect(actual.lastBlock()),
+                 reference.documentLayout()->blockBoundingRect(reference.lastBlock()));
+        QVERIFY(!layout->hasDeferredLayout());
+        compareDocuments(actual, reference);
+
+        for (auto* doc : { &actual, &reference })
+            atLine(*doc, false, line).insertBlock();
+        QVERIFY(layout->hasDeferredLayout());
+        QCOMPARE(actual.pageCount(), reference.pageCount());
+        QVERIFY(!layout->hasDeferredLayout());
+        compareDocuments(actual, reference);
+
+        for (auto* doc : { &actual, &reference }) {
+            atLine(*doc, false, line).insertBlock();
+            doc->setPageSize(QSizeF(410, 600));
+        }
+        compareDocuments(actual, reference);
+    }
+
     void dialogueStopsAtStablePageBreak()
     {
         QTextDocument document;

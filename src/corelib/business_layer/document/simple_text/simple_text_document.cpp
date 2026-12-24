@@ -2,6 +2,7 @@
 
 #include "simple_text_corrector.h"
 
+#include <business_layer/document/text/page_count_observer.h>
 #include <business_layer/document/text/text_block_data.h>
 #include <business_layer/model/simple_text/simple_text_model.h>
 #include <business_layer/model/simple_text/simple_text_model_chapter_item.h>
@@ -14,7 +15,7 @@ SimpleTextDocument::SimpleTextDocument(QObject* _parent)
 {
     setCorrector(new SimpleTextCorrector(this));
 
-    connect(this, &SimpleTextDocument::contentsChanged, this, [this] {
+    observePageCount(this, [this] {
         if (!canChangeModel()) {
             return;
         }

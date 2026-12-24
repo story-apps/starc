@@ -2,6 +2,7 @@
 
 #include "screenplay_text_corrector.h"
 
+#include <business_layer/document/text/page_count_observer.h>
 #include <business_layer/document/text/text_block_data.h>
 #include <business_layer/document/text/text_cursor.h>
 #include <business_layer/model/screenplay/text/screenplay_text_model.h>
@@ -48,7 +49,7 @@ ScreenplayTextDocument::ScreenplayTextDocument(QObject* _parent)
 {
     setCorrector(new ScreenplayTextCorrector(this));
 
-    connect(this, &ScreenplayTextDocument::contentsChanged, this, [this] {
+    observePageCount(this, [this] {
         if (!canChangeModel()) {
             return;
         }
@@ -60,7 +61,13 @@ ScreenplayTextDocument::ScreenplayTextDocument(QObject* _parent)
 
         if (d->isTreatmentDocument) {
             screenplayModel->setTreatmentPageCount(pageCount());
+        } else {
+            screenplayModel->setScriptPageCount(pageCount());
+        }
+    });
 
+    connect(this, &QTextDocument::contentsChanged, this, [this] {
+        if (d->isTreatmentDocument && canChangeModel() && model()) {
             //
             // Если включён режим отображения поэпизодника, то обработаем кейс, когда в документе
             // есть только один блок и он невидим в поэпизоднике
@@ -69,8 +76,6 @@ ScreenplayTextDocument::ScreenplayTextDocument(QObject* _parent)
                 && !visibleBlocksTypes().contains(TextBlockStyle::forBlock(begin()))) {
                 setParagraphType(TextParagraphType::SceneHeading, TextCursor(this));
             }
-        } else {
-            screenplayModel->setScriptPageCount(pageCount());
         }
     });
 }

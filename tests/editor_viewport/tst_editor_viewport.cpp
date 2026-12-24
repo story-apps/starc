@@ -66,8 +66,9 @@ public:
     using Model::toXml;
 };
 
-static QByteArray sampleDocument()
+static QByteArray sampleDocument(int beats = 80, bool withTable = true)
 {
+    Q_UNUSED(withTable)
     QByteArray xml = "<document mime-type=\"" + Domain::mimeTypeFor(documentType)
         + "\" version=\"1.0\">\n";
 #ifndef TEST_SIMPLE_TEXT
@@ -76,7 +77,8 @@ static QByteArray sampleDocument()
 )";
 #endif
 #ifdef TEST_SCREENPLAY_TEXT
-    xml += R"(<scene_characters><v>ANN, BOB</v></scene_characters>
+    if (withTable) {
+        xml += R"(<scene_characters><v>ANN, BOB</v></scene_characters>
 <splitter type="start"/>
 <character><params ifc="true"/><v>ALEX</v></character>
 <dialogue><params ifc="true"/><v>Hello</v></dialogue>
@@ -84,12 +86,13 @@ static QByteArray sampleDocument()
 <dialogue><params ifc="false"/><v>Hi</v></dialogue>
 <splitter type="end"/>
 )";
+    }
 #elif defined(TEST_SCREENPLAY_TREATMENT)
     xml += "<action><v>Before beats.</v></action>";
 #elif defined(TEST_NOVEL_OUTLINE)
     xml += "<text><v>Before beats.</v></text>";
 #endif
-    for (int i = 0; i < 80; ++i) {
+    for (int i = 0; i < beats; ++i) {
 #ifndef TEST_SIMPLE_TEXT
         xml += "<beat uuid=\"" + QUuid::createUuid().toByteArray() + "\" plots=\"\">"
             + "<color>#44bb00</color><content><beat_heading><v>Beat " + QByteArray::number(i)
@@ -116,6 +119,99 @@ class EditorViewportTest : public QObject
     Q_OBJECT
 
 private slots:
+    void structuralEdits_data()
+    {
+        QTest::addColumn<bool>("correctBreaks");
+        QTest::newRow("plain") << false;
+        QTest::newRow("corrected") << true;
+    }
+
+    void structuralEdits()
+    {
+        QFETCH(bool, correctBreaks);
+        const auto xml = sampleDocument(300, false);
+        auto edit = [&](bool forceLayout, QByteArray& geometry) {
+            std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+                {}, QUuid::createUuid(), documentType, xml, {}));
+#ifndef TEST_SIMPLE_TEXT
+            CharactersModel characters;
+            Dictionaries dictionaries;
+            Information information;
+#endif
+            TestModel model;
+#ifndef TEST_SIMPLE_TEXT
+            model.setDictionariesModel(&dictionaries);
+            model.setCharactersModel(&characters);
+            model.setInformationModel(&information);
+#endif
+            model.setDocument(data.get());
+            TestEditor editor;
+            editor.resize(950, 550);
+            editor.setUsePageMode(true);
+#if defined(TEST_SCREENPLAY_TEXT) || defined(TEST_SCREENPLAY_TREATMENT)
+            editor.setCorrectionOptions(false, false, correctBreaks);
+#else
+            editor.setCorrectionOptions(correctBreaks);
+#endif
+            editor.setShowSuggestionsInEmptyBlocks(false);
+            editor.initWithModel(&model);
+#if defined(TEST_SCREENPLAY_TEXT) || defined(TEST_NOVEL_TEXT)
+            editor.setBeatsVisible(false);
+#endif
+            editor.show();
+            QCoreApplication::processEvents();
+            auto* doc = editor.document();
+            auto* layout = doc->documentLayout();
+            layout->documentSize();
+            for (int i : { 3, 151 }) {
+#if defined(TEST_NOVEL_OUTLINE) || defined(TEST_SCREENPLAY_TREATMENT)
+                auto cursor = doc->find(QString("Beat %1.").arg(i));
+#else
+                auto cursor = doc->find(QString("Line %1.").arg(3 * i));
+#endif
+                QVERIFY(!cursor.isNull());
+                cursor.movePosition(QTextCursor::EndOfBlock);
+                editor.setTextCursor(cursor);
+                editor.ensureCursorVisible();
+                for (auto key : { Qt::Key_Return, Qt::Key_A, Qt::Key_B, Qt::Key_C,
+                                  Qt::Key_Return, Qt::Key_Backspace }) {
+                    QTest::keyClick(&editor, key);
+                    if (forceLayout) {
+                        layout->documentSize();
+                    }
+                }
+                QCoreApplication::processEvents();
+                const auto visible = editor.blocksForPainting();
+                QVERIFY(visible.first.position() <= editor.textCursor().position());
+                QVERIFY(!visible.end.isValid()
+                        || visible.end.position() > editor.textCursor().position());
+            }
+            QTest::qWait(150);
+            const auto pages = doc->pageCount();
+#if defined(TEST_SCREENPLAY_TREATMENT)
+            QTRY_COMPARE(model.treatmentPageCount(), pages);
+#elif defined(TEST_SCREENPLAY_TEXT)
+            QTRY_COMPARE(model.scriptPageCount(), pages);
+#elif defined(TEST_NOVEL_OUTLINE)
+            QTRY_COMPARE(model.outlinePageCount(), pages);
+#else
+            QTRY_COMPARE(model.textPageCount(), pages);
+#endif
+            QDataStream out(&geometry, QIODevice::WriteOnly);
+            out << pages << layout->documentSize() << doc->blockCount();
+            for (auto block = doc->begin(); block.isValid(); block = block.next()) {
+                out << block.text() << block.isVisible() << layout->blockBoundingRect(block)
+                    << block.layout()->lineCount();
+            }
+            QVERIFY(model.toXml().contains("Line 899."));
+        };
+        QByteArray deferred, immediate;
+        edit(false, deferred);
+        edit(true, immediate);
+        QVERIFY(!deferred.isEmpty());
+        QVERIFY(deferred == immediate);
+    }
+
     void editLongSection_data()
     {
         QTest::addColumn<bool>("paged");

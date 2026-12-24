@@ -65,6 +65,13 @@ static bool withRichTextLayout(QAbstractTextDocumentLayout* layout, Action actio
     return true;
 }
 
+static int pageCountForDisplay(QTextDocument* document)
+{
+    auto* layout = qobject_cast<Starc::PagedTextLayout*>(document->documentLayout());
+    return layout && layout->hasDeferredLayout() ? layout->dynamicPageCount()
+                                                 : document->pageCount();
+}
+
 static inline bool shouldEnableInputMethod(PageTextEdit* textedit)
 {
     return !textedit->isReadOnly();
@@ -290,6 +297,11 @@ static QSize documentSize(QWidgetTextControl* control)
     QTextDocument* doc = control->document();
     QAbstractTextDocumentLayout* layout = doc->documentLayout();
 
+    auto* paged = qobject_cast<Starc::PagedTextLayout*>(layout);
+    if (paged && paged->hasDeferredLayout()) {
+        return paged->dynamicDocumentSize().toSize();
+    }
+
     QSize docSize;
 
     const bool handled = withRichTextLayout(layout, [&](auto* tlayout) {
@@ -331,7 +343,7 @@ void PageTextEditPrivate::_q_adjustScrollbars()
         //
         if (usePageMode) {
             const int pageHeight = pageMetrics.pxPageSize().height() + pageSpacing;
-            const int documentHeight = pageHeight * control->document()->pageCount();
+            const int documentHeight = pageHeight * pageCountForDisplay(control->document());
             const int maximumValue = documentHeight - viewport->height();
             vbar->setRange(0, maximumValue);
         }
@@ -1611,7 +1623,7 @@ void PageTextEditPrivate::updateViewportMargins()
             // когда весь документ и даже больше помещается на экране
             //
             int bottomMargin = defaultBottomMargin;
-            const int documentHeight = pageHeight * control->document()->pageCount();
+            const int documentHeight = pageHeight * pageCountForDisplay(control->document());
             if ((q->height() - documentHeight) > (defaultTopMargin + defaultBottomMargin)) {
                 const int borderHeight = 2;
                 const int horizontalScrollbarHeight = hbar->isVisible() ? hbar->height() : 0;
@@ -1953,7 +1965,7 @@ void PageTextEditPrivate::paintPageMargins(QPainter* _painter)
         //
         // Если страница всего одна не рисуем больше ничего
         //
-        if (control->document()->pageCount() == 1) {
+        if (pageCountForDisplay(control->document()) == 1) {
             break;
         }
     }
@@ -2799,6 +2811,18 @@ QTextCursor PageTextEdit::cursorForPosition(const QPoint& pos) const
 
     auto posMappedToContents = d->mapToContents(pos);
     QTextCursor cursor(document());
+    const auto belowDocument = [this](qreal y) {
+        const auto bottom = y + document()->rootFrame()->frameFormat().bottomMargin();
+        auto* layout = qobject_cast<Starc::PagedTextLayout*>(document()->documentLayout());
+        if (layout && layout->hasDeferredLayout()) {
+            // If more pages remain after the target, it is inside the document.
+            layout->ensureLayouted(bottom);
+            if (layout->hasDeferredLayout()) {
+                return false;
+            }
+        }
+        return bottom > document()->size().height();
+    };
 
     //
     // Курсор выше первого видимого абзаца
@@ -2817,8 +2841,7 @@ QTextCursor PageTextEdit::cursorForPosition(const QPoint& pos) const
     //
     // Курсор ниже последнего видимого абзаца
     //
-    else if (posMappedToContents.y() > (document()->size().height()
-                                        - document()->rootFrame()->frameFormat().bottomMargin())) {
+    else if (belowDocument(posMappedToContents.y())) {
         auto block = document()->lastBlock();
         while (!block.isVisible() && block.isValid()) {
             block = block.previous();

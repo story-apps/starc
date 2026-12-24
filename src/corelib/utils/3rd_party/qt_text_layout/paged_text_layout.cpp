@@ -22,6 +22,7 @@
 #include <qvarlengtharray.h>
 #include <limits.h>
 #include <qbasictimer.h>
+#include <qelapsedtimer.h>
 #include <QtCore/private/qfunctions_p.h>
 #include <qloggingcategory.h>
 #include <QtCore/qpointer.h>
@@ -528,6 +529,9 @@ public:
     int lastPageCount;
     int laidOutBlockCount = 0;
     bool dialogueTables = false;
+    bool deferred = false;
+    QSizeF previousSize;
+    QElapsedTimer idleStep;
     QSizeF laidOutPageSize;
     qreal idealWidth;
     bool contentHasAlignment;
@@ -781,6 +785,10 @@ PagedTextLayoutPrivate::hitTest(QTextFrame::Iterator it, HitPoint hit, const QFi
 {
     for (; !it.atEnd(); ++it) {
         QTextFrame *c = it.currentFrame();
+        // Hidden blocks can have empty bounds at (0, 0). In whitespace a
+        // fuzzy hit must not pick a block in the unpositioned suffix.
+        if (deferred && !c && it.currentBlock().position() >= currentLazyLayoutPosition)
+            break;
         HitPoint hp;
         int pos = -1;
         if (c) {
@@ -3313,7 +3321,9 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
 
         if (!redoCheckPoints) {
             auto checkPoint = std::lower_bound(checkPoints.begin(), checkPoints.end(), layoutFrom);
-            if (checkPoint != checkPoints.end()) {
+            // An edit may jump beyond the last completed checkpoint.
+            // Resume there without using any stale positions after it.
+            if (deferred || checkPoint != checkPoints.end()) {
                 if (checkPoint != checkPoints.begin())
                     --checkPoint;
 
@@ -3404,9 +3414,11 @@ void PagedTextLayoutPrivate::layoutFlow(QTextFrame::Iterator it, QTextLayoutStru
                     if (regularPoint)
                         checkPoints.append(p);
 
-                    if (currentLazyLayoutPosition != -1
-                        && docPos > currentLazyLayoutPosition + lazyLayoutStepSize)
-                        break;
+                    if (currentLazyLayoutPosition != -1 && docPos > currentLazyLayoutPosition) {
+                        const int advanced = docPos - currentLazyLayoutPosition;
+                        if (idleStep.isValid() ? idleStep.elapsed() >= 2 : advanced > lazyLayoutStepSize)
+                            break;
+                    }
 
                 }
             }
@@ -4080,19 +4092,25 @@ void PagedTextLayout::documentChanged(int from, int oldLength, int length)
      for (; blockIt.isValid() && blockIt != endIt; blockIt = blockIt.next())
          blockIt.clearLayout();
 
-    if (!d->canLayout())
+    if (!d->canLayout()) {
+        d->layoutTimer.stop();
+        d->deferred = false;
+        d->currentLazyLayoutPosition = -1;
+        d->checkPoints.clear();
         return;
+    }
 
     QRectF updateRect;
 
     d->lazyLayoutStepSize = 1000;
+    const bool pendingSizeChange = d->sizeChangedTimer.isActive();
     d->sizeChangedTimer.stop();
     d->insideDocumentChange = true;
 
     const int documentLength = d->docPrivate->length();
     const bool fullLayout = (oldLength == 0 && length == documentLength);
     const bool smallChange = documentLength > 0
-                             && (qMax(length, oldLength) * 100 / documentLength) < 5;
+                             && (qint64(qMax(length, oldLength)) * 100 / documentLength) < 5;
 
     // don't show incremental layout progress (avoid scroll bar flicker)
     // if we see only a small change in the document and we're either starting
@@ -4104,18 +4122,44 @@ void PagedTextLayout::documentChanged(int from, int oldLength, int length)
     else
         d->showLayoutProgress = true;
 
-    if (fullLayout) {
+    // A structural change displaces every following block, even though
+    // most of their lines are still valid. Finish the changed range now
+    // (page-break correctors read QTextLayout directly), then yield at a
+    // checkpoint. Later keystrokes replace the pending reflow.
+    const bool structural = document()->blockCount() != d->laidOutBlockCount;
+    const bool defer = !fullLayout && !d->dialogueTables
+        && (d->deferred || (structural && smallChange && d->currentLazyLayoutPosition == -1))
+        && document()->pageSize().height() > 0 && d->laidOutPageSize == document()->pageSize()
+        && !d->checkPoints.isEmpty() && document()->rootFrame()->childFrames().isEmpty()
+        && data(document()->rootFrame())->floats.isEmpty();
+
+    if (fullLayout || (d->deferred && !defer)) {
+        d->deferred = false;
+        d->layoutTimer.stop();
         d->contentHasAlignment = false;
         d->currentLazyLayoutPosition = 0;
         d->checkPoints.clear();
         d->layoutStep();
     } else {
-        d->ensureLayoutedByPosition(from);
+        if (defer) {
+            if (!d->deferred) {
+                d->previousSize = dynamicDocumentSize();
+                if (!pendingSizeChange)
+                    d->lastPageCount = dynamicPageCount();
+            }
+            d->deferred = true;
+            d->showLayoutProgress = false;
+            d->currentLazyLayoutPosition = from;
+            d->lazyLayoutStepSize = qMax(1000, length);
+            d->layoutTimer.stop();
+        } else {
+            d->ensureLayoutedByPosition(from);
+        }
         updateRect = doLayout(from, oldLength, length);
     }
 
     if (!d->layoutTimer.isActive() && d->currentLazyLayoutPosition != -1)
-        d->layoutTimer.start(10, this);
+        d->layoutTimer.start(d->deferred ? 80 : 10, this);
 
     d->insideDocumentChange = false;
 
@@ -4294,6 +4338,8 @@ int PagedTextLayout::dynamicPageCount() const
 QSizeF PagedTextLayout::dynamicDocumentSize() const
 {
     Q_D(const PagedTextLayout);
+    if (d->deferred)
+        return d->previousSize;
     return data(d->docPrivate->rootFrame())->size.toSizeF();
 }
 
@@ -4335,14 +4381,20 @@ void PagedTextLayoutPrivate::ensureLayoutedByPosition(int position) const
         return;
     while (currentLazyLayoutPosition != -1
            && currentLazyLayoutPosition < position) {
-        const_cast<PagedTextLayout *>(q_func())->doLayout(currentLazyLayoutPosition, 0, INT_MAX - currentLazyLayoutPosition);
+        // Unlike the initial layout, continuation only repositions the
+        // suffix. layoutBlock still reflows lines crossing a page break.
+        if (deferred)
+            lazyLayoutStepSize = qMax(lazyLayoutStepSize, position - currentLazyLayoutPosition);
+        const_cast<PagedTextLayout *>(q_func())->doLayout(currentLazyLayoutPosition, 0,
+            deferred ? 0 : INT_MAX - currentLazyLayoutPosition);
     }
 }
 
 void PagedTextLayoutPrivate::layoutStep() const
 {
-    ensureLayoutedByPosition(currentLazyLayoutPosition + lazyLayoutStepSize);
-    lazyLayoutStepSize = qMin(200000, lazyLayoutStepSize * 2);
+    ensureLayoutedByPosition(currentLazyLayoutPosition
+                             + qMin(INT_MAX - currentLazyLayoutPosition, lazyLayoutStepSize));
+    lazyLayoutStepSize = qMin(100000, lazyLayoutStepSize) * 2;
 }
 
 void PagedTextLayout::setCursorWidth(int width)
@@ -4461,6 +4513,11 @@ QRectF PagedTextLayout::blockBoundingRect(const QTextBlock &block) const
     return rect;
 }
 
+bool PagedTextLayout::hasDeferredLayout() const
+{
+    return d_func()->deferred;
+}
+
 int PagedTextLayout::layoutStatus() const
 {
     Q_D(const PagedTextLayout);
@@ -4474,8 +4531,16 @@ void PagedTextLayout::timerEvent(QTimerEvent *e)
 {
     Q_D(PagedTextLayout);
     if (e->timerId() == d->layoutTimer.timerId()) {
-        if (d->currentLazyLayoutPosition != -1)
+        if (d->deferred) {
+            // Bound idle work by elapsed time at checkpoint boundaries.
+            // A character budget alone is expensive for empty paragraphs.
+            d->layoutTimer.start(5, this);
+            d->idleStep.start();
+            doLayout(d->currentLazyLayoutPosition, 0, 0);
+            d->idleStep.invalidate();
+        } else if (d->currentLazyLayoutPosition != -1) {
             d->layoutStep();
+        }
     } else if (e->timerId() == d->sizeChangedTimer.timerId()) {
         d->lastReportedSize = dynamicDocumentSize();
         emit documentSizeChanged(d->lastReportedSize);
@@ -4496,6 +4561,7 @@ void PagedTextLayout::timerEvent(QTimerEvent *e)
 void PagedTextLayout::layoutFinished()
 {
     Q_D(PagedTextLayout);
+    d->deferred = false;
     d->layoutTimer.stop();
     if (!d->insideDocumentChange)
         d->sizeChangedTimer.start(0, this);

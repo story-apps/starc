@@ -46,6 +46,9 @@ public:
     QRectF tableCellBoundingRect(QTextTable *table, const QTextTableCell &cell) const;
 
     // ####
+    // During a local reflow dynamic sizes describe the last complete document.
+    // The regular documentSize() and pageCount() remain synchronous.
+    bool hasDeferredLayout() const;
     int layoutStatus() const;
     int dynamicPageCount() const;
     QSizeF dynamicDocumentSize() const;
