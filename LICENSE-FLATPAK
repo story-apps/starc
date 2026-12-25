@@ -1,0 +1,92 @@
+STORY ARCHITECT (STARC) | FLATPAK LICENSE
+Version 1.0
+Licensor: Nocodo LTD
+Application ID: dev.storyapps.starc
+Contact: support@starc.app
+
+1. Scope and open source licenses
+
+This license applies to official Story Architect releases supplied or
+approved by Nocodo LTD for distribution through Flathub. It covers the
+proprietary parts of the desktop application, including separately licensed
+premium plug-ins and cloud client modules, only to the extent Nocodo LTD may
+license them on these terms.
+
+The public project is available at https://github.com/story-apps/starc under
+the GNU General Public License version 3 (GPLv3), subject to the licenses of
+individual components. The GPLv3 text is at
+https://www.gnu.org/licenses/gpl-3.0.html
+
+Open source code and other separately licensed material remain subject to
+their own licenses. Those licenses prevail for everything they cover,
+including any combined work they cover. No restriction here applies to
+rights those licenses grant. Payment, sign-in or a feature label does not
+determine the copyright license of code.
+
+2. Permission for users
+
+Nocodo LTD grants you a worldwide, non-exclusive, personal license to
+download, install, copy as needed for installation and backup, run and
+update the official package, including any bundled inactive modules. You may
+use the FREE features without charge or time limit. Installation and updates
+require no purchase. You may use features available before sign-in without
+an account.
+
+Sign in to activate a trial, use paid features or access online services.
+You may use trial and paid features for the duration and on the devices
+covered by your activation or purchase. A PRO lifetime license has no
+subscription end date. Expiration of a subscription or trial does not end
+your right to use FREE features.
+
+You retain your rights in your work. You may use Story Architect for
+personal, educational and commercial writing. Nocodo LTD charges no
+royalties on your work.
+
+Except as this license, separate permission or applicable law allows, you
+may not redistribute, sell, sublicense, modify or reverse engineer the
+proprietary components or bypass their activation controls. These
+restrictions are subject to Sections 1 and 3. Mandatory rights, including
+consumer and interoperability rights, are preserved.
+
+3. Permission for Flathub distribution
+
+Nocodo LTD grants the Flathub operators, volunteer and other package
+maintainers, build and test services, hosting providers, content delivery
+networks and mirrors acting in the Flathub distribution chain a worldwide,
+non-exclusive, royalty-free permission to distribute official Story
+Architect releases supplied or approved by Nocodo LTD for Flathub under the
+application ID dev.storyapps.starc.
+
+For that purpose they may download, extract, copy, test, repackage as
+Flatpak, sign, host, cache, mirror and redistribute the releases and
+updates, including incremental updates. They may adapt the packaging, launch
+scripts, paths, permissions and metadata, and reproduce the supplied name,
+icons and screenshots to identify and list the application. These
+permissions include copying and displaying this license.
+
+They must preserve applicable license and copyright notices and leave the
+proprietary executables and libraries unmodified unless separately
+authorized. Changes to the packaging described above do not affect the
+official status of the build. No account, payment or acceptance of end-user
+terms is required to exercise these distribution rights. This grant does not
+authorize distribution of proprietary modules as standalone products. It
+covers only rights Nocodo LTD may grant and does not limit permissions under
+other applicable licenses.
+
+4. Accounts, services and purchases
+
+The STARC User Agreement governs account and online service use. The order
+and seller terms shown at checkout govern billing, renewal and cancellation.
+The applicable refund policy and mandatory law govern refunds. Installing
+from Flathub does not start a subscription. These terms do not narrow the
+permissions in Sections 1 and 3.
+
+For this Flatpak, this license controls installation, packaging and
+distribution if another STARC term conflicts. Existing purchase rights
+remain in effect. The end of an individual account or plan does not
+terminate the independent distribution permission in Section 3.
+
+User Agreement: https://starc.app/user-agreement/
+Plans: https://starc.app/pricing/
+Refunds: https://starc.app/refund-policy/
+Privacy: https://starc.app/privacy-policy/

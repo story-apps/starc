@@ -5,7 +5,7 @@
     <name>Story Architect (STARC)</name>
     <summary>All-in-One Writing App</summary>
     <metadata_license>CC0-1.0</metadata_license>
-    <project_license>LicenseRef-proprietary</project_license>
+    <project_license>LicenseRef-proprietary=https://raw.githubusercontent.com/story-apps/starc/master/LICENSE-FLATPAK</project_license>
     <developer_name>Story Apps</developer_name>
     <keywords>
         <keyword>screenplay</keyword>

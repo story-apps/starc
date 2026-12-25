@@ -41,6 +41,13 @@ ls -l $FLATHUB_DIR
 cp -R $FLATHUB_DIR $APP_IMAGE_DIR
 
 #
+# Add licence files
+#
+LICENSE_DIR="$APP_IMAGE_DIR/share/licenses/dev.storyapps.starc"
+install -Dm644 ../../LICENSE "$LICENSE_DIR/GPL-3.0.txt" || exit 1
+install -Dm644 ../../LICENSE-FLATPAK "$LICENSE_DIR/LICENSE-FLATPAK-v1.0.txt" || exit 1
+
+#
 # Make installer
 #
 wget -c -nv "https://github.com/probonopd/linuxdeployqt/releases/download/continuous/linuxdeployqt-continuous-x86_64.AppImage" -O linuxdeployqt
