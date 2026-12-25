@@ -106,9 +106,9 @@ signals:
      * @brief Пользователь хочет добавить соавтора в проект
      */
     void collaboratorInviteRequested(const QString& _email, const QColor& _color, int _role,
-                                     const QHash<QUuid, int>& _permissions);
+                                     int _defaultPermission, const QHash<QUuid, int>& _permissions);
     void collaboratorUpdateRequested(const QString& _email, const QColor& _color, int _role,
-                                     const QHash<QUuid, int>& _permissions);
+                                     int _defaultPermission, const QHash<QUuid, int>& _permissions);
     void collaboratorRemoveRequested(const QString& _email);
 
 protected:

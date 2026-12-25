@@ -3920,7 +3920,7 @@ void ApplicationManager::initConnections()
             d->cloudServiceManager.data(), &CloudServiceManager::updateProject);
     connect(d->projectManager.data(), &ProjectManager::projectCollaboratorInviteRequested,
             d->projectsManager.data(),
-            [this](const QString& _email, const QColor& _color, int _role,
+            [this](const QString& _email, const QColor& _color, int _role, int _defaultPermission,
                    const QHash<QUuid, int>& _permissions) {
                 Q_UNUSED(_color)
                 const auto currentProject = d->projectsManager->currentProject();
@@ -3930,12 +3930,12 @@ void ApplicationManager::initConnections()
                 }
 
                 const auto accountRole = _role;
-                d->cloudServiceManager->addProjectCollaborator(currentProject->id(), _email,
-                                                               accountRole, _permissions);
+                d->cloudServiceManager->addProjectCollaborator(
+                    currentProject->id(), _email, accountRole, _defaultPermission, _permissions);
             });
     connect(d->projectManager.data(), &ProjectManager::projectCollaboratorUpdateRequested,
             d->projectsManager.data(),
-            [this](const QString& _email, const QColor& _color, int _role,
+            [this](const QString& _email, const QColor& _color, int _role, int _defaultPermission,
                    const QHash<QUuid, int>& _permissions) {
                 Q_UNUSED(_color)
                 const auto currentProject = d->projectsManager->currentProject();
@@ -3945,8 +3945,8 @@ void ApplicationManager::initConnections()
                 }
 
                 const auto accountRole = _role;
-                d->cloudServiceManager->updateProjectCollaborator(currentProject->id(), _email,
-                                                                  accountRole, _permissions);
+                d->cloudServiceManager->updateProjectCollaborator(
+                    currentProject->id(), _email, accountRole, _defaultPermission, _permissions);
             });
     connect(d->projectManager.data(), &ProjectManager::projectCollaboratorRemoveRequested,
             d->projectsManager.data(), [this](const QString& _email) {

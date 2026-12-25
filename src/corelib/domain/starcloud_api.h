@@ -296,6 +296,7 @@ struct ProjectCollaboratorInfo {
     QString email;
     int role = 0;
     QColor color;
+    int defaulPermission = 0;
     QHash<QUuid, int> permissions;
 };
 
