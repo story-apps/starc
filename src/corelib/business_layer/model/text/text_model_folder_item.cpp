@@ -240,6 +240,7 @@ void TextModelFolderItem::readContent(QXmlStreamReader& _contentReader)
         // событием выполнялись пакетно
         //
         if (!children.isEmpty()) {
+            TextModelSplitterItem::restoreDialogueEnds(model(), children);
             appendItems(children);
             isChangesHandled = true; // appendItems уже вызвал handleChange()
         }

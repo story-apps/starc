@@ -33,6 +33,9 @@ CORE_LIBRARY_EXPORT inline uint qHash(TextModelSplitterItemType _type)
 class CORE_LIBRARY_EXPORT TextModelSplitterItem : public TextModelItem
 {
 public:
+    static bool isDialogueModel(const TextModel* _model);
+    static void restoreDialogueEnds(const TextModel* _model, QVector<AbstractModelItem*>& _items);
+
     explicit TextModelSplitterItem(const TextModel* _model);
     ~TextModelSplitterItem() override;
 

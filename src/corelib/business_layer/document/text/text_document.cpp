@@ -285,6 +285,15 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
         const auto splitterItem = static_cast<TextModelSplitterItem*>(item);
         switch (splitterItem->splitterType()) {
         case TextModelSplitterItemType::Start: {
+            // В старых проектах или во вставленном фрагменте может не быть
+            // конца предыдущей таблицы. Независимые реплики не вкладываются.
+            if (TextModelSplitterItem::isDialogueModel(model)) {
+                if (auto* table = _cursor.currentTable()) {
+                    _cursor.setPosition(table->lastPosition() + 1);
+                    _isFirstParagraph = false;
+                }
+            }
+
             //
             // Если это не первый абзац, вставим блок для него
             //
@@ -338,7 +347,6 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
             //
             // После вставки таблицы нужно завершить транзакцию изменения документа,
             // чтобы корректно считывались таблицы в положении курсора
-            // FIXME: у больших документов это приводит к долгой работе, особенно в маке
             //
             _cursor.restartEditBlock();
 
@@ -355,6 +363,10 @@ void TextDocument::Implementation::readModelItemContent(int _itemRow, const QMod
         }
 
         case TextModelSplitterItemType::End: {
+            // Лишний разделитель не должен перезаписать данные следующего абзаца.
+            if (TextModelSplitterItem::isDialogueModel(model) && !_cursor.currentTable()) {
+                break;
+            }
             //
             // Блок завершения таблицы уже был вставлен, при вставке начала и самой таблицы,
             // поэтому тут лишь сохраняем его в карту позиций элементов
@@ -618,21 +630,15 @@ void TextDocument::setModel(BusinessLayer::TextModel* _model, bool _canChangeMod
         setDefaultFont(templateDefaultFont);
     }
 
-    //
-    // Начинаем операцию вставки
-    //
-    cursor.beginEditBlock();
-
-    //
-    // Последовательно формируем текст документа
-    //
-    bool isFirstParagraph = true;
-    d->readModelItemsContent({}, cursor, isFirstParagraph);
-
-    //
-    // Завершаем операцию
-    //
-    cursor.endEditBlock();
+    {
+        // Qt должен обновлять структуру таблиц после каждой вставки. Вёрстку
+        // промежуточных состояний можно отложить до заполнения документа.
+        Starc::PagedTextLayout::DialogueLoad load(this);
+        cursor.beginEditBlock();
+        bool isFirstParagraph = true;
+        d->readModelItemsContent({}, cursor, isFirstParagraph);
+        cursor.endEditBlock();
+    }
 
     //
     // Настроим соединения

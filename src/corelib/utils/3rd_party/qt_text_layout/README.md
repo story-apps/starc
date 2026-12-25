@@ -46,6 +46,14 @@ and formatting changes such as automatic formatting of the first character.
 Page size changes, unfinished pagination, floating frames and continuous mode
 bypass these optimizations. Frame iterators are never copied into checkpoints.
 
+## Loading dialogue tables
+
+When loading audioplays, stage plays and comics, Qt must finish an edit block
+after each table insertion so the cursor can enter its cells. `DialogueLoad`
+keeps those transactions intact and combines the resulting layout requests.
+The outermost scope requests a full layout if the document changed. Until
+then, cell geometry is unavailable, including for Qt 6 cursor position queries.
+
 ## Deferred pagination and screenplay corrections
 
 For small structural edits in paged documents without child frames or floats,

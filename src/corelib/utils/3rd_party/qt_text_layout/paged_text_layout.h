@@ -28,6 +28,17 @@ class PagedTextLayout : public QAbstractTextDocumentLayout
 public:
     explicit PagedTextLayout(QTextDocument *doc, bool dialogueTables = false);
 
+    // Keep Qt's table/frame bookkeeping active during a model reload.
+    // Only the final document needs to be laid out.
+    class DialogueLoad {
+        Q_DISABLE_COPY(DialogueLoad)
+    public:
+        explicit DialogueLoad(QTextDocument *document);
+        ~DialogueLoad();
+    private:
+        QPointer<PagedTextLayout> layout;
+    };
+
     // from the abstract layout
     void draw(QPainter *painter, const PaintContext &context) override;
     int hitTest(const QPointF &point, Qt::HitTestAccuracy accuracy) const override;

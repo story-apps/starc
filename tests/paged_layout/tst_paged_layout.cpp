@@ -145,6 +145,42 @@ class PagedLayoutTest : public QObject
     Q_OBJECT
 
 private slots:
+    void dialogueLoad()
+    {
+        QTextDocument actual, reference;
+        auto* layout = new CountingLayout(&actual, true);
+        actual.setDocumentLayout(layout);
+        actual.setPageSize(QSizeF(480, 560));
+        layout->documentSize();
+        QSignalSpy updates(layout, &QAbstractTextDocumentLayout::update);
+        {
+            Starc::PagedTextLayout::DialogueLoad outer(&actual);
+            populate(actual, true, true);
+            {
+                Starc::PagedTextLayout::DialogueLoad inner(&actual);
+                insertMarker(actual, 12);
+                insertDialogue(actual, 50);
+            }
+            QCOMPARE(actual.rootFrame()->childFrames().size(), 241);
+            QCOMPARE(layout->measurements, 0);
+            QVERIFY(updates.isEmpty());
+        }
+        QVERIFY(!updates.isEmpty());
+        populate(reference, true, true);
+        insertMarker(reference, 12);
+        insertDialogue(reference, 50);
+        compareDocuments(actual, reference);
+        QVERIFY(layout->measurements > 0);
+        updates.clear();
+        {
+            Starc::PagedTextLayout::DialogueLoad empty(&actual);
+        }
+        QVERIFY(updates.isEmpty());
+        for (auto* doc : { &actual, &reference })
+            atLine(*doc, true, 100).insertText("edit after load");
+        compareDocuments(actual, reference);
+    }
+
     void sparsePageBreakCorrection()
     {
         QTextDocument actual, reference;

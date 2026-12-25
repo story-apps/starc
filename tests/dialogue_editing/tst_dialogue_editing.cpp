@@ -89,6 +89,47 @@ class DialogueEditingTest : public QObject
     Q_OBJECT
 
 private slots:
+    void recoverDialogueTables()
+    {
+        const auto xml = sampleDocument(true);
+        auto broken = xml;
+        const QByteArray end = R"(<splitter type="end"/>)";
+        broken.remove(broken.indexOf(end), end.size());
+        broken.remove(broken.indexOf(end), end.size());
+        broken.remove(broken.lastIndexOf(end), end.size());
+
+        std::unique_ptr<Domain::DocumentObject> data(Domain::ObjectsBuilder::createDocument(
+            {}, QUuid::createUuid(), documentType, xml, {}));
+        Information information;
+        information.setOverrideCommonSettings(true);
+#ifdef TEST_COMIC_BOOK
+        information.setTemplateId("world");
+        ComicBookDictionariesModel dictionaries;
+#else
+        information.setTemplateId("bbc");
+#endif
+        CharactersModel characters;
+        TestModel model;
+#ifdef TEST_COMIC_BOOK
+        model.setDictionariesModel(&dictionaries);
+#endif
+        model.setCharactersModel(&characters);
+        model.setInformationModel(&information);
+        model.setDocument(data.get());
+        const auto expected = model.toXml();
+        model.setDocumentContent(broken);
+        QCOMPARE(model.toXml(), expected);
+
+        Editor editor;
+        editor.setUsePageMode(true);
+        editor.initWithModel(&model);
+        const auto frames = editor.document()->rootFrame()->childFrames();
+        QCOMPARE(frames.size(), 20);
+        for (auto* frame : frames) {
+            QVERIFY(frame->childFrames().isEmpty());
+        }
+    }
+
     void insertDialogue_data()
     {
         QTest::addColumn<QString>("templateId");

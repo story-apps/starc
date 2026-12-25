@@ -141,6 +141,7 @@ void TextModel::Implementation::buildModel(Domain::DocumentObject* _document)
     // событием выполнялись пакетно
     //
     if (!children.isEmpty()) {
+        TextModelSplitterItem::restoreDialogueEnds(q, children);
         rootItem->appendItems(children);
     }
 }
@@ -972,29 +973,30 @@ QString TextModel::mimeFromSelection(const QModelIndex& _from, int _fromPosition
     xml += "<document mime-type=\"" + Domain::mimeTypeFor(document()->type())
         + "\" version=\"1.0\">\n";
 
-    auto buildXmlFor = [&xml, fromItem, _fromPosition, toItem, _toPosition,
+    const bool dialogueTables = TextModelSplitterItem::isDialogueModel(this);
+    auto buildXmlFor = [&xml, dialogueTables, fromItem, _fromPosition, toItem, _toPosition,
                         _clearUuid](TextModelItem* _fromItemParent, int _fromItemRow) {
-        bool needAddSplitter = false;
+        // Обрамляем выделение от левой до правой колонки. При переходе
+        // между сценами следующие группы пишут свои разделители самостоятельно.
+        bool wrapSelection = false;
         if (fromItem != toItem && fromItem->type() == TextModelItemType::Text
             && toItem->type() == TextModelItemType::Text) {
-            const auto fromTextItem = static_cast<TextModelTextItem*>(fromItem);
-            const auto toTextItem = static_cast<TextModelTextItem*>(toItem);
-            needAddSplitter = fromTextItem->isInFirstColumn().has_value()
-                && fromTextItem->isInFirstColumn().value() == true
-                && toTextItem->isInFirstColumn().has_value()
-                && toTextItem->isInFirstColumn().value() == false;
+            const auto* from = static_cast<TextModelTextItem*>(fromItem);
+            const auto* to = static_cast<TextModelTextItem*>(toItem);
+            wrapSelection = from->isInFirstColumn() == true
+                && (dialogueTables ? _fromItemParent == fromItem->parent()
+                                   : to->isInFirstColumn() == false);
         }
 
-        auto addSplitterXmlIfNeeded
-            = [&xml, fromItem, needAddSplitter](TextModelSplitterItemType _type) {
-                  if (needAddSplitter) {
-                      TextModelSplitterItem splitterItem(fromItem->model());
-                      splitterItem.setSplitterType(_type);
-                      xml += splitterItem.toXml();
-                  }
-              };
-
-        addSplitterXmlIfNeeded(TextModelSplitterItemType::Start);
+        auto writeSplitter = [&xml, fromItem](TextModelSplitterItemType _type) {
+            TextModelSplitterItem splitter(fromItem->model());
+            splitter.setSplitterType(_type);
+            xml += splitter.toXml();
+        };
+        bool openDialogue = wrapSelection;
+        if (wrapSelection) {
+            writeSplitter(TextModelSplitterItemType::Start);
+        }
 
         for (int childIndex = _fromItemRow; childIndex < _fromItemParent->childCount();
              ++childIndex) {
@@ -1040,20 +1042,30 @@ QString TextModel::mimeFromSelection(const QModelIndex& _from, int _fromPosition
                 break;
             }
 
-            default: {
-                xml += childItem;
+            case TextModelItemType::Splitter: {
+                const bool start = static_cast<TextModelSplitterItem*>(childItem)->splitterType()
+                    == TextModelSplitterItemType::Start;
+                // При выделении из правой ячейки начало её таблицы не копируется.
+                if (!dialogueTables || start || openDialogue) {
+                    xml += childItem;
+                }
+                openDialogue = start;
                 break;
             }
             }
 
             const bool recursively = true;
             if (childItem == toItem || childItem->hasChild(toItem, recursively)) {
-                addSplitterXmlIfNeeded(TextModelSplitterItemType::End);
+                if (dialogueTables ? openDialogue : wrapSelection) {
+                    writeSplitter(TextModelSplitterItemType::End);
+                }
                 return true;
             }
         }
 
-        addSplitterXmlIfNeeded(TextModelSplitterItemType::End);
+        if (dialogueTables ? openDialogue : wrapSelection) {
+            writeSplitter(TextModelSplitterItemType::End);
+        }
 
         return false;
     };
@@ -1273,11 +1285,31 @@ int TextModel::insertFromMime(const QModelIndex& _index, int _positionInBlock,
     TextModelItem* lastItem = item;
     TextModelItem* insertAfterItem = lastItem;
     QVector<TextModelItem*> itemsToInsert;
-    auto insertCollectedItems = [this, &lastItem, &insertAfterItem, &itemsToInsert] {
+    bool missingEnd = false;
+    auto insertCollectedItems = [&, this] {
         if (itemsToInsert.isEmpty()) {
             return;
         }
 
+        // Старые версии могли скопировать фрагмент без конца таблицы.
+        // Восстанавливаем его до отправки сигналов о вставке строк.
+        if ((missingEnd || isSplitterStartWasCreated)
+            && TextModelSplitterItem::isDialogueModel(this)) {
+            QVector<AbstractModelItem*> children(itemsToInsert.cbegin(), itemsToInsert.cend());
+            TextModelSplitterItem::restoreDialogueEnds(this, children);
+            if (children.size() != itemsToInsert.size()) {
+                for (int i = itemsToInsert.size(); i < children.size(); ++i) {
+                    increaseMimeLength(1);
+                }
+                itemsToInsert.clear();
+                itemsToInsert.reserve(children.size());
+                for (auto* child : std::as_const(children)) {
+                    itemsToInsert.append(static_cast<TextModelItem*>(child));
+                }
+            }
+            missingEnd = false;
+            isSplitterStartWasCreated = false;
+        }
         insertItems(itemsToInsert, insertAfterItem);
         lastItem = itemsToInsert.constLast();
         insertAfterItem = lastItem;
@@ -1516,6 +1548,7 @@ int TextModel::insertFromMime(const QModelIndex& _index, int _positionInBlock,
                 // Если создаётся открывающий элемент, запоним этот нюанс
                 //
                 if (newSplitterItem->splitterType() == TextModelSplitterItemType::Start) {
+                    missingEnd = missingEnd || isSplitterStartWasCreated;
                     isSplitterStartWasCreated = true;
                 }
                 //

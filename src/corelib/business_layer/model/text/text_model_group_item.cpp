@@ -537,6 +537,7 @@ void TextModelGroupItem::readContent(QXmlStreamReader& _contentReader)
         // событием выполнялись пакетно
         //
         if (!children.isEmpty()) {
+            TextModelSplitterItem::restoreDialogueEnds(model(), children);
             appendItems(children);
             isChangesHandled = true; // appendItems уже вызвал handleChange()
         }
@@ -583,6 +584,17 @@ QByteArray TextModelGroupItem::toXml(TextModelItem* _from, int _fromPosition, Te
                 xml += { textItem, _fromPosition, _toPosition - _fromPosition };
             } else {
                 xml += { textItem, 0, _toPosition };
+            }
+            // При копировании от заголовка сцены/панели начало таблицы уже
+            // попало в XML. Захватываем и её конец за выделенной репликой.
+            if (textItem->isInFirstColumn() == false && childIndex + 1 < childCount()
+                && TextModelSplitterItem::isDialogueModel(model())) {
+                auto* next = childAt(childIndex + 1);
+                if (next->type() == TextModelItemType::Splitter
+                    && static_cast<TextModelSplitterItem*>(next)->splitterType()
+                        == TextModelSplitterItemType::End) {
+                    xml += next;
+                }
             }
             break;
         }

@@ -531,6 +531,8 @@ public:
     int lastPageCount;
     int laidOutBlockCount = 0;
     bool dialogueTables = false;
+    int dialogueLoadDepth = 0;
+    bool dialogueLoadDirty = false;
     bool deferred = false;
     PageBreakCorrection *correction = nullptr;
     QSizeF previousSize;
@@ -541,6 +543,10 @@ public:
 
     bool canLayout() const
     {
+        // Qt 6 asks for a cursor's x position while the new cells still
+        // have no column/row geometry.
+        if (dialogueLoadDirty)
+            return false;
 #if QT_VERSION >= QT_VERSION_CHECK(6, 4, 0)
         return document->isLayoutEnabled() && !docPrivate->pageSize.isNull();
 #else
@@ -622,6 +628,27 @@ public:
     qreal scaleToDevice(qreal value) const;
     QFixed scaleToDevice(QFixed value) const;
 };
+
+PagedTextLayout::DialogueLoad::DialogueLoad(QTextDocument *document)
+{
+    auto *paged = qobject_cast<PagedTextLayout *>(document->documentLayout());
+    if (paged && paged->d_func()->dialogueTables) {
+        layout = paged;
+        ++paged->d_func()->dialogueLoadDepth;
+    }
+}
+
+PagedTextLayout::DialogueLoad::~DialogueLoad()
+{
+    if (!layout)
+        return;
+
+    auto *d = layout->d_func();
+    if (--d->dialogueLoadDepth == 0 && d->dialogueLoadDirty) {
+        d->dialogueLoadDirty = false;
+        layout->documentChanged(0, 0, layout->document()->characterCount());
+    }
+}
 
 PageBreakCorrection::PageBreakCorrection(QTextDocument *document)
 {
@@ -4118,7 +4145,7 @@ void PagedTextLayout::draw(QPainter *painter, const PaintContext &context)
     QTextFrame *frame = d->document->rootFrame();
     QTextFrameData *fd = data(frame);
 
-    if (fd->sizeDirty)
+    if (fd->sizeDirty || d->dialogueLoadDirty)
         return;
 
     if (context.clip.isValid()) {
@@ -4171,6 +4198,12 @@ void PagedTextLayout::documentChanged(int from, int oldLength, int length)
     Q_D(PagedTextLayout);
 
     d->rootIterators.clear();
+    if (d->dialogueLoadDepth) {
+        d->dialogueLoadDirty = true;
+        d->currentLazyLayoutPosition = -1;
+        d->layoutTimer.stop();
+        return;
+    }
     // contentsChange observers have run. Consume the hints exactly once,
     // before layout can emit signals that cause a subsequent edit.
     auto *correction = d->correction;
@@ -4310,6 +4343,8 @@ QRectF PagedTextLayout::doLayout(int from, int oldLength, int length,
 int PagedTextLayout::hitTest(const QPointF &point, Qt::HitTestAccuracy accuracy) const
 {
     Q_D(const PagedTextLayout);
+    if (d->dialogueLoadDirty)
+        return -1;
     d->ensureLayouted(QFixed::fromReal(point.y()));
     QTextFrame *f = d->docPrivate->rootFrame();
     int position = 0;
@@ -4517,7 +4552,7 @@ void PagedTextLayout::setFixedColumnWidth(int width)
 
 QRectF PagedTextLayout::tableCellBoundingRect(QTextTable *table, const QTextTableCell &cell) const
 {
-    if (!cell.isValid())
+    if (!cell.isValid() || !d_func()->canLayout())
         return QRectF();
 
     QTextTableData *td = static_cast<QTextTableData *>(data(table));
